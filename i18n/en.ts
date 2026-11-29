@@ -38,7 +38,7 @@ export const en = {
   },
   consent: {
     title: "Before your first recording",
-    p1: "Audio is processed by AssemblyAI (transcription) and Google Gemini (notes).",
+    p1: "Audio is processed by AssemblyAI (transcription) and Google Gemini (notes). In this free demo they may use recordings to improve their models, so please don't record anything confidential.",
     p2: "We delete the audio after processing. Your notes stay in this browser, and after sign-in in our database so you have them on all devices. Your browser will ask for the microphone.",
     agree: "Everyone in the conversation knows it is being recorded.",
     ok: "Agree and record", need: "Please confirm everyone knows about the recording",
