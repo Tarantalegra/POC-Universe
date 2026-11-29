@@ -5,6 +5,13 @@ import { chatPrompt, transcriptBlock } from "@/lib/server/prompts";
 
 export const maxDuration = 200;
 
+// Вигадані [0:0] прибираємо завжди, а з листа - всі таймкоди.
+function cleanTimestamps(answer: string) {
+  const email = /^\s*(\*\*)?(subject|тема)\s*(\*\*)?:/im.test(answer);
+  const pattern = email ? /[ \t]*[[(]\d{1,3}:\d{1,2}(\s*[-,]\s*\d{1,3}:\d{1,2})*[\])]/g : /[ \t]*[[(]0:0{1,2}[\])]/g;
+  return answer.replace(pattern, "");
+}
+
 export async function POST(request: Request) {
   const blocked = check(request, "chat");
   if (blocked) return blocked;
@@ -17,7 +24,7 @@ export async function POST(request: Request) {
       .map((m: { role?: string; text?: string }) => `${m.role === "user" ? "User" : "Assistant"}: ${text(m.text, 1500)}`)
       .join("\n");
     const answer = await generate(chatPrompt({ transcript: transcriptBlock(lines, readNames(body.names)), context: text(body.context, 2000), history, question }));
-    return Response.json({ answer: answer.trim() });
+    return Response.json({ answer: cleanTimestamps(answer.trim()) });
   } catch (e) {
     return fail(e instanceof Error && e.message === "config" ? "config" : "server", 502);
   }

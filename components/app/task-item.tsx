@@ -1,5 +1,6 @@
 "use client";
 import { cn } from "cn";
+import { capitalize } from "@/lib/format";
 import { setState, useStore } from "@/lib/store";
 import { taskKey } from "@/lib/notes";
 import type { ActionItem } from "@/lib/types";
@@ -18,7 +19,7 @@ export function TaskItem({ noteId, index, item }: { noteId: string; index: numbe
       />
       <span className="grid">
         <b className={cn("text-[15px] font-semibold", done && "text-mute line-through")}>{item.task}</b>
-        <span className="text-mute">{[item.owner, item.due].filter(Boolean).join(" · ")}</span>
+        <span className="text-mute">{[capitalize(item.owner), item.due].filter(Boolean).join(" · ")}</span>
       </span>
     </label>
   );

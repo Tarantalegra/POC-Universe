@@ -97,7 +97,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   const withSidebar = usePathname() !== "/";
   return (
     <Drawer open={open} onOpenChange={(o) => !o && onClose()} showSwipeHandle>
-      <DrawerContent className={cn("mx-auto w-full max-w-[460px] rounded-t-sheet! border-line bg-card", withSidebar && "md:left-[280px]!")}>
+      <DrawerContent className={cn("mx-auto w-full max-w-[460px] rounded-t-sheet! border-line bg-card", withSidebar && "md:left-[280px]!", !open && "pointer-events-none! **:pointer-events-none!")}>
         <div className="flex shrink-0 items-center justify-between gap-2 px-[18px] pt-1 pb-2">
           <DrawerTitle className="text-xl font-extrabold">{title}</DrawerTitle>
           <DrawerClose className={cn(iconBtn, "bg-card2")} aria-label={t.common.close}>

@@ -34,4 +34,5 @@ export type Note = {
   followUp?: Suggestion;
   // Заготовлені відповіді моделі для прикладу, ключ «стиль:мова».
   variants?: Record<string, { title: string; notes: Note["notes"] }>;
+  askUk?: { suggestions: Suggestion[]; followUp: Suggestion };
 };

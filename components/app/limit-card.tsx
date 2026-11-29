@@ -1,7 +1,7 @@
 "use client";
 import { cn } from "cn";
 import { limits } from "@/config";
-import { fmtCountdown, fmtTime, tpl } from "@/lib/format";
+import { fmtAmount, fmtCountdown, tpl } from "@/lib/format";
 import { limitView } from "@/lib/limits";
 import { useStore } from "@/lib/store";
 import { card } from "./kit";
@@ -12,8 +12,7 @@ export function LimitCard({ className }: { className?: string }) {
   const s = useStore();
   const now = useNow();
   const v = limitView(s, now ?? 0);
-  // Неповні хвилини показуємо з секундами, щоб було видно списання.
-  const mins = v.leftSec % 60 ? fmtTime(v.leftSec) : v.leftSec / 60;
+  const mins = fmtAmount(v.leftSec, t.common.min);
   const next = v.next;
   return (
     <div className={cn(card, "shrink-0 px-3.5 py-3 text-sm", className)}>

@@ -7,7 +7,7 @@ import { cn } from "cn";
 import { btn, iconBtn, Screen, Tag } from "@/components/app/kit";
 import { useNow, useT, useToast } from "@/components/app/providers";
 import { limits, pricing } from "@/config";
-import { tpl } from "@/lib/format";
+import { fmtAmount, tpl } from "@/lib/format";
 import { limitView, startOfRecording } from "@/lib/limits";
 import { discardJob } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
@@ -23,7 +23,6 @@ export function Paywall() {
   const job = s.job;
   const longFile = job?.overLimit ? job : null;
   const today = limitView(s, now ?? 0);
-  const minutes = (sec: number) => Math.max(1, Math.round(sec / 60));
   const close = () => {
     // Файл понад ліміт без згоди не обробляємо.
     if (longFile) discardJob();
@@ -56,7 +55,7 @@ export function Paywall() {
       </div>
       {longFile && (
         <div className="mb-3 rounded-card border border-brand bg-brand-dim p-3 text-center text-sm">
-          <p>{tpl(p.fileTooLong, { len: minutes(longFile.durationSec), left: today.leftSec >= 60 ? Math.floor(today.leftSec / 60) : 0 })}</p>
+          <p>{tpl(p.fileTooLong, { len: fmtAmount(longFile.durationSec, t.common.min), left: fmtAmount(today.leftSec, t.common.min) })}</p>
           {today.leftSec >= 30 && (
             <button
               type="button"
@@ -66,7 +65,7 @@ export function Paywall() {
                 router.push("/processing");
               }}
             >
-              {tpl(p.processFirst, { left: Math.max(1, Math.floor(today.leftSec / 60)) })}
+              {tpl(p.processFirst, { left: fmtAmount(today.leftSec, t.common.min) })}
             </button>
           )}
         </div>

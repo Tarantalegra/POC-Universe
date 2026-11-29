@@ -27,8 +27,8 @@ export const en = {
     unfinished: "Unfinished recording", makeNotes: "Make notes", discard: "Delete",
   },
   limit: {
-    freeNow: "Free now: {m} min", none: "Free minutes are used for now. Longer is Pro.", laterBefore: "+{m} min {h} h after your first recording",
-    laterIn: "+{m} min in", thisRec: "This recording: up to {m} min. Longer is Pro.", midnight: "refills after midnight", newDayIn: "new day: {m} min in",
+    freeNow: "Free now: {m}", none: "Free minutes are used for now. Longer is Pro.", laterBefore: "+{m} min {h} h after your first recording",
+    laterIn: "+{m} min in", thisRec: "This recording: up to {m}. Longer is Pro.", midnight: "refills after midnight", newDayIn: "new day: {m} min in",
   },
   tasks: { title: "Tasks", meta: "{n} open · from all your notes", open: "Open", done: "Done", all: "All", empty: "No tasks here", from: "From “{t}”" },
   newNote: {
@@ -88,7 +88,7 @@ export const en = {
       meeting: "Overview, key points, decisions, tasks",
       lecture: "Key ideas, terms, questions to revise",
       interview: "Questions and answers, quotes, follow-ups",
-      call: "Needs, objections, next steps",
+      call: "Main points, agreements, next steps",
       recap: "5 bullets, nothing else",
     },
   },
@@ -101,7 +101,7 @@ export const en = {
     why: "Long recordings are Pro", whyLimit: "Your free minutes are used", title: "Never lose a meeting to a time limit",
     today: "Today", todaySub: "Full Pro access, no charge", d2: "Day 2", d2Sub: "We remind you the trial ends", d3: "Day 3", d3Sub: "Plan starts unless you cancel",
     best: "BEST VALUE", yearly: "Yearly", yearlySub: "{d} days free · {p} a year", monthly: "Monthly", monthlySub: "Cancel anytime", perWeek: "/wk", perMonth: "/mo",
-    free: "Free", proCol: "Pro", minutes: "Minutes", minutesFree: "{a} + {b} today", withinFree: "within free minutes", fileTooLong: "This file is {len} min long. You have {left} free min left.", processFirst: "Process the first {left} min", unlimited: "Unlimited",
+    free: "Free", proCol: "Pro", minutes: "Minutes", minutesFree: "{a} + {b} today", withinFree: "within free minutes", fileTooLong: "This file is {len} long. Free time left: {left}.", processFirst: "Process the first {left}", unlimited: "Unlimited",
     oneRec: "One recording", upToMin: "up to {m} min", upToH: "up to {h} h", extras: "Styles, export, Telegram", basic: "basic",
     start: "Start my {d} free days", demo: "Demo: no payment is taken. Sample prices.", paid: "Demo: no payment is taken in this prototype",
   },

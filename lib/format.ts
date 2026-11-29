@@ -5,6 +5,11 @@ export const fmtCountdown = (ms: number) => {
   return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 };
 
+// «5 хв» для цілих хвилин, інакше «0:27». Одне написання всюди.
+export const fmtAmount = (sec: number, minLabel: string) => (sec % 60 ? fmtTime(sec) : `${sec / 60} ${minLabel}`);
+
+export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 export const tpl = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m));
 

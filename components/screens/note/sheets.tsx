@@ -125,7 +125,7 @@ export function StyleSheet({ note, open, onClose, onDone }: StyleProps) {
     try {
       const language = lang === "recorded" ? note.language : lang;
       const out = await postJson<NotesResult>("/api/notes", { ...conversation(note, s, t), style, custom, language });
-      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, title: out.title, notes: out.notes, style, notesLanguage: language } : n)) }));
+      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, title: out.title, notes: out.notes, style, notesLanguage: language, suggestions: out.suggestions.map((question) => ({ question })), followUp: undefined } : n)) }));
       done();
     } catch (e) {
       toast(e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.style.failed);

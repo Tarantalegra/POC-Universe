@@ -1,6 +1,6 @@
 import demo from "@/data/demo-ami.json";
 import type { Dictionary } from "@/i18n/en";
-import { fmtTime, tpl } from "./format";
+import { capitalize, fmtTime, tpl } from "./format";
 import type { State } from "./store";
 import type { Note } from "./types";
 
@@ -38,7 +38,7 @@ export function viewNote(note: Note, s: State): Note {
   const variant = note.isExample ? note.variants?.[s.exampleStyle] : undefined;
   if (!variant) return note;
   const [style, language] = s.exampleStyle.split(":");
-  return { ...note, title: variant.title, notes: variant.notes, style: style as Note["style"], notesLanguage: language };
+  return { ...note, ...(language === "uk" ? note.askUk : undefined), title: variant.title, notes: variant.notes, style: style as Note["style"], notesLanguage: language };
 }
 
 export const openTaskCount = (s: State) =>
@@ -64,7 +64,7 @@ export function summaryMarkdown(note: Note, t: Dictionary): string {
   if (note.notes.keyPoints?.length) parts.push(`## ${t.note.keyPoints}\n${list(note.notes.keyPoints)}`);
   if (note.notes.decisions.length) parts.push(`## ${t.note.decisions}\n${list(note.notes.decisions)}`);
   if (note.notes.actionItems.length)
-    parts.push(`## ${t.note.tasks}\n${list(note.notes.actionItems.map((a) => [a.task, a.owner, a.due].filter(Boolean).join(" - ")))}`);
+    parts.push(`## ${t.note.tasks}\n${list(note.notes.actionItems.map((a) => [a.task, capitalize(a.owner), a.due].filter(Boolean).join(" - ")))}`);
   if (note.notes.openQuestions.length) parts.push(`## ${t.note.openQuestions}\n${list(note.notes.openQuestions)}`);
   if (note.attribution) parts.push(`_${note.attribution}_`);
   return parts.join("\n\n");

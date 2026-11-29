@@ -44,6 +44,10 @@ export function Processing() {
   }, [hydrated, jobId, overLimit, attempt, router]);
 
   useEffect(() => {
+    if (jobId) router.prefetch(`/notes/${jobId}`);
+  }, [jobId, router]);
+
+  useEffect(() => {
     const id = setInterval(() => setStepTime((v) => (v.step === step ? { step, seconds: v.seconds + 0.5 } : { step, seconds: 0 })), 500);
     return () => clearInterval(id);
   }, [step]);
@@ -58,8 +62,9 @@ export function Processing() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  if (!job) return <Screen>{null}</Screen>;
   const errors: Record<string, string> = t.processing.errors;
+  // Нотатка вже створена, але сторінка ще вантажиться: лишаємо кроки, а не порожній екран.
+  if (!hydrated) return <Screen>{null}</Screen>;
   const running = stepTime.step === step ? Math.round(95 * (1 - Math.exp(-stepTime.seconds / 14))) : 0;
 
   return (
@@ -85,7 +90,7 @@ export function Processing() {
         <>
           <ol className={cn(card, "mt-6 mb-3 grid gap-3.5 p-4")} aria-live="polite">
             {t.processing.steps.map((label, i) => {
-              const pct = i < step ? 100 : i === step ? running : 0;
+              const pct = !job || i < step ? 100 : i === step ? running : 0;
               return (
                 <li key={label} className="grid grid-cols-[1fr_auto] gap-x-2.5 gap-y-1.5 text-[15px]">
                   <b className="font-semibold">{label}</b>
