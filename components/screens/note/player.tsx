@@ -1,0 +1,107 @@
+"use client";
+import { type RefObject, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
+import { useT } from "@/components/app/providers";
+import { fmtTime } from "@/lib/format";
+
+const rates = [1, 1.5, 2];
+
+// Спільне керування звуком нотатки: нижній плеєр, репліки й картка «Хто тут був?».
+export function useAudio() {
+  const ref = useRef<HTMLAudioElement>(null);
+  const stopAt = useRef<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [rate, setRate] = useState(1);
+
+  const play = () => {
+    ref.current?.play().catch(() => setPlaying(false));
+  };
+
+  const controls = {
+    playing,
+    time,
+    rate,
+    toggle() {
+      stopAt.current = null;
+      if (ref.current?.paused) play();
+      else ref.current?.pause();
+    },
+    seek(sec: number) {
+      stopAt.current = null;
+      if (ref.current) ref.current.currentTime = sec;
+      setTime(sec);
+    },
+    playFrom(start: number, end?: number) {
+      if (!ref.current) return;
+      stopAt.current = end ?? null;
+      ref.current.currentTime = start;
+      play();
+    },
+    nextRate() {
+      const next = rates[(rates.indexOf(rate) + 1) % rates.length];
+      if (ref.current) ref.current.playbackRate = next;
+      setRate(next);
+    },
+    events: {
+      onPlay: () => setPlaying(true),
+      onPause: () => setPlaying(false),
+      onTimeUpdate: () => {
+        const el = ref.current;
+        if (!el) return;
+        setTime(el.currentTime);
+        if (stopAt.current !== null && el.currentTime >= stopAt.current) {
+          stopAt.current = null;
+          el.pause();
+        }
+      },
+    },
+  };
+
+  // ref віддаємо окремо, щоб стан плеєра можна було читати під час рендеру.
+  return [ref, controls] as const;
+}
+
+export type Audio = ReturnType<typeof useAudio>[1];
+
+export function Player({ audioRef, audio, src, durationSec }: { audioRef: RefObject<HTMLAudioElement | null>; audio: Audio; src?: string; durationSec: number }) {
+  const t = useT();
+  return (
+    <div className="flex shrink-0 items-center gap-3 border-t border-line bg-card px-[18px] pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] text-[13px] text-mute">
+      {src && <audio ref={audioRef} src={src} preload="metadata" {...audio.events} />}
+      <button
+        type="button"
+        disabled={!src}
+        onClick={audio.toggle}
+        aria-label={audio.playing ? t.record.pause : t.note.play}
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-on-brand disabled:opacity-50"
+      >
+        {audio.playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+      </button>
+      {src ? (
+        <>
+          <span className="tabular-nums">{fmtTime(audio.time)}</span>
+          <input
+            type="range"
+            min={0}
+            max={durationSec}
+            step={1}
+            value={Math.min(audio.time, durationSec)}
+            onChange={(e) => audio.seek(Number(e.target.value))}
+            aria-label={t.note.position}
+            className="min-w-0 flex-1 accent-brand"
+          />
+          <span className="tabular-nums">{fmtTime(durationSec)}</span>
+          <button type="button" onClick={audio.nextRate} aria-label={t.note.speed} className="shrink-0 py-2 font-semibold tabular-nums">
+            {audio.rate.toFixed(1)}x
+          </button>
+        </>
+      ) : (
+        <>
+          <span>{t.note.noAudio}</span>
+          <span className="ml-auto tabular-nums">{fmtTime(durationSec)}</span>
+        </>
+      )}
+    </div>
+  );
+}

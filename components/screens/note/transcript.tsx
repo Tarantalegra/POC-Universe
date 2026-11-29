@@ -10,11 +10,12 @@ import { fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers, resolveSpeaker, speakerLines, speakerName } from "@/lib/notes";
 import { setState, useStore } from "@/lib/store";
 import type { Note } from "@/lib/types";
+import type { Audio } from "./player";
 
 const colorOf = (note: Note, id: string) => brand.speakerColors[Math.max(0, note.speakers.findIndex((s) => s.id === id)) % brand.speakerColors.length];
 const saveName = (noteId: string, id: string, name: string) => setState((s) => ({ speakerNames: { ...s.speakerNames, [`${noteId}:${id}`]: name } }));
 
-function WhoCard({ note }: { note: Note }) {
+function WhoCard({ note, audio }: { note: Note; audio: Audio }) {
   const t = useT();
   const s = useStore();
   const [name, setName] = useState("");
@@ -42,7 +43,7 @@ function WhoCard({ note }: { note: Note }) {
         <span className="text-mute">{tpl(t.note.whoCount, { i: index + 1, n: speakers.length })}</span>
       </div>
       <div className="flex items-center gap-2.5">
-        <button type="button" disabled={!note.audioUrl} title={note.audioUrl ? t.note.play : t.note.noAudio} aria-label={t.note.play} className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-on-brand disabled:opacity-50">
+        <button type="button" disabled={!note.audioUrl || !quote} onClick={() => quote && audio.playFrom(quote.start, quote.end + 1)} title={note.audioUrl ? t.note.play : t.note.noAudio} aria-label={t.note.play} className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-on-brand disabled:opacity-50">
           <Play className="size-4" />
         </button>
         <span className="text-[13px] text-mute">
@@ -110,13 +111,13 @@ function SpeakerDialog({ note, id, onClose }: { note: Note; id: string; onClose:
   );
 }
 
-export function Transcript({ note }: { note: Note }) {
+export function Transcript({ note, audio }: { note: Note; audio: Audio }) {
   const t = useT();
   const s = useStore();
   const [editing, setEditing] = useState<string | null>(null);
   return (
     <>
-      <WhoCard note={note} />
+      <WhoCard note={note} audio={audio} />
       {note.attribution && <p className="mb-2.5 text-xs text-mute">{note.attribution}</p>}
       <ul>
         {note.transcript.map((line, i) => {
@@ -130,7 +131,15 @@ export function Transcript({ note }: { note: Note }) {
                 <button type="button" className="text-[13px] font-bold" onClick={() => setEditing(id)} title={t.note.editSpeaker}>
                   {speakerName(note, id, s, t)}
                 </button>
-                <span className="ml-1.5 text-[13px] text-mute">{fmtTime(line.start)}</span>
+                <button
+                  type="button"
+                  disabled={!note.audioUrl}
+                  onClick={() => audio.playFrom(line.start)}
+                  aria-label={`${t.note.play} ${fmtTime(line.start)}`}
+                  className="ml-1.5 text-[13px] tabular-nums text-mute underline-offset-2 enabled:underline"
+                >
+                  {fmtTime(line.start)}
+                </button>
                 <p>{line.text}</p>
               </div>
             </li>

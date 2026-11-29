@@ -1,48 +1,258 @@
 {
   "id": "demo",
-  "title": "Remote control kickoff",
+  "title": "TV Remote Control Kickoff Meeting",
   "emoji": "📺",
   "createdAt": "2026-11-29T09:00:00Z",
-  "durationSec": 180,
+  "durationSec": 241,
   "language": "English",
-  "context": "Kickoff of a new TV remote. Roles: project manager, marketing, UI and industrial designer.",
+  "context": "Kickoff meeting of a team designing a new TV remote control. Roles: project manager, marketing, user interface designer, industrial designer.",
   "template": "meeting",
   "isExample": true,
-  "attribution": "Placeholder transcript, paraphrased from the AMI Meeting Corpus (ES2002a, University of Edinburgh, CC BY 4.0)",
+  "audioUrl": "/demo/ami-demo.mp3",
+  "attribution": "Sample recording: AMI Meeting Corpus, meeting ES2002a, 14:20-18:20 (University of Edinburgh, CC BY 4.0). Transcribed by AssemblyAI, notes by Google Gemini - real output, not edited.",
   "speakers": [
-    { "id": "A", "name": "" },
-    { "id": "B", "name": "" },
-    { "id": "C", "name": "" },
-    { "id": "D", "name": "" }
+    {
+      "id": "A",
+      "name": ""
+    },
+    {
+      "id": "B",
+      "name": ""
+    },
+    {
+      "id": "C",
+      "name": ""
+    }
   ],
   "transcript": [
-    { "speaker": "A", "start": 0, "end": 14, "text": "One way to look at it: TV makers may need to buy remotes, or people with TVs are fed up with the ones they have." },
-    { "speaker": "B", "start": 14, "end": 21, "text": "My parents bought a universal remote because they had four or five different ones in the house." },
-    { "speaker": "A", "start": 21, "end": 48, "text": "So for them it was simply: how many devices does it control?" },
-    { "speaker": "C", "start": 48, "end": 82, "text": "We could add extras, like controlling the lights or keeping notes on what you want to watch." },
-    { "speaker": "D", "start": 82, "end": 91, "text": "The real problem is losing it. It is always behind the couch or under the table." },
-    { "speaker": "C", "start": 91, "end": 125, "text": "What if it beeps when you whistle?" },
-    { "speaker": "A", "start": 125, "end": 160, "text": "Remotes still feel bulky. A cleaner shape, maybe a touchscreen, if it is technically reasonable." },
-    { "speaker": "B", "start": 160, "end": 180, "text": "That is up to the industrial designer to judge." }
+    {
+      "speaker": "A",
+      "start": 0,
+      "end": 19,
+      "text": "my DVD player and my CD player, so they all work, actually function together, but I have different remote controls for each of them. So it's sort of ironic that that in their in their um you know the sound and everything, it's just one system, but each one's got its own little part."
+    },
+    {
+      "speaker": "B",
+      "start": 19,
+      "end": 43,
+      "text": "Um okay. Uh, I I we're gonna have to wrap up pretty quickly in the next couple of minutes. Um, I'll just check we've nothing else. Okay. Um, so anything else anybody wants to add about what they don't like about remote controls they've used, what they would really like to be part of this new one at all?"
+    },
+    {
+      "speaker": "C",
+      "start": 43,
+      "end": 44,
+      "text": "You keep losing them."
+    },
+    {
+      "speaker": "B",
+      "start": 44,
+      "end": 46,
+      "text": "You keep losing them, okay."
+    },
+    {
+      "speaker": "C",
+      "start": 46,
+      "end": 49,
+      "text": "Finding them is a pain, you know."
+    },
+    {
+      "speaker": "A",
+      "start": 49,
+      "end": 49,
+      "text": "I"
+    },
+    {
+      "speaker": "C",
+      "start": 49,
+      "end": 51,
+      "text": "mean, it's usually quite small, or when you"
+    },
+    {
+      "speaker": "B",
+      "start": 55,
+      "end": 66,
+      "text": "You get those ones where you can, if you like whistle or make a really high-pitched noise, they beep. I mean, is that something we'd want to include, do you think? I don't know."
+    },
+    {
+      "speaker": "A",
+      "start": 66,
+      "end": 66,
+      "text": "Sure."
+    },
+    {
+      "speaker": "B",
+      "start": 66,
+      "end": 68,
+      "text": "Okay, maybe."
+    },
+    {
+      "speaker": "A",
+      "start": 68,
+      "end": 77,
+      "text": "I remember when the first remote control my my family had was on a cable, actually had a cable between it and the TV and big like buttons that sort of like like on a blender or something."
+    },
+    {
+      "speaker": "B",
+      "start": 77,
+      "end": 78,
+      "text": "My goodness."
+    },
+    {
+      "speaker": "A",
+      "start": 78,
+      "end": 91,
+      "text": "And um, you know, when I think about what they are now, It's better, but actually it's still kind of, I don't know, like a massive junky thing on the table. Maybe we could think about how it could be more, you know, streamlined."
+    },
+    {
+      "speaker": "B",
+      "start": 91,
+      "end": 93,
+      "text": "Maybe like a touchscreen or something?"
+    },
+    {
+      "speaker": "A",
+      "start": 93,
+      "end": 96,
+      "text": "Something like that, yeah, or whatever would be technologically reasonable."
+    },
+    {
+      "speaker": "B",
+      "start": 96,
+      "end": 99,
+      "text": "Uh-huh, okay, well, I guess that's up to our industrial designer."
+    },
+    {
+      "speaker": "A",
+      "start": 99,
+      "end": 117,
+      "text": "It could be that functionally that doesn't make it any better, but that just the appeal of not having- you know, these days, things in people's homes are becoming more and more like chic, you know, nicer materials, and might be worth exploring."
+    },
+    {
+      "speaker": "B",
+      "start": 117,
+      "end": 159,
+      "text": "Right, well, um, so just to wrap up, the next meeting is gonna be in 30 minutes, so that's about um about 10 to 12 by my watch. Um, so in between now and then, um, as the Industrial Designer, you're gonna be working on, you know, the actual working design of it, so you know what you're doing there. Um, for user interface, technical functions, I guess that's, you know, like what we've been talking about, what it'll actually do. Um, and uh, marketing executive, you'll be just thinking about what it actually- what, you know, what requirements it has to has to fulfill, and you'll all get instructions emailed to you, I guess."
+    },
+    {
+      "speaker": "A",
+      "start": 159,
+      "end": 160,
+      "text": "Okay."
+    },
+    {
+      "speaker": "B",
+      "start": 162,
+      "end": 183,
+      "text": "Um. Okay. Yeah, so it's the functional design stage is next, I guess. And uh and that's the end of the meeting. So I got that little message a lot sooner than I thought I would, so."
+    },
+    {
+      "speaker": "A",
+      "start": 183,
+      "end": 213,
+      "text": "Before we wrap up, just to make sure we're all on the same page here. Do we- we were given sort of an example of a coffee machine or something, right? Well, um, are we right now on the assumption that our television remote control may have features which go beyond the television, or are we keeping sort of like a a design commitment to television features?"
+    },
+    {
+      "speaker": "B",
+      "start": 213,
+      "end": 224,
+      "text": "Okay, well, just very quickly, because we're supposed to finish now. Um, I guess that's up to us. I mean, you probably want some kind of unique selling point of it. Okay. So um"
+    },
+    {
+      "speaker": "C",
+      "start": 224,
+      "end": 227,
+      "text": "you know one factor would be production cost."
+    },
+    {
+      "speaker": "A",
+      "start": 227,
+      "end": 227,
+      "text": "Okay."
+    },
+    {
+      "speaker": "C",
+      "start": 228,
+      "end": 230,
+      "text": "Because there's a cap there, so um"
+    },
+    {
+      "speaker": "A",
+      "start": 230,
+      "end": 230,
+      "text": "okay."
+    },
+    {
+      "speaker": "C",
+      "start": 231,
+      "end": 233,
+      "text": "Depends on how much you can cram into that price."
+    },
+    {
+      "speaker": "B",
+      "start": 234,
+      "end": 234,
+      "text": "Okay."
+    },
+    {
+      "speaker": "C",
+      "start": 235,
+      "end": 238,
+      "text": "Um yeah. I think that's the main factor."
+    },
+    {
+      "speaker": "B",
+      "start": 239,
+      "end": 240,
+      "text": "Okay. Right. Okay."
+    }
   ],
   "notes": {
-    "overview": "The team explored what a new TV remote should do. Households juggle four or five remotes and keep losing them. No final design decisions yet; the industrial designer will judge what is feasible.",
-    "decisions": ["Priorities for now: one remote for TV, satellite, DVD and audio, and an easier way to find it."],
+    "overview": "The team held a kickoff meeting to discuss ideas and pain points for designing a new TV remote control. Key topics included issues with losing remotes, potential touchscreen and locator features, and scope constraints based on production costs. Individual tasks were outlined for the functional design stage prior to the next meeting in 30 minutes.",
+    "decisions": [],
     "actionItems": [
-      { "owner": "Industrial designer", "task": "Prepare the working design", "due": "next meeting" },
-      { "owner": "UI designer", "task": "Work out the technical functions", "due": "next meeting" },
-      { "owner": "Marketing", "task": "Collect user requirements", "due": "next meeting" }
+      {
+        "owner": "Industrial Designer",
+        "task": "Work on the working design of the remote control",
+        "due": "in 30 minutes"
+      },
+      {
+        "owner": "User interface",
+        "task": "Work on technical functions and what the remote will actually do",
+        "due": "in 30 minutes"
+      },
+      {
+        "owner": "Marketing executive",
+        "task": "Think about what requirements the remote control has to fulfill",
+        "due": "in 30 minutes"
+      }
     ],
-    "openQuestions": ["Add a locator that beeps when you whistle?", "How far can touch controls go within the cost limit?"]
+    "openQuestions": [
+      "Should the remote control include a whistle/high-pitched noise locator beep?",
+      "Can the design incorporate a touchscreen and more chic, streamlined materials?",
+      "Will the remote control feature functions beyond the television or focus solely on television features?"
+    ]
   },
   "chat": [],
   "suggestions": [
-    { "question": "What did people complain about?", "answer": "Four or five remotes per household, losing the remote (behind the couch, under the table), and bulky designs." },
-    { "question": "Which ideas need a decision next time?", "answer": "1. A whistle-activated locator.\n2. Touchscreen or buttons, within the cost limit.\n3. Extras like light control or notes on shows to watch." },
-    { "question": "Find quotes about losing the remote", "answer": "1:22 “The real problem is losing it. It is always behind the couch or under the table.”\n1:31 “What if it beeps when you whistle?”" }
+    {
+      "question": "What issues with current remote controls were mentioned by the team?",
+      "answer": "Speakers noted having separate remotes for different components like DVD and CD players (0:00), frequently losing remotes (0:43), and remotes being bulky or 'junky' (1:18)."
+    },
+    {
+      "question": "What potential features were suggested for the new remote control?",
+      "answer": "Suggestions included a whistle/high-pitched noise locator beep (0:55), a touchscreen interface (1:31), and streamlined design using chic materials (1:39)."
+    },
+    {
+      "question": "What constraint determines whether features beyond TV controls can be added?",
+      "answer": "Speaker C noted that production cost is the main factor because there is a cost cap on how much can be included (3:44)."
+    },
+    {
+      "question": "When is the next meeting scheduled to take place?",
+      "answer": "The next meeting is scheduled in 30 minutes, at approximately 10 to 12 (1:57)."
+    }
   ],
   "followUp": {
     "question": "Draft a follow-up email",
-    "answer": "Subject: Remote control kickoff - next steps\n\nHi all, thanks for today. Priorities for now: one remote for all devices and an easy way to find it. Before the next meeting: working design (industrial designer), technical functions (UI designer), user requirements (marketing). Notes attached.\n\nBest,"
+    "answer": "Subject: Action Items: Functional Design Stage (Next meeting in 30 min)\n\nHi Team,\n\nThanks for your input during our kickoff meeting. As discussed, we are moving into the functional design stage before our next meeting in 30 minutes (around 10 to 12).\n\nPlease focus on your assigned tasks:\n- Industrial Designer: Work on the working design of the remote.\n- User Interface: Define the technical functions and what the remote will do.\n- Marketing Executive: Consider the requirements the product must fulfill.\n\nPlease check your email for additional instructions. Keep production cost caps in mind as you work.\n\nBest regards,\nProject Manager"
   }
 }

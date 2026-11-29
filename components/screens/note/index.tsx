@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { AudioLines, ListChecks, Mail, Play, Send, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
+import { AudioLines, ListChecks, Mail, Send, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { cn } from "cn";
 import { btn, card, iconBtn, Screen, Tag, TopBar } from "@/components/app/kit";
 import { useT, useToast } from "@/components/app/providers";
@@ -10,6 +10,7 @@ import { fmtDate, fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers, findNote } from "@/lib/notes";
 import { setState, useStore } from "@/lib/store";
 import type { Note } from "@/lib/types";
+import { Player, useAudio } from "./player";
 import { AskSheet, type Message, ShareSheet, StyleSheet } from "./sheets";
 import { Transcript } from "./transcript";
 
@@ -36,6 +37,7 @@ function NoteView({ note }: { note: Note }) {
   const [tab, setTab] = useState<Tab>("summary");
   const [sheet, setSheet] = useState<null | "ask" | "style" | "share">(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [audioRef, audio] = useAudio();
 
   const followUp = () => {
     if (note.followUp) {
@@ -60,24 +62,8 @@ function NoteView({ note }: { note: Note }) {
     { label: "Telegram", Icon: Send, run: () => toast(t.common.later), highlight: true },
   ];
 
-  const player = (
-    <div className="flex shrink-0 items-center gap-3 border-t border-line bg-card px-[18px] pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] text-[13px] text-mute">
-      {note.audioUrl ? (
-        <audio controls preload="metadata" src={note.audioUrl} className="w-full" />
-      ) : (
-        <>
-          <button type="button" disabled aria-label={t.note.play} className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-on-brand opacity-50">
-            <Play className="size-4" />
-          </button>
-          <span>{t.note.noAudio}</span>
-          <span className="ml-auto tabular-nums">{fmtTime(note.durationSec)}</span>
-        </>
-      )}
-    </div>
-  );
-
   return (
-    <Screen footer={player}>
+    <Screen footer={<Player audioRef={audioRef} audio={audio} src={note.audioUrl} durationSec={note.durationSec} />}>
       <TopBar
         back="/notes"
         right={
@@ -138,7 +124,7 @@ function NoteView({ note }: { note: Note }) {
             {note.attribution && <p className="mt-3 text-xs text-mute">{note.attribution}</p>}
           </>
         )}
-        {tab === "transcript" && <Transcript note={note} />}
+        {tab === "transcript" && <Transcript note={note} audio={audio} />}
         {tab === "tasks" && (
           <>
             {note.notes.actionItems.map((item, i) => (
