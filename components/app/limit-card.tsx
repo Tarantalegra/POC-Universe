@@ -13,19 +13,20 @@ export function LimitCard({ className }: { className?: string }) {
   const now = useNow();
   const v = limitView(s, now ?? 0);
   const mins = Math.ceil(v.leftSec / 60);
-  const values = { m: v.laterMin, h: limits.refillHours };
+  const next = v.next;
   return (
     <div className={cn(card, "shrink-0 px-3.5 py-3 text-sm", className)}>
       <b className="text-[15px]">{tpl(t.limit.freeNow, { m: mins })}</b>
       <span className="text-mute">
         {" · "}
-        {v.refilled ? (
+        {next.kind === "done" ? (
           t.limit.midnight
-        ) : v.msToRefill === null ? (
-          tpl(t.limit.laterBefore, values)
+        ) : next.kind === "afterFirst" ? (
+          tpl(t.limit.laterBefore, { m: next.min, h: limits.refillHours })
         ) : (
           <>
-            {tpl(t.limit.laterIn, values)} <span className="whitespace-nowrap font-semibold tabular-nums text-brand">{fmtCountdown(v.msToRefill)}</span>
+            {tpl(next.kind === "refill" ? t.limit.laterIn : t.limit.newDayIn, { m: next.min })}{" "}
+            <span className="whitespace-nowrap font-semibold tabular-nums text-brand">{fmtCountdown(next.ms)}</span>
           </>
         )}
       </span>
