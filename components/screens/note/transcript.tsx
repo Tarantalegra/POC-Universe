@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { cn } from "cn";
 import { brand } from "@/brand";
@@ -11,6 +11,14 @@ import { activeSpeakers, resolveSpeaker, speakerLines, speakerName } from "@/lib
 import { setState, useStore } from "@/lib/store";
 import type { Note } from "@/lib/types";
 import type { Audio } from "./player";
+import { SpokenText, useWords } from "./spoken-text";
+
+// Скільки слів уже почалося на цей момент.
+const countUpTo = (times: number[], time: number) => {
+  let n = 0;
+  while (n < times.length && times[n] <= time) n++;
+  return n;
+};
 
 const colorOf = (note: Note, id: string) => brand.speakerColors[Math.max(0, note.speakers.findIndex((s) => s.id === id)) % brand.speakerColors.length];
 const saveName = (noteId: string, id: string, name: string) => setState((s) => ({ speakerNames: { ...s.speakerNames, [`${noteId}:${id}`]: name } }));
@@ -115,11 +123,29 @@ export function Transcript({ note, audio, hasAudio }: { note: Note; audio: Audio
   const t = useT();
   const s = useStore();
   const [editing, setEditing] = useState<string | null>(null);
+  const words = useWords(note.transcript);
+  const list = useRef<HTMLUListElement>(null);
+  const touched = useRef(0);
+  const playFrom = useRef(audio.playFrom);
+  useEffect(() => {
+    playFrom.current = audio.playFrom;
+  });
+  const seek = useCallback((sec: number) => playFrom.current(sec), []);
+
+  // Поки не почали слухати, текст не сіріє.
+  const time = hasAudio && (audio.playing || audio.time > 0) ? audio.time + 0.05 : -1;
+  const active = time < 0 ? -1 : words.findLastIndex((x) => x.times[0] <= time);
+
+  // Під час відтворення тримаємо поточну репліку на екрані, доки людина сама не гортає.
+  useEffect(() => {
+    if (active < 0 || !audio.playing || Date.now() - touched.current < 4000) return;
+    list.current?.children[active]?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [active, audio.playing]);
   return (
     <>
       <WhoCard note={note} audio={audio} hasAudio={hasAudio} />
       {note.attribution && <p className="mb-2.5 text-xs text-mute">{note.attribution}</p>}
-      <ul>
+      <ul ref={list} onWheel={() => (touched.current = Date.now())} onTouchMove={() => (touched.current = Date.now())}>
         {note.transcript.map((line, i) => {
           const id = resolveSpeaker(note, line.speaker, s);
           return (
@@ -140,7 +166,13 @@ export function Transcript({ note, audio, hasAudio }: { note: Note; audio: Audio
                 >
                   {fmtTime(line.start)}
                 </button>
-                <p>{line.text}</p>
+                <SpokenText
+                  words={words[i].words}
+                  times={words[i].times}
+                  spoken={time < 0 ? 0 : countUpTo(words[i].times, time)}
+                  current={i === active}
+                  onSeek={hasAudio ? seek : undefined}
+                />
               </div>
             </li>
           );

@@ -57,7 +57,7 @@ export type Transcript = {
   error?: string;
   language_code?: string;
   audio_duration?: number;
-  utterances?: { speaker: string; start: number; end: number; text: string }[] | null;
+  utterances?: { speaker: string; start: number; end: number; text: string; words?: { start: number }[] }[] | null;
 };
 
 export const getTranscript = (id: string): Promise<Transcript> => call(`/transcript/${encodeURIComponent(id)}`);

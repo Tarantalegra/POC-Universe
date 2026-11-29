@@ -4,7 +4,8 @@ export const templates = ["meeting", "lecture", "interview", "call", "recap"] as
 export type Template = (typeof templates)[number];
 
 export type Speaker = { id: string; name: string };
-export type Line = { speaker: string; start: number; end: number; text: string };
+// w - час початку кожного слова в секундах (з розшифровки).
+export type Line = { speaker: string; start: number; end: number; text: string; w?: number[] };
 export type ActionItem = { owner: string; task: string; due: string };
 export type Moment = { at: number; title: string; detail: string };
 export type ChatMessage = { role: "user" | "assistant"; text: string };

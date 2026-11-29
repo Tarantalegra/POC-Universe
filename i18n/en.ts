@@ -83,7 +83,7 @@ export const en = {
     overview: "Overview", keyPoints: "Key points", decisions: "Decisions", openQuestions: "Open questions",
     good: "Are these notes right?", yes: "Yes", no: "No", thanks: "Thanks for the feedback",
     tasksHint: "Tasks appear only if someone actually got one in the conversation.", noTasks: "No tasks were assigned in this conversation.",
-    play: "Play", position: "Position in the recording", speed: "Playback speed", noAudio: "No audio on this device", deleteAudio: "Delete audio", audioDeleted: "Audio deleted from this device", delete: "Delete note", deleteAsk: "Delete this note from this browser?", deleted: "Note deleted",
+    play: "Play", position: "Position in the recording", speed: "Playback speed", volume: "Volume", mute: "Mute", unmute: "Unmute", noAudio: "No audio on this device", deleteAudio: "Delete audio", audioDeleted: "Audio deleted from this device", delete: "Delete note", deleteAsk: "Delete this note from this browser?", deleted: "Note deleted",
     whoTitle: "Who was here?", whoCount: "{i} of {n}", spoke: "spoke {s} s", namePh: "Type a name…", notNow: "Not now",
     speaker: "Speaker {id}", editSpeaker: "Edit speaker", rename: "Name", merge: "Merge with", merged: "Speakers merged",
   },
