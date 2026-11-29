@@ -3,7 +3,7 @@ import { generate } from "@/lib/server/gemini";
 import { readLines, readNames } from "@/lib/server/input";
 import { languageName, notesPrompt, notesSchema, styles } from "@/lib/server/prompts";
 
-export const maxDuration = 200;
+export const maxDuration = 300;
 
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "") : []);
 

@@ -57,7 +57,10 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
   const importFile = async (picked: File) => {
     const seconds = await mediaDuration(picked);
     const left = limitView(getState(), Date.now()).leftSec;
-    const overLimit = seconds !== null && seconds > left + 2;
+    // Без ?demo=1 ліміт не блокує: обробляємо весь файл (у межах технічного максимуму).
+    const enforced = getState().demo;
+    const overLimit = enforced && seconds !== null && seconds > left + 2;
+    if (seconds !== null && seconds > guard.maxAudioMin * 60) toast(tpl(t.newNote.cut, { max: guard.maxAudioMin }));
     const id = crypto.randomUUID();
     try {
       await saveChunk(id, 0, picked);
@@ -70,7 +73,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
       job: {
         id, source: "file", status: "ready", createdAt: Date.now(), durationSec: Math.round(seconds ?? 0),
         mime: picked.type || "audio/mpeg", fileName: picked.name, context: cur.context.trim(), template: cur.template, language: cur.recLang,
-        capSec: overLimit ? left : left + 2, overLimit,
+        capSec: enforced ? (overLimit ? left : left + 2) : undefined, overLimit,
       },
       context: "",
     }));
@@ -89,7 +92,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
       setOpenOn(null);
       toast(t.newNote.pending);
       router.push("/processing");
-    } else if (limitView(s, Date.now()).leftSec <= 0) {
+    } else if (s.demo && limitView(s, Date.now()).leftSec <= 0) {
       setOpenOn(null);
       router.push("/paywall?why=limit");
     } else if (!s.consent) setPending(kind);

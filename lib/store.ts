@@ -43,7 +43,7 @@ export type State = {
   notes: Note[]; // власні нотатки, нові зверху
   job: Job | null;
   exampleStyle: string; // «стиль:мова» прикладу
-  demo: boolean; // кнопки для запису відео, вмикаються ?demo=1
+  demo: boolean; // ліміти й кнопки для відео: вмикаються ?demo=1, вимикаються ?demo=0
 };
 
 const KEY = "ltn_state_v1";

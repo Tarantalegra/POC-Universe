@@ -7,7 +7,9 @@ import { useRouter } from "next/navigation";
 import { MicOff, Pause, Play } from "lucide-react";
 import { cn } from "cn";
 import { btn, card, Screen, Tag } from "@/components/app/kit";
+import { PocNote } from "@/components/app/poc-note";
 import { useT, useToast } from "@/components/app/providers";
+import { guard } from "@/config";
 import { fmtTime } from "@/lib/format";
 import { deleteAudio, saveChunk } from "@/lib/idb";
 import { limitView, startOfRecording } from "@/lib/limits";
@@ -45,8 +47,11 @@ export function RecordScreen() {
       if (!getState().consent) return router.replace("/notes");
       if (getState().job) return router.replace("/processing");
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") return setPhase("unsupported");
-      const available = limitView(getState(), Date.now()).leftSec;
-      if (available <= 0) return router.replace("/paywall?why=limit");
+      // З ?demo=1 запис зупиняється на межі безкоштовних хвилин, інакше - лише на технічному максимумі.
+      const enforced = getState().demo;
+      const free = limitView(getState(), Date.now()).leftSec;
+      if (enforced && free <= 0) return router.replace("/paywall?why=limit");
+      const available = enforced ? free : guard.maxAudioMin * 60;
 
       let stream: MediaStream;
       try {
@@ -122,7 +127,7 @@ export function RecordScreen() {
           setElapsed(now);
           patchJob(id, { durationSec: now });
         }
-        if (seconds() >= available) control.current?.finish("paywall");
+        if (seconds() >= available) control.current?.finish(enforced ? "paywall" : "process");
       }, 250);
 
       const cleanup = () => {
@@ -187,11 +192,11 @@ export function RecordScreen() {
         ...startOfRecording(cur, Date.now()),
         job: {
           id, source: "record", status: "recording", createdAt: Date.now(), durationSec: 0, mime: recorder.mimeType || mimeType || "audio/webm",
-          context: cur.context.trim(), template: cur.template, language: cur.recLang, capSec: available + 2,
+          context: cur.context.trim(), template: cur.template, language: cur.recLang, capSec: enforced ? available + 2 : undefined,
         },
         context: "",
       }));
-      setLimit(available);
+      setLimit(free);
       setPhase("recording");
 
       return () => {
@@ -241,6 +246,7 @@ export function RecordScreen() {
 
   const paused = phase === "paused";
   const context = s.job?.context;
+  const nearLimit = s.demo && left !== null && left <= 30;
   return (
     <Screen>
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -262,9 +268,10 @@ export function RecordScreen() {
         ))}
       </div>
       {phase === "starting" && <p className="mb-2 text-center text-sm">{t.record.starting}</p>}
-      <p className={cn(card, "px-3.5 py-3 text-center text-sm", left !== null && left <= 30 && "border-brand text-brand")} aria-live="polite">
-        {left !== null && left <= 30 ? t.record.nearLimit : t.record.ios}
+      <p className={cn(card, "px-3.5 py-3 text-center text-sm", nearLimit && "border-brand text-brand")} aria-live="polite">
+        {nearLimit ? t.record.nearLimit : t.record.ios}
       </p>
+      <PocNote className="mt-2" />
       {s.demo && (
         <button type="button" disabled={phase === "starting"} className="p-2.5 text-sm text-mute underline disabled:opacity-50" onClick={() => control.current?.finish("paywall")}>
           {t.record.skip}

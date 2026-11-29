@@ -56,8 +56,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
     hide.current = setTimeout(() => setToast(""), 2800);
   }, []);
   useEffect(() => {
-    // ?demo=1 вмикає кнопки для запису відео.
-    if (new URLSearchParams(window.location.search).has("demo")) setState({ demo: true });
+    // ?demo=1 вмикає ліміти й кнопки для запису відео, ?demo=0 вимикає.
+    const demo = new URLSearchParams(window.location.search).get("demo");
+    if (demo !== null) setState({ demo: demo !== "0" });
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang;

@@ -3,7 +3,7 @@ import { generate } from "@/lib/server/gemini";
 import { readLines, readNames } from "@/lib/server/input";
 import { chatPrompt, transcriptBlock } from "@/lib/server/prompts";
 
-export const maxDuration = 200;
+export const maxDuration = 300;
 
 // Вигадані [0:0] прибираємо завжди, а з листа - всі таймкоди.
 function cleanTimestamps(answer: string) {

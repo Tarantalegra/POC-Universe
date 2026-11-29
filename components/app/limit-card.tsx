@@ -5,6 +5,7 @@ import { fmtAmount, fmtCountdown, tpl } from "@/lib/format";
 import { limitView } from "@/lib/limits";
 import { useStore } from "@/lib/store";
 import { card } from "./kit";
+import { PocNote } from "./poc-note";
 import { useNow, useT } from "./providers";
 
 export function LimitCard({ className }: { className?: string }) {
@@ -34,6 +35,7 @@ export function LimitCard({ className }: { className?: string }) {
         <div className="h-full rounded-full bg-brand" style={{ width: `${(v.leftSec / v.totalSec) * 100}%` }} />
       </div>
       <p className="mt-1.5 text-mute">{v.leftSec ? tpl(t.limit.thisRec, { m: mins }) : t.limit.none}</p>
+      <PocNote className="mt-2" />
     </div>
   );
 }

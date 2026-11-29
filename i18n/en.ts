@@ -30,12 +30,17 @@ export const en = {
     freeNow: "Free now: {m}", none: "Free minutes are used for now. Longer is Pro.", laterBefore: "+{m} min {h} h after your first recording",
     laterIn: "+{m} min in", thisRec: "This recording: up to {m}. Longer is Pro.", midnight: "refills after midnight", newDayIn: "new day: {m} min in",
   },
+  poc: {
+    title: "Prototype: no limits here", paywall: "See Pro",
+    body: "You can record and upload without limits (up to {max} min at a time). In the product the free plan will work as shown: {now} min now and {later} more after {h} hours; longer recordings are Pro.",
+  },
   tasks: { title: "Tasks", meta: "{n} open · from all your notes", open: "Open", done: "Done", all: "All", empty: "No tasks here", from: "From “{t}”" },
   newNote: {
     title: "New note", context: "Context (optional, makes notes more accurate)",
     placeholder: "Example: weekly product sync. Participants: Anna (PM), Tom (design). Terms: Figma, Q1 roadmap.",
     chipTopic: "Topic", chipPeople: "Participants", chipTerms: "Names & terms",
     style: "Style", language: "Language", record: "Record", upload: "Upload file",
+    cut: "Only the first {max} min will be processed",
     pending: "Finish or delete the previous recording first", badFormat: "This file type is not supported", tooBig: "The file is too large (up to {mb} MB)", noStorage: "This browser cannot save the recording",
   },
   consent: {

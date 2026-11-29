@@ -6,10 +6,11 @@ export function readLines(value: unknown): Line[] {
   if (!Array.isArray(value)) return [];
   const lines: Line[] = [];
   let size = 0;
-  for (const item of value.slice(0, 2000)) {
+  // Межі з запасом на 2 години розмови.
+  for (const item of value.slice(0, 8000)) {
     const line = { speaker: text(item?.speaker, 8) || "A", start: Number(item?.start) || 0, end: Number(item?.end) || 0, text: text(item?.text, 5000) };
     size += line.text.length;
-    if (size > 60_000) break;
+    if (size > 300_000) break;
     if (line.text) lines.push(line);
   }
   return lines;

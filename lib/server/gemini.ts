@@ -18,7 +18,8 @@ export async function generate(prompt: string, { schema, temperature = 0.2 }: Op
         headers: { "x-goog-api-key": key, "content-type": "application/json" },
         body,
         cache: "no-store",
-        signal: AbortSignal.timeout(timeoutSec * 1000),
+        // Довга розшифровка читається довше: +1 с на кожні 2 тис. знаків, не більше +40 с.
+        signal: AbortSignal.timeout((timeoutSec + Math.min(40, Math.round(prompt.length / 2000))) * 1000),
       });
       if (!res.ok) {
         console.error("gemini", model, res.status);

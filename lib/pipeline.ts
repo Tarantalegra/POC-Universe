@@ -67,7 +67,8 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function transcribe(id: string): Promise<{ lines: Line[]; durationSec: number; language: string }> {
   let misses = 0;
-  for (let i = 0; i < 200; i++) {
+  // До 30 хв очікування: спершу кожні 3 с, після 5 хв - кожні 6 с.
+  for (let i = 0; i < 350; i++) {
     try {
       const r = await api<{ status: string; lines: Line[]; durationSec: number; language: string }>(`/api/transcribe/${id}`);
       if (r.status === "done") return r;
@@ -76,7 +77,7 @@ async function transcribe(id: string): Promise<{ lines: Line[]; durationSec: num
       // короткий обрив мережі не ламає обробку
       if (!(e instanceof Failure) || (e.code !== "offline" && e.code !== "server") || ++misses > 5) throw e;
     }
-    await wait(3000);
+    await wait(i < 100 ? 3000 : 6000);
   }
   throw new Failure("server");
 }

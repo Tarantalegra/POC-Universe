@@ -4,7 +4,7 @@ import { guard } from "@/config";
 import { startTranscript, uploadAudio } from "@/lib/server/aai";
 import { check, fail, text } from "@/lib/server/guard";
 
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   const blocked = check(request, "transcribe");

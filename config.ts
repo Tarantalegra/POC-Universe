@@ -19,9 +19,9 @@ export const uploadFormats = ["MP3", "M4A", "WAV", "MP4", "MOV"];
 
 // Захист публічного демо (сервер і браузер).
 export const guard = {
-  maxAudioMin: 15, // довший запис обрізається при розшифровці
+  maxAudioMin: 120, // довший запис обрізається при розшифровці
   maxDirectBytes: 4_000_000, // менші файли йдуть прямо в /api/transcribe, більші - через Blob
-  maxFileBytes: 60_000_000,
+  maxFileBytes: 200_000_000,
   perHour: { transcribe: 12, notes: 30, chat: 60, upload: 12 }, // на одну IP-адресу
 };
 
