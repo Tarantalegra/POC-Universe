@@ -1,0 +1,160 @@
+"use client";
+// Шлях запису: завантаження → розшифровка → нотатка. Кожен крок зберігається,
+// тому після перезавантаження чи обриву мережі обробка продовжується, а не починається спочатку.
+import { uploadPresigned } from "@vercel/blob/client";
+import { guard } from "@/config";
+import { deleteAudio, readAudio } from "./idb";
+import { getState, setState, type Job } from "./store";
+import type { Line, Note } from "./types";
+
+export type PipelineError = "rate" | "too_big" | "bad_format" | "no_speech" | "server" | "config" | "offline" | "no_audio" | "upload" | "bad_request" | "forbidden";
+
+export class Failure extends Error {
+  constructor(public code: PipelineError) {
+    super(code);
+  }
+}
+
+export async function api<T>(url: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, init);
+  } catch {
+    throw new Failure("offline");
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Failure((data?.error as PipelineError) ?? (res.status === 413 ? "too_big" : "server"));
+  return data as T;
+}
+
+export const postJson = <T,>(url: string, body: unknown) => api<T>(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+export type NotesResult = { title: string; emoji: string; notes: Note["notes"]; suggestions: string[] };
+
+function patchJob(id: string, patch: Partial<Job>) {
+  setState((s) => (s.job?.id === id ? { job: { ...s.job, ...patch } } : {}));
+}
+
+async function send(job: Job): Promise<string> {
+  const audio = await readAudio(job.id, job.mime);
+  if (!audio.size) throw new Failure("no_audio");
+  if (audio.size > guard.maxFileBytes) throw new Failure("too_big");
+  if (audio.size <= guard.maxDirectBytes) {
+    const form = new FormData();
+    form.set("file", audio, job.fileName || "recording");
+    form.set("language", job.language);
+    form.set("context", job.context);
+    return (await api<{ id: string }>("/api/transcribe", { method: "POST", body: form })).id;
+  }
+  let pathname: string;
+  try {
+    const extension = job.fileName?.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+    const blob = await uploadPresigned(`uploads/${job.id}.${extension}`, audio, {
+      access: "private",
+      handleUploadUrl: "/api/upload",
+      contentType: job.mime || "audio/mpeg",
+    });
+    pathname = blob.pathname;
+  } catch {
+    throw new Failure(navigator.onLine ? "upload" : "offline");
+  }
+  return (await postJson<{ id: string }>("/api/transcribe", { pathname, language: job.language, context: job.context })).id;
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function transcribe(id: string): Promise<{ lines: Line[]; durationSec: number; language: string }> {
+  let misses = 0;
+  for (let i = 0; i < 200; i++) {
+    try {
+      const r = await api<{ status: string; lines: Line[]; durationSec: number; language: string }>(`/api/transcribe/${id}`);
+      if (r.status === "done") return r;
+      misses = 0;
+    } catch (e) {
+      // короткий обрив мережі не ламає обробку
+      if (!(e instanceof Failure) || (e.code !== "offline" && e.code !== "server") || ++misses > 5) throw e;
+    }
+    await wait(3000);
+  }
+  throw new Failure("server");
+}
+
+async function process_(jobId: string): Promise<string> {
+  const current = () => {
+    const job = getState().job;
+    if (job?.id !== jobId) throw new Failure("no_audio");
+    return job;
+  };
+  patchJob(jobId, { status: "processing", error: undefined });
+
+  if (!current().lines) {
+    if (!current().transcriptId) {
+      patchJob(jobId, { step: 0 });
+      const transcriptId = await send(current());
+      patchJob(jobId, { transcriptId });
+    }
+    patchJob(jobId, { step: 1 });
+    const transcriptId = current().transcriptId!;
+    let result;
+    try {
+      result = await transcribe(transcriptId);
+    } catch (e) {
+      // Якщо розшифровку вже видалено або вона впала, наступна спроба почне із завантаження.
+      if (e instanceof Failure && e.code !== "offline") patchJob(jobId, { transcriptId: undefined });
+      throw e;
+    }
+    patchJob(jobId, { step: 2, lines: result.lines, durationSec: result.durationSec, detected: result.language });
+    // Репліки збережено - прибираємо аудіо й розшифровку в сервісі та аудіо в браузері.
+    api(`/api/transcribe/${transcriptId}`, { method: "DELETE" }).catch(() => {});
+    await deleteAudio(jobId).catch(() => {});
+  }
+
+  patchJob(jobId, { step: 3 });
+  const job = current();
+  const language = job.language === "auto" ? job.detected || "en" : job.language;
+  const out = await postJson<NotesResult>("/api/notes", { lines: job.lines, context: job.context, style: job.template, language });
+  const speakers = [...new Set(job.lines!.map((l) => l.speaker))].sort().map((id) => ({ id, name: "" }));
+  const note: Note = {
+    id: job.id,
+    title: out.title,
+    emoji: out.emoji,
+    createdAt: new Date(job.createdAt).toISOString(),
+    durationSec: job.durationSec,
+    language,
+    context: job.context,
+    template: job.template,
+    speakers,
+    transcript: job.lines!,
+    notes: out.notes,
+    chat: [],
+    suggestions: out.suggestions.map((question) => ({ question })),
+  };
+  setState((s) => ({ notes: [note, ...s.notes.filter((n) => n.id !== note.id)], job: s.job?.id === jobId ? null : s.job }));
+  return note.id;
+}
+
+let running: { id: string; promise: Promise<string> } | null = null;
+
+// Один запуск на запис, навіть якщо екран відкрили двічі.
+export function processJob(jobId: string): Promise<string> {
+  if (running?.id === jobId) return running.promise;
+  const promise = process_(jobId)
+    .catch((e) => {
+      const code: PipelineError = e instanceof Failure ? e.code : "server";
+      patchJob(jobId, { status: "error", error: code });
+      throw new Failure(code);
+    })
+    .finally(() => {
+      running = null;
+    });
+  running = { id: jobId, promise };
+  return promise;
+}
+
+export function discardJob() {
+  const job = getState().job;
+  if (!job) return;
+  if (job.transcriptId) api(`/api/transcribe/${job.transcriptId}`, { method: "DELETE" }).catch(() => {});
+  deleteAudio(job.id).catch(() => {});
+  setState({ job: null });
+}

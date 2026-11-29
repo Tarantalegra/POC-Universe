@@ -13,3 +13,23 @@ export const pricing = {
 };
 
 export const uploadFormats = ["MP3", "M4A", "WAV", "MP4", "MOV"];
+
+// Захист публічного демо (сервер і браузер).
+export const guard = {
+  maxAudioMin: 15, // довший запис обрізається при розшифровці
+  maxDirectBytes: 4_000_000, // менші файли йдуть прямо в /api/transcribe, більші - через Blob
+  maxFileBytes: 60_000_000,
+  perHour: { transcribe: 12, notes: 30, chat: 60, upload: 12 }, // на одну IP-адресу
+};
+
+export const models = {
+  stt: ["assemblyai-stt-3-7", "universal-2"],
+  // Нотатки й чат: спроби по черзі з лімітом часу. 29.11 старші моделі віддавали 503,
+  // тому одразу після основної йде швидка запасна.
+  notes: [
+    { model: "gemini-3.5-flash", timeoutSec: 20 },
+    { model: "gemini-3.5-flash-lite", timeoutSec: 30, thinking: "medium" }, // без цього губить задачі
+    { model: "gemini-3.8-flash", timeoutSec: 45 },
+    { model: "gemini-3.5-flash", timeoutSec: 45 },
+  ],
+};

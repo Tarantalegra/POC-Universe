@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Search, User, X } from "lucide-react";
+import { Search, Trash2, User, X } from "lucide-react";
 import { cn } from "cn";
 import { card, iconBtn, Logo, Screen, Tag } from "@/components/app/kit";
 import { LimitCard } from "@/components/app/limit-card";
@@ -9,6 +9,7 @@ import { useT, useToast } from "@/components/app/providers";
 import { TabBar } from "@/components/app/shell";
 import { fmtDate, fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers, allNotes, openTaskCount } from "@/lib/notes";
+import { discardJob } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
 
 export function Home() {
@@ -17,7 +18,7 @@ export function Home() {
   const toast = useToast();
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const found = allNotes.filter((n) => !q || [n.title, n.notes.overview, ...n.transcript.map((l) => l.text)].some((x) => x.toLowerCase().includes(q)));
+  const found = allNotes(s).filter((n) => !q || [n.title, n.notes.overview, ...n.transcript.map((l) => l.text)].some((x) => x.toLowerCase().includes(q)));
   return (
     <Screen footer={<TabBar />}>
       <div className="mb-3 flex shrink-0 items-center justify-between gap-2 md:hidden">
@@ -37,6 +38,16 @@ export function Home() {
         <Link href="/tasks" className="rounded-full border border-line bg-card px-3.5 py-2 text-sm font-semibold">{tpl(t.home.tasks, { n: openTaskCount(s) })}</Link>
       </div>
       <LimitCard className="mt-2.5 md:hidden" />
+      {s.job && (
+        <div className="mt-2 flex shrink-0 items-center gap-2.5 rounded-card border border-brand bg-brand-dim px-3.5 py-3 text-sm">
+          <span className="grid flex-1">
+            <b>{t.home.unfinished}{s.job.durationSec ? ` · ${fmtTime(s.job.durationSec)}` : ""}</b>
+            {s.job.status === "error" && <span className="text-mute">{t.processing.failed}</span>}
+          </span>
+          <Link href="/processing" className="rounded-full bg-brand px-3 py-1.5 text-xs font-extrabold text-on-brand">{t.home.makeNotes}</Link>
+          <button type="button" className="p-1 text-mute" aria-label={t.home.discard} onClick={discardJob}><Trash2 className="size-4" /></button>
+        </div>
+      )}
       {!s.signInDismissed && (
         <div className={cn(card, "mt-2 flex items-center gap-2.5 px-3.5 py-3 text-sm")}>
           <b className="flex-1">{t.home.saveTitle}</b>

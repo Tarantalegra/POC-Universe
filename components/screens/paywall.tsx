@@ -2,16 +2,21 @@
 // Пейвол-демо: оплата не списується.
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { cn } from "cn";
 import { btn, iconBtn, Screen, Tag } from "@/components/app/kit";
 import { useT, useToast } from "@/components/app/providers";
 import { limits, pricing } from "@/config";
 import { tpl } from "@/lib/format";
+import { useStore } from "@/lib/store";
 
-export function Paywall({ limitReached }: { limitReached: boolean }) {
+export function Paywall() {
+  const limitReached = useSearchParams().get("why") === "limit";
   const t = useT();
   const toast = useToast();
+  // Якщо запис зупинив ліміт, після закриття з'являться нотатки з уже записаної частини.
+  const hasJob = useStore().job !== null;
   const [plan, setPlan] = useState<"yearly" | "monthly">("yearly");
   const p = t.paywall;
   const d = pricing.trialDays;
@@ -33,7 +38,7 @@ export function Paywall({ limitReached }: { limitReached: boolean }) {
   return (
     <Screen>
       <div className="flex justify-end">
-        <Link href="/notes" className={iconBtn} aria-label={t.common.close}><X className="size-5" /></Link>
+        <Link href={hasJob ? "/processing" : "/notes"} className={iconBtn} aria-label={t.common.close}><X className="size-5" /></Link>
       </div>
       <div className="text-center">
         <Tag>{limitReached ? p.whyLimit : p.why}</Tag>

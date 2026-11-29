@@ -5,8 +5,8 @@ import type { State } from "./store";
 import type { Note } from "./types";
 
 export const exampleNote = demo as unknown as Note;
-export const allNotes: Note[] = [exampleNote];
-export const findNote = (id: string) => allNotes.find((n) => n.id === id);
+export const allNotes = (s: State): Note[] => [...s.notes, exampleNote];
+export const findNote = (id: string, s: State) => allNotes(s).find((n) => n.id === id);
 
 // Спікер після об'єднань.
 export function resolveSpeaker(note: Note, id: string, s: State): string {
@@ -31,7 +31,14 @@ export const speakerLines = (note: Note, id: string, s: State) => note.transcrip
 export const taskKey = (noteId: string, i: number) => `${noteId}:${i}`;
 
 export const openTaskCount = (s: State) =>
-  allNotes.reduce((sum, n) => sum + n.notes.actionItems.filter((_, i) => !s.doneTasks.includes(taskKey(n.id, i))).length, 0);
+  allNotes(s).reduce((sum, n) => sum + n.notes.actionItems.filter((_, i) => !s.doneTasks.includes(taskKey(n.id, i))).length, 0);
+
+// Розмова для запитів до моделі: з об'єднаними спікерами та іменами, які дала людина.
+export const conversation = (note: Note, s: State, t: Dictionary) => ({
+  lines: note.transcript.map((l) => ({ ...l, speaker: resolveSpeaker(note, l.speaker, s) })),
+  names: Object.fromEntries(note.speakers.map((sp) => [sp.id, speakerName(note, sp.id, s, t)])),
+  context: note.context,
+});
 
 export function transcriptText(note: Note, s: State, t: Dictionary): string {
   return note.transcript
@@ -42,6 +49,7 @@ export function transcriptText(note: Note, s: State, t: Dictionary): string {
 export function summaryMarkdown(note: Note, t: Dictionary): string {
   const list = (a: string[]) => a.map((x) => `- ${x}`).join("\n");
   const parts = [`# ${note.title}`, `## ${t.note.overview}\n${note.notes.overview}`];
+  if (note.notes.keyPoints?.length) parts.push(`## ${t.note.keyPoints}\n${list(note.notes.keyPoints)}`);
   if (note.notes.decisions.length) parts.push(`## ${t.note.decisions}\n${list(note.notes.decisions)}`);
   if (note.notes.actionItems.length)
     parts.push(`## ${t.note.tasks}\n${list(note.notes.actionItems.map((a) => [a.task, a.owner, a.due].filter(Boolean).join(" - ")))}`);

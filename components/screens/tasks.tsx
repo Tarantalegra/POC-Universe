@@ -14,7 +14,7 @@ export function Tasks() {
   const t = useT();
   const s = useStore();
   const [filter, setFilter] = useState<Filter>("open");
-  const groups = allNotes
+  const groups = allNotes(s)
     .map((note) => ({
       note,
       items: note.notes.actionItems

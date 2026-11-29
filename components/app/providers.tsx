@@ -39,6 +39,10 @@ export function useNow(): number | null {
   );
 }
 
+// false під час серверного рендеру й гідрації: дані з браузера ще не прочитані.
+const never = () => () => {};
+export const useHydrated = () => useSyncExternalStore(never, () => true, () => false);
+
 const ToastContext = createContext<(text: string) => void>(() => {});
 export const useToast = () => useContext(ToastContext);
 

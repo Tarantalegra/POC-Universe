@@ -1,6 +1,10 @@
+import { Suspense } from "react";
 import { Paywall } from "@/components/screens/paywall";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ why?: string }> }) {
-  const { why } = await searchParams;
-  return <Paywall limitReached={why === "limit"} />;
+export default function Page() {
+  return (
+    <Suspense>
+      <Paywall />
+    </Suspense>
+  );
 }

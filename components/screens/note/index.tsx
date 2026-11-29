@@ -1,15 +1,18 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AudioLines, ListChecks, Mail, Send, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { cn } from "cn";
 import { btn, card, iconBtn, Screen, Tag, TopBar } from "@/components/app/kit";
-import { useT, useToast } from "@/components/app/providers";
+import { useHydrated, useT, useToast } from "@/components/app/providers";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { TaskItem } from "@/components/app/task-item";
-import { fmtDate, fmtTime, tpl } from "@/lib/format";
-import { activeSpeakers, findNote } from "@/lib/notes";
+import { fmtDate, fmtLanguage, fmtTime, tpl } from "@/lib/format";
+import { activeSpeakers, conversation, findNote } from "@/lib/notes";
+import { Failure, postJson } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
-import type { Note } from "@/lib/types";
+import type { Note, Suggestion } from "@/lib/types";
 import { Player, useAudio } from "./player";
 import { AskSheet, type Message, ShareSheet, StyleSheet } from "./sheets";
 import { Transcript } from "./transcript";
@@ -36,15 +39,38 @@ function NoteView({ note }: { note: Note }) {
   const toast = useToast();
   const [tab, setTab] = useState<Tab>("summary");
   const [sheet, setSheet] = useState<null | "ask" | "style" | "share">(null);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const router = useRouter();
+  const [messages, setMessages] = useState<Message[]>(note.chat);
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState(false);
   const [audioRef, audio] = useAudio();
 
-  const followUp = () => {
-    if (note.followUp) {
-      const { question, answer } = note.followUp;
-      setMessages((m) => [...m, { role: "user", text: question }, { role: "assistant", text: answer }]);
+  // Чат власної нотатки зберігаємо разом із нею.
+  useEffect(() => {
+    if (!note.isExample && messages !== note.chat) setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, chat: messages.slice(-30) } : n)) }));
+  }, [messages, note.id, note.isExample, note.chat]);
+
+  const add = (...next: Message[]) => setMessages((cur) => [...cur, ...next]);
+
+  // У прикладі готові відповіді вже є; решту питань модель відповідає за розшифровкою.
+  const ask = async ({ question, answer }: Suggestion) => {
+    if (answer) return add({ role: "user", text: question }, { role: "assistant", text: answer });
+    if (busy) return;
+    add({ role: "user", text: question });
+    setBusy(true);
+    try {
+      const out = await postJson<{ answer: string }>("/api/chat", { ...conversation(note, s, t), history: messages, question });
+      add({ role: "assistant", text: out.answer });
+    } catch (e) {
+      add({ role: "assistant", text: e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.ask.error });
+    } finally {
+      setBusy(false);
     }
+  };
+
+  const followUp = () => {
     setSheet("ask");
+    void ask(note.followUp ?? { question: t.share.followUp });
   };
 
   const actions = [
@@ -79,7 +105,7 @@ function NoteView({ note }: { note: Note }) {
         {note.emoji} {note.title}
       </h1>
       <p className="mb-2.5 text-[13px] text-mute">
-        {fmtTime(note.durationSec)} · {fmtDate(note.createdAt, s.lang)} · <b className="text-brand">{tpl(t.note.speakers, { n: activeSpeakers(note, s).length })}</b> · {note.language}
+        {fmtTime(note.durationSec)} · {fmtDate(note.createdAt, s.lang)} · <b className="text-brand">{tpl(t.note.speakers, { n: activeSpeakers(note, s).length })}</b> · {fmtLanguage(note.language, s.lang)}
       </p>
       {note.context && (
         <details className="mb-3 shrink-0 rounded-lg bg-brand-dim px-3 py-2 text-[13px] text-brand-soft">
@@ -112,6 +138,7 @@ function NoteView({ note }: { note: Note }) {
           <>
             <h2 className="mb-1.5 text-base font-bold">{t.note.overview}</h2>
             <p className="text-[15px]">{note.notes.overview}</p>
+            <List title={t.note.keyPoints} items={note.notes.keyPoints ?? []} />
             <List title={t.note.decisions} items={note.notes.decisions} />
             <List title={t.note.openQuestions} items={note.notes.openQuestions} />
             <div className={cn(card, "mt-4 flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm")}>
@@ -138,16 +165,38 @@ function NoteView({ note }: { note: Note }) {
         )}
       </div>
 
-      <AskSheet note={note} open={sheet === "ask"} onClose={() => setSheet(null)} messages={messages} onAsk={(m) => setMessages((cur) => [...cur, ...m])} />
-      <StyleSheet open={sheet === "style"} onClose={() => setSheet(null)} />
-      <ShareSheet note={note} open={sheet === "share"} onClose={() => setSheet(null)} onFollowUp={followUp} />
+      <AskSheet note={note} open={sheet === "ask"} onClose={() => setSheet(null)} messages={messages} busy={busy} onAsk={ask} />
+      <StyleSheet note={note} open={sheet === "style"} onClose={() => setSheet(null)} />
+      <ShareSheet note={note} open={sheet === "share"} onClose={() => setSheet(null)} onFollowUp={followUp} onDelete={() => { setSheet(null); setConfirm(true); }} />
+      <Dialog open={confirm} onOpenChange={setConfirm}>
+        <DialogContent showCloseButton={false} className="max-w-[360px]! gap-3 rounded-[24px] bg-card2 p-5">
+          <DialogTitle className="text-lg font-extrabold">{t.note.delete}</DialogTitle>
+          <DialogDescription>{t.note.deleteAsk}</DialogDescription>
+          <button
+            type="button"
+            className={cn(btn.primary, "bg-danger")}
+            onClick={() => {
+              router.replace("/notes");
+              setState((cur) => ({ notes: cur.notes.filter((n) => n.id !== note.id) }));
+              toast(t.note.deleted);
+            }}
+          >
+            {t.profile.deleteYes}
+          </button>
+          <button type="button" className="text-sm text-mute underline" onClick={() => setConfirm(false)}>{t.common.cancel}</button>
+        </DialogContent>
+      </Dialog>
     </Screen>
   );
 }
 
 export function NoteScreen({ id }: { id: string }) {
   const t = useT();
-  const note = findNote(id);
+  const s = useStore();
+  const hydrated = useHydrated();
+  const note = findNote(id, s);
+  // Власні нотатки є лише в браузері: до гідрації не кажемо «не знайдено».
+  if (!note && !hydrated) return <Screen>{null}</Screen>;
   if (!note)
     return (
       <Screen className="justify-center gap-4 text-center">

@@ -1,7 +1,26 @@
 "use client";
 // Стан у браузері (localStorage). Вхід і база - пізніший етап.
 import { useSyncExternalStore } from "react";
-import type { Template } from "./types";
+import type { Line, Note, Template } from "./types";
+
+// Запис, який ще не став нотаткою.
+export type Job = {
+  id: string;
+  source: "record" | "file";
+  status: "recording" | "ready" | "processing" | "error";
+  createdAt: number;
+  durationSec: number;
+  mime: string;
+  fileName?: string;
+  context: string;
+  template: Template;
+  language: "auto" | "en" | "uk";
+  step?: number;
+  transcriptId?: string;
+  lines?: Line[];
+  detected?: string;
+  error?: string;
+};
 
 export type State = {
   lang: "en" | "uk";
@@ -19,13 +38,15 @@ export type State = {
   speakerMerges: Record<string, string>; // "noteId:speakerId" -> speakerId, у який об'єднано
   whoSkipped: string[]; // "noteId:speakerId"
   signInDismissed: boolean;
+  notes: Note[]; // власні нотатки, нові зверху
+  job: Job | null;
 };
 
 const KEY = "ltn_state_v1";
 const initial: State = {
   lang: "en", consent: false, quizDone: false, source: "", context: "", template: "meeting", recLang: "auto",
   firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], speakerNames: {}, speakerMerges: {},
-  whoSkipped: [], signInDismissed: false,
+  whoSkipped: [], signInDismissed: false, notes: [], job: null,
 };
 
 let state: State | null = null;
@@ -46,7 +67,7 @@ function emit(next: State) {
   listeners.forEach((l) => l());
 }
 
-export const hasConsent = () => read().consent;
+export const getState = () => read();
 
 export function setState(patch: Partial<State> | ((s: State) => Partial<State>)) {
   const prev = read();

@@ -9,6 +9,7 @@ import { LimitCard } from "@/components/app/limit-card";
 import { useT, useToast } from "@/components/app/providers";
 import { TabBar } from "@/components/app/shell";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { clearAudio } from "@/lib/idb";
 import { resetState, setState, useStore } from "@/lib/store";
 
 const row = "flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-[15px]";
@@ -61,6 +62,7 @@ export function Profile() {
             className={cn(btn.primary, "bg-danger")}
             onClick={() => {
               resetState();
+              clearAudio().catch(() => {});
               setConfirm(false);
               toast(p.deleted);
               router.push("/");

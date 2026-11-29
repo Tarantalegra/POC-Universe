@@ -1,16 +1,36 @@
 "use client";
 // «Нова нотатка» + згода. Доступно з будь-якого екрана через useNewNote().
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Mic, Upload } from "lucide-react";
 import { cn } from "cn";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { uploadFormats } from "@/config";
+import { guard, uploadFormats } from "@/config";
+import { tpl } from "@/lib/format";
+import { saveChunk } from "@/lib/idb";
 import { limitView, startOfRecording } from "@/lib/limits";
-import { setState, useStore } from "@/lib/store";
+import { getState, setState, useStore } from "@/lib/store";
 import { btn, field, Pills, Sheet } from "./kit";
 import { LimitCard } from "./limit-card";
 import { useT, useToast } from "./providers";
+
+// Тривалість файлу за метаданими; null, якщо браузер не може її прочитати.
+function mediaDuration(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    const media = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    const done = (value: number | null) => {
+      clearTimeout(timer);
+      URL.revokeObjectURL(url);
+      resolve(value);
+    };
+    const timer = setTimeout(() => done(null), 5000);
+    media.preload = "metadata";
+    media.onloadedmetadata = () => done(Number.isFinite(media.duration) ? media.duration : null);
+    media.onerror = () => done(null);
+    media.src = url;
+  });
+}
 
 const NewNoteContext = createContext<(opts?: { skipQuiz?: boolean }) => void>(() => {});
 export const useNewNote = () => useContext(NewNoteContext);
@@ -25,24 +45,51 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
   const [openOn, setOpenOn] = useState<string | null>(null);
   const [pending, setPending] = useState<null | "record" | "upload">(null);
   const [agree, setAgree] = useState(false);
+  const file = useRef<File | null>(null);
 
   const open = (opts?: { skipQuiz?: boolean }) => {
     if (!s.quizDone && !opts?.skipQuiz) router.push("/quiz");
     else setOpenOn(opts?.skipQuiz ? "/notes" : path);
   };
 
+  // Файл кладемо в браузер і віддаємо на обробку.
+  const importFile = async (picked: File) => {
+    const seconds = await mediaDuration(picked);
+    if (seconds !== null && seconds > limitView(getState(), Date.now()).leftSec + 2) {
+      router.push("/paywall?why=limit");
+      return;
+    }
+    const id = crypto.randomUUID();
+    try {
+      await saveChunk(id, 0, picked);
+    } catch {
+      toast(t.newNote.noStorage);
+      return;
+    }
+    setState((cur) => ({
+      ...startOfRecording(cur, Date.now()),
+      job: {
+        id, source: "file", status: "ready", createdAt: Date.now(), durationSec: Math.round(seconds ?? 0),
+        mime: picked.type || "audio/mpeg", fileName: picked.name, context: cur.context.trim(), template: cur.template, language: cur.recLang,
+      },
+      context: "",
+    }));
+    router.push("/processing");
+  };
+
   const go = (kind: "record" | "upload") => {
     setOpenOn(null);
     setPending(null);
     if (kind === "record") router.push("/record");
-    else {
-      setState((cur) => startOfRecording(cur, Date.now()));
-      router.push("/processing");
-    }
+    else if (file.current) void importFile(file.current);
   };
 
   const start = (kind: "record" | "upload") => {
-    if (limitView(s, Date.now()).leftSec <= 0) {
+    if (getState().job) {
+      setOpenOn(null);
+      toast(t.newNote.pending);
+      router.push("/processing");
+    } else if (limitView(s, Date.now()).leftSec <= 0) {
       setOpenOn(null);
       router.push("/paywall?why=limit");
     } else if (!s.consent) setPending(kind);
@@ -91,11 +138,14 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
               accept="audio/*,video/*"
               className="sr-only"
               onChange={(e) => {
-                if (e.target.files?.length) {
-                  toast(t.processing.preview);
-                  start("upload");
-                  e.target.value = "";
-                }
+                const picked = e.target.files?.[0];
+                e.target.value = "";
+                if (!picked) return;
+                const extension = picked.name.split(".").pop()?.toUpperCase() ?? "";
+                if (!/^(audio|video)\//.test(picked.type) && !uploadFormats.includes(extension)) return toast(t.newNote.badFormat);
+                if (picked.size > guard.maxFileBytes) return toast(tpl(t.newNote.tooBig, { mb: guard.maxFileBytes / 1_000_000 }));
+                file.current = picked;
+                start("upload");
               }}
             />
           </label>

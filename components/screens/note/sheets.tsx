@@ -1,20 +1,26 @@
 "use client";
-import { useState } from "react";
-import { Copy, Download, Mail, Send, Share2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Copy, Download, Mail, Send, Share2, Trash2 } from "lucide-react";
 import { cn } from "cn";
 import { btn, field, Pills, Sheet } from "@/components/app/kit";
 import { useT, useToast } from "@/components/app/providers";
-import { summaryMarkdown, transcriptText } from "@/lib/notes";
-import { useStore } from "@/lib/store";
-import type { Note, Suggestion } from "@/lib/types";
+import { conversation, summaryMarkdown, transcriptText } from "@/lib/notes";
+import { Failure, postJson, type NotesResult } from "@/lib/pipeline";
+import { setState, useStore } from "@/lib/store";
+import type { ChatMessage, Note, Suggestion } from "@/lib/types";
 
-export type Message = { role: "user" | "assistant"; text: string };
+export type Message = ChatMessage;
 
-export function AskSheet({ note, open, onClose, messages, onAsk }: { note: Note; open: boolean; onClose: () => void; messages: Message[]; onAsk: (m: Message[]) => void }) {
+type AskProps = { note: Note; open: boolean; onClose: () => void; messages: Message[]; busy: boolean; onAsk: (q: Suggestion) => void };
+
+export function AskSheet({ note, open, onClose, messages, busy, onAsk }: AskProps) {
   const t = useT();
   const [text, setText] = useState("");
-  const suggestions = [...(note.suggestions ?? []), ...(note.followUp ? [note.followUp] : [])];
-  const ask = (q: Suggestion) => onAsk([{ role: "user", text: q.question }, { role: "assistant", text: q.answer }]);
+  const end = useRef<HTMLDivElement>(null);
+  const suggestions: Suggestion[] = [...(note.suggestions ?? []), note.followUp ?? { question: t.share.followUp }];
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "nearest" });
+  }, [messages.length, busy]);
   return (
     <Sheet open={open} onClose={onClose} title={t.ask.title}>
       <div aria-live="polite">
@@ -23,10 +29,12 @@ export function AskSheet({ note, open, onClose, messages, onAsk }: { note: Note;
             {m.text}
           </p>
         ))}
+        {busy && <p className="mb-2.5 animate-pulse rounded-[18px] border border-line bg-card2 px-3 py-2.5 text-[15px] text-mute">{t.ask.thinking}</p>}
+        <div ref={end} />
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {suggestions.map((q) => (
-          <button key={q.question} type="button" onClick={() => ask(q)} className="rounded-full bg-brand-dim px-3 py-1.5 text-left text-[13px] font-semibold text-brand-soft">
+          <button key={q.question} type="button" disabled={busy && !q.answer} onClick={() => onAsk(q)} className="rounded-full bg-brand-dim px-3 py-1.5 text-left text-[13px] font-semibold text-brand-soft disabled:opacity-50">
             {q.question}
           </button>
         ))}
@@ -36,13 +44,13 @@ export function AskSheet({ note, open, onClose, messages, onAsk }: { note: Note;
         onSubmit={(e) => {
           e.preventDefault();
           const q = text.trim();
-          if (!q) return;
-          ask({ question: q, answer: t.ask.pending });
+          if (!q || busy) return;
+          onAsk({ question: q });
           setText("");
         }}
       >
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t.ask.placeholder} aria-label={t.ask.placeholder} className={field} />
-        <button type="submit" aria-label={t.ask.send} className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-on-brand">
+        <input value={text} maxLength={500} onChange={(e) => setText(e.target.value)} placeholder={t.ask.placeholder} aria-label={t.ask.placeholder} className={field} />
+        <button type="submit" disabled={busy} aria-label={t.ask.send} className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-on-brand disabled:opacity-50">
           <Send className="size-5" />
         </button>
       </form>
@@ -52,11 +60,31 @@ export function AskSheet({ note, open, onClose, messages, onAsk }: { note: Note;
 
 const styleKeys = ["meeting", "lecture", "interview", "client", "recap"] as const;
 
-export function StyleSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function StyleSheet({ note, open, onClose }: { note: Note; open: boolean; onClose: () => void }) {
   const t = useT();
+  const s = useStore();
   const toast = useToast();
   const [style, setStyle] = useState<(typeof styleKeys)[number]>("meeting");
-  const [lang, setLang] = useState<"recorded" | "uk">("recorded");
+  const [lang, setLang] = useState<"recorded" | "uk" | "en">("recorded");
+  const [custom, setCustom] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const rewrite = async () => {
+    if (note.isExample) return toast(t.style.exampleOnly);
+    setBusy(true);
+    try {
+      const language = lang === "recorded" ? note.language : lang;
+      const out = await postJson<NotesResult>("/api/notes", { ...conversation(note, s, t), style, custom, language });
+      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, notes: out.notes } : n)) }));
+      toast(t.style.rewritten);
+      onClose();
+    } catch (e) {
+      toast(e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.style.failed);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Sheet open={open} onClose={onClose} title={t.style.title}>
       {styleKeys.map((k) => (
@@ -66,15 +94,15 @@ export function StyleSheet({ open, onClose }: { open: boolean; onClose: () => vo
         </button>
       ))}
       <label className="mt-3 mb-1.5 block text-[13px] font-semibold text-mute" htmlFor="own-style">{t.style.own}</label>
-      <textarea id="own-style" rows={3} className={cn(field, "resize-none")} placeholder={t.style.ownPh} />
+      <textarea id="own-style" rows={3} maxLength={500} value={custom} onChange={(e) => setCustom(e.target.value)} className={cn(field, "resize-none")} placeholder={t.style.ownPh} />
       <span className="mt-3 mb-1.5 block text-[13px] font-semibold text-mute">{t.style.language}</span>
-      <Pills value={lang} onChange={setLang} options={[{ value: "recorded", label: t.style.asRecorded }, { value: "uk", label: t.lang.uk }]} />
-      <button type="button" className={cn(btn.primary, "mt-3.5")} onClick={() => toast(t.common.later)}>{t.style.rewrite}</button>
+      <Pills value={lang} onChange={setLang} options={[{ value: "recorded", label: t.style.asRecorded }, { value: "en", label: t.lang.en }, { value: "uk", label: t.lang.uk }]} />
+      <button type="button" disabled={busy} className={cn(btn.primary, "mt-3.5 disabled:opacity-60")} onClick={rewrite}>{busy ? t.style.rewriting : t.style.rewrite}</button>
     </Sheet>
   );
 }
 
-export function ShareSheet({ note, open, onClose, onFollowUp }: { note: Note; open: boolean; onClose: () => void; onFollowUp: () => void }) {
+export function ShareSheet({ note, open, onClose, onFollowUp, onDelete }: { note: Note; open: boolean; onClose: () => void; onFollowUp: () => void; onDelete: () => void }) {
   const t = useT();
   const s = useStore();
   const toast = useToast();
@@ -104,6 +132,7 @@ export function ShareSheet({ note, open, onClose, onFollowUp }: { note: Note; op
     { label: t.share.telegram, Icon: Send, run: () => toast(t.common.later) },
     { label: t.share.followUp, Icon: Mail, run: onFollowUp },
     { label: t.share.more, Icon: Share2, run: more },
+    ...(note.isExample ? [] : [{ label: t.note.delete, Icon: Trash2, run: onDelete }]),
   ];
   return (
     <Sheet open={open} onClose={onClose} title={t.share.title}>
