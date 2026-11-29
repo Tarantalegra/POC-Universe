@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Copy, Download, Mail, Send, Share2, Trash2 } from "lucide-react";
+import { Copy, Download, Mail, Send, Share2, Trash2, VolumeX } from "lucide-react";
 import { cn } from "cn";
 import { btn, field, Pills, Sheet } from "@/components/app/kit";
 import { useT, useToast } from "@/components/app/providers";
@@ -151,7 +151,7 @@ export function StyleSheet({ note, open, onClose, onDone }: StyleProps) {
   );
 }
 
-export function ShareSheet({ note, open, onClose, onFollowUp, onDelete }: { note: Note; open: boolean; onClose: () => void; onFollowUp: () => void; onDelete: () => void }) {
+export function ShareSheet({ note, open, onClose, onFollowUp, onDelete, onDeleteAudio }: { note: Note; open: boolean; onClose: () => void; onFollowUp: () => void; onDelete: () => void; onDeleteAudio?: () => void }) {
   const t = useT();
   const s = useStore();
   const toast = useToast();
@@ -178,9 +178,9 @@ export function ShareSheet({ note, open, onClose, onFollowUp, onDelete }: { note
     { label: t.share.copySummary, Icon: Copy, run: () => copy(summaryMarkdown(note, t)) },
     { label: t.share.copyTranscript, Icon: Copy, run: () => copy(transcriptText(note, s, t)) },
     { label: t.share.download, Icon: Download, run: download },
-    { label: t.share.telegram, Icon: Send, run: () => toast(t.common.later) },
     { label: t.share.followUp, Icon: Mail, run: onFollowUp },
     { label: t.share.more, Icon: Share2, run: more },
+    ...(onDeleteAudio ? [{ label: t.note.deleteAudio, Icon: VolumeX, run: onDeleteAudio }] : []),
     ...(note.isExample ? [] : [{ label: t.note.delete, Icon: Trash2, run: onDelete }]),
   ];
   return (

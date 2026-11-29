@@ -9,6 +9,7 @@ import { LimitCard } from "@/components/app/limit-card";
 import { useT, useToast } from "@/components/app/providers";
 import { TabBar } from "@/components/app/shell";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { features } from "@/config";
 import { clearAudio } from "@/lib/idb";
 import { resetState, setState, useStore } from "@/lib/store";
 
@@ -25,13 +26,15 @@ export function Profile() {
   return (
     <Screen footer={<TabBar />}>
       <TopBar back="/notes" title={p.title} right={null} />
-      <div className={cn(card, "border-brand px-3.5 py-3 text-sm")}>
-        <b>{t.home.saveTitle}</b>
-        <p className="mt-1 mb-2.5 text-mute">{p.saveText}</p>
-        <button type="button" onClick={() => toast(t.common.later)} className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-card bg-white font-bold text-app">
-          <b className="text-lg text-google">G</b> {p.google}
-        </button>
-      </div>
+      {features.google && (
+        <div className={cn(card, "border-brand px-3.5 py-3 text-sm")}>
+          <b>{t.home.saveTitle}</b>
+          <p className="mt-1 mb-2.5 text-mute">{p.saveText}</p>
+          <button type="button" onClick={() => toast(t.common.later)} className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-card bg-white font-bold text-app">
+            <b className="text-lg text-google">G</b> {p.google}
+          </button>
+        </div>
+      )}
       <LimitCard className="my-2" />
       <Link href="/paywall" className={cn(btn.primary, "shrink-0")}>{p.upgrade}</Link>
       <h2 className={group}>{p.general}</h2>
@@ -43,10 +46,12 @@ export function Profile() {
         <Mic className="size-5 text-brand" /> {p.recLang}
         <span className="ml-auto text-right text-[13px] text-mute">{p.recLangValue}</span>
       </div>
-      <button type="button" className={row} onClick={() => toast(t.common.later)}>
-        <Send className="size-5 text-brand" /> {p.telegram}
-        <span className="ml-auto text-[13px] text-mute">{p.connect}</span>
-      </button>
+      {features.telegram && (
+        <button type="button" className={row} onClick={() => toast(t.common.later)}>
+          <Send className="size-5 text-brand" /> {p.telegram}
+          <span className="ml-auto text-[13px] text-mute">{p.connect}</span>
+        </button>
+      )}
       <h2 className={group}>{p.privacy}</h2>
       <div className={row}><Check className="size-5 shrink-0 text-brand" /> {p.audioDeleted}</div>
       <div className={row}><Check className="size-5 shrink-0 text-brand" /> {p.local}</div>

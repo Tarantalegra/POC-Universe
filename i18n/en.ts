@@ -41,7 +41,7 @@ export const en = {
   consent: {
     title: "Before your first recording",
     p1: "Audio is processed by AssemblyAI (transcription) and Google Gemini (notes). In this free demo they may use recordings to improve their models, so please don't record anything confidential.",
-    p2: "We delete the audio after processing. Your notes stay in this browser, and after sign-in in our database so you have them on all devices.",
+    p2: "We delete the audio from our servers and services after processing; a copy stays only on your device. Your notes stay in this browser.",
     mic: "Your browser will ask for the microphone.",
     agree: "Everyone in the conversation knows it is being recorded.",
     ok: "Agree and record", okUpload: "Agree and upload", need: "Please confirm everyone knows about the recording",
@@ -76,7 +76,7 @@ export const en = {
     overview: "Overview", keyPoints: "Key points", decisions: "Decisions", openQuestions: "Open questions",
     good: "Are these notes right?", yes: "Yes", no: "No", thanks: "Thanks for the feedback",
     tasksHint: "Tasks appear only if someone actually got one in the conversation.", noTasks: "No tasks were assigned in this conversation.",
-    play: "Play", position: "Position in the recording", speed: "Playback speed", noAudio: "Audio was deleted after processing", delete: "Delete note", deleteAsk: "Delete this note from this browser?", deleted: "Note deleted",
+    play: "Play", position: "Position in the recording", speed: "Playback speed", noAudio: "No audio on this device", deleteAudio: "Delete audio", audioDeleted: "Audio deleted from this device", delete: "Delete note", deleteAsk: "Delete this note from this browser?", deleted: "Note deleted",
     whoTitle: "Who was here?", whoCount: "{i} of {n}", spoke: "spoke {s} s", namePh: "Type a name…", notNow: "Not now",
     speaker: "Speaker {id}", editSpeaker: "Edit speaker", rename: "Name", merge: "Merge with", merged: "Speakers merged",
   },
@@ -108,7 +108,7 @@ export const en = {
   profile: {
     title: "Profile", saveText: "Optional. Without signing in, notes stay in this browser.", google: "Continue with Google",
     upgrade: "Upgrade to Pro", general: "General", appLang: "App language", recLang: "Recording language", recLangValue: "Auto, per recording",
-    telegram: "Send summaries to Telegram", connect: "Connect", privacy: "Privacy", audioDeleted: "Audio is deleted after processing",
+    telegram: "Send summaries to Telegram", connect: "Connect", privacy: "Privacy", audioDeleted: "Audio is deleted from our servers after processing; a copy stays only on your device",
     local: "Notes stay in this browser", deleteAll: "Delete all my data",
     deleteAsk: "Delete all notes and settings from this browser?", deleteYes: "Delete", deleted: "All data deleted from this browser",
   },

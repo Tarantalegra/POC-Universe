@@ -7,6 +7,7 @@ import { card, iconBtn, Logo, Screen, Tag } from "@/components/app/kit";
 import { LimitCard } from "@/components/app/limit-card";
 import { useT, useToast } from "@/components/app/providers";
 import { TabBar } from "@/components/app/shell";
+import { features } from "@/config";
 import { fmtDate, fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers, allNotes, openTaskCount, viewNote } from "@/lib/notes";
 import { discardJob } from "@/lib/pipeline";
@@ -48,7 +49,7 @@ export function Home() {
           <button type="button" className="p-1 text-mute" aria-label={t.home.discard} onClick={discardJob}><Trash2 className="size-4" /></button>
         </div>
       )}
-      {!s.signInDismissed && (
+      {features.google && !s.signInDismissed && (
         <div className={cn(card, "mt-2 flex items-center gap-2.5 px-3.5 py-3 text-sm")}>
           <b className="flex-1">{t.home.saveTitle}</b>
           <button type="button" className="rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-app" onClick={() => toast(t.common.later)}>{t.home.signIn}</button>

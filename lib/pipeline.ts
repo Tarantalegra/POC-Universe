@@ -110,9 +110,8 @@ async function process_(jobId: string): Promise<string> {
     setState((s) =>
       s.job?.id === jobId ? { ...charge(s, used, s.job.createdAt), job: { ...s.job, step: 2, lines: result.lines, durationSec: used, detected: result.language } } : {},
     );
-    // Репліки збережено - прибираємо аудіо й розшифровку в сервісі та аудіо в браузері.
+    // Репліки збережено - прибираємо аудіо й розшифровку з сервісу. Копія лишається на пристрої.
     api(`/api/transcribe/${transcriptId}`, { method: "DELETE" }).catch(() => {});
-    await deleteAudio(jobId).catch(() => {});
   }
 
   patchJob(jobId, { step: 3 });
@@ -129,6 +128,7 @@ async function process_(jobId: string): Promise<string> {
     language,
     context: job.context,
     template: job.template,
+    audioType: job.mime,
     style: job.template,
     notesLanguage: language,
     speakers,

@@ -12,6 +12,9 @@ export const pricing = {
   proMaxHours: 3,
 };
 
+// Ще не збудовано: кнопки сховані, доки не з'явиться сама функція.
+export const features = { google: false, telegram: false };
+
 export const uploadFormats = ["MP3", "M4A", "WAV", "MP4", "MOV"];
 
 // Захист публічного демо (сервер і браузер).

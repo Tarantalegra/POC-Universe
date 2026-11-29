@@ -15,7 +15,7 @@ import type { Audio } from "./player";
 const colorOf = (note: Note, id: string) => brand.speakerColors[Math.max(0, note.speakers.findIndex((s) => s.id === id)) % brand.speakerColors.length];
 const saveName = (noteId: string, id: string, name: string) => setState((s) => ({ speakerNames: { ...s.speakerNames, [`${noteId}:${id}`]: name } }));
 
-function WhoCard({ note, audio }: { note: Note; audio: Audio }) {
+function WhoCard({ note, audio, hasAudio }: { note: Note; audio: Audio; hasAudio: boolean }) {
   const t = useT();
   const s = useStore();
   const [name, setName] = useState("");
@@ -43,7 +43,7 @@ function WhoCard({ note, audio }: { note: Note; audio: Audio }) {
         <span className="text-mute">{tpl(t.note.whoCount, { i: index + 1, n: speakers.length })}</span>
       </div>
       <div className="flex items-center gap-2.5">
-        <button type="button" disabled={!note.audioUrl || !quote} onClick={() => quote && audio.playFrom(quote.start, quote.end + 1)} title={note.audioUrl ? t.note.play : t.note.noAudio} aria-label={t.note.play} className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-on-brand disabled:opacity-50">
+        <button type="button" disabled={!hasAudio || !quote} onClick={() => quote && audio.playFrom(quote.start, quote.end + 1)} title={hasAudio ? t.note.play : t.note.noAudio} aria-label={t.note.play} className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-on-brand disabled:opacity-50">
           <Play className="size-4" />
         </button>
         <span className="text-[13px] text-mute">
@@ -111,13 +111,13 @@ function SpeakerDialog({ note, id, onClose }: { note: Note; id: string; onClose:
   );
 }
 
-export function Transcript({ note, audio }: { note: Note; audio: Audio }) {
+export function Transcript({ note, audio, hasAudio }: { note: Note; audio: Audio; hasAudio: boolean }) {
   const t = useT();
   const s = useStore();
   const [editing, setEditing] = useState<string | null>(null);
   return (
     <>
-      <WhoCard note={note} audio={audio} />
+      <WhoCard note={note} audio={audio} hasAudio={hasAudio} />
       {note.attribution && <p className="mb-2.5 text-xs text-mute">{note.attribution}</p>}
       <ul>
         {note.transcript.map((line, i) => {
@@ -133,7 +133,7 @@ export function Transcript({ note, audio }: { note: Note; audio: Audio }) {
                 </button>
                 <button
                   type="button"
-                  disabled={!note.audioUrl}
+                  disabled={!hasAudio}
                   onClick={() => audio.playFrom(line.start)}
                   aria-label={`${t.note.play} ${fmtTime(line.start)}`}
                   className="ml-1.5 text-[13px] tabular-nums text-mute underline-offset-2 enabled:underline"

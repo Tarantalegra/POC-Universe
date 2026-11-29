@@ -2,13 +2,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AudioLines, ListChecks, Mail, Send, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
+import { AudioLines, ListChecks, Mail, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { cn } from "cn";
 import { btn, card, iconBtn, Screen, Tag, TopBar } from "@/components/app/kit";
 import { useHydrated, useT, useToast } from "@/components/app/providers";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Markdown } from "@/components/app/markdown";
 import { TaskItem } from "@/components/app/task-item";
+import { deleteAudio } from "@/lib/idb";
 import { fmtDate, fmtLanguage, fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers, conversation, findNote, viewNote } from "@/lib/notes";
 import { Failure, postJson } from "@/lib/pipeline";
@@ -17,6 +18,7 @@ import type { Note, Suggestion } from "@/lib/types";
 import { Player, useAudio } from "./player";
 import { AskSheet, type Message, ShareSheet, StyleSheet } from "./sheets";
 import { Transcript } from "./transcript";
+import { useLocalAudio } from "./use-local-audio";
 
 type Tab = "summary" | "transcript" | "tasks";
 
@@ -45,6 +47,7 @@ function NoteView({ note }: { note: Note }) {
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [audioRef, audio] = useAudio();
+  const audioSrc = useLocalAudio(note);
 
   // Чат власної нотатки зберігаємо разом із нею.
   const add = (...next: Message[]) => {
@@ -85,11 +88,10 @@ function NoteView({ note }: { note: Note }) {
       },
     },
     { label: t.note.followUp, Icon: Mail, run: followUp },
-    { label: "Telegram", Icon: Send, run: () => toast(t.common.later), highlight: true },
   ];
 
   return (
-    <Screen footer={<Player audioRef={audioRef} audio={audio} src={note.audioUrl} durationSec={note.durationSec} />}>
+    <Screen footer={<Player audioRef={audioRef} audio={audio} src={audioSrc} durationSec={note.durationSec} />}>
       <TopBar
         back="/notes"
         right={
@@ -115,10 +117,10 @@ function NoteView({ note }: { note: Note }) {
           <p className="mt-1">{note.context}</p>
         </details>
       )}
-      <div className="mb-3 grid grid-cols-5 gap-1">
-        {actions.map(({ label, Icon, run, highlight }) => (
+      <div className="mb-3 grid grid-cols-4 gap-1">
+        {actions.map(({ label, Icon, run }) => (
           <button key={label} type="button" onClick={run} className="grid justify-items-center gap-1 text-[11px] font-semibold text-mute">
-            <span className={cn("grid size-11 place-items-center rounded-full border bg-card", highlight ? "border-brand text-brand" : "border-line text-ink")}>
+            <span className="grid size-11 place-items-center rounded-full border border-line bg-card text-ink">
               <Icon className="size-[18px]" />
             </span>
             {label}
@@ -156,7 +158,7 @@ function NoteView({ note }: { note: Note }) {
             {note.attribution && <p className="mt-3 text-xs text-mute">{note.attribution}</p>}
           </>
         )}
-        {tab === "transcript" && <Transcript note={note} audio={audio} />}
+        {tab === "transcript" && <Transcript note={note} audio={audio} hasAudio={Boolean(audioSrc)} />}
         {tab === "tasks" && (
           <>
             {note.notes.actionItems.map((item, i) => (
@@ -170,9 +172,14 @@ function NoteView({ note }: { note: Note }) {
         )}
       </div>
 
-      <AskSheet note={note} open={sheet === "ask"} onClose={() => setSheet(null)} messages={messages} busy={busy} onAsk={ask} onSeek={note.audioUrl ? (sec) => audio.playFrom(sec) : undefined} />
+      <AskSheet note={note} open={sheet === "ask"} onClose={() => setSheet(null)} messages={messages} busy={busy} onAsk={ask} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />
       <StyleSheet note={note} open={sheet === "style"} onClose={() => setSheet(null)} onDone={() => setTab("summary")} />
-      <ShareSheet note={note} open={sheet === "share"} onClose={() => setSheet(null)} onFollowUp={followUp} onDelete={() => { setSheet(null); setConfirm(true); }} />
+      <ShareSheet note={note} open={sheet === "share"} onClose={() => setSheet(null)} onFollowUp={followUp} onDelete={() => { setSheet(null); setConfirm(true); }} onDeleteAudio={audioSrc && !note.isExample ? () => {
+          setSheet(null);
+          deleteAudio(note.id).catch(() => {});
+          setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, audioType: undefined } : n)) }));
+          toast(t.note.audioDeleted);
+        } : undefined} />
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent showCloseButton={false} className="max-w-[360px]! gap-3 rounded-[24px] bg-card2 p-5">
           <DialogTitle className="text-lg font-extrabold">{t.note.delete}</DialogTitle>
@@ -182,6 +189,7 @@ function NoteView({ note }: { note: Note }) {
             className={cn(btn.primary, "bg-danger")}
             onClick={() => {
               router.replace("/notes");
+              deleteAudio(note.id).catch(() => {});
               setState((cur) => ({ notes: cur.notes.filter((n) => n.id !== note.id) }));
               toast(t.note.deleted);
             }}

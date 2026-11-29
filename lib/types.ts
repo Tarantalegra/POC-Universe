@@ -22,6 +22,7 @@ export type Note = {
   transcript: Line[];
   notes: { overview: string; custom?: string; keyPoints?: string[]; decisions: string[]; actionItems: ActionItem[]; openQuestions: string[] };
   chat: ChatMessage[];
+  audioType?: string; // є локальна копія аудіо в IndexedDB під id нотатки
   // Після «Переписати»: стиль і мова підсумку (language лишається мовою запису).
   style?: Template;
   notesLanguage?: string;
