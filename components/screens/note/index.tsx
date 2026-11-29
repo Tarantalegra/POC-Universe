@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AudioLines, ListChecks, Mail, Send, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
@@ -46,11 +46,10 @@ function NoteView({ note }: { note: Note }) {
   const [audioRef, audio] = useAudio();
 
   // Чат власної нотатки зберігаємо разом із нею.
-  useEffect(() => {
-    if (!note.isExample && messages !== note.chat) setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, chat: messages.slice(-30) } : n)) }));
-  }, [messages, note.id, note.isExample, note.chat]);
-
-  const add = (...next: Message[]) => setMessages((cur) => [...cur, ...next]);
+  const add = (...next: Message[]) => {
+    setMessages((cur) => [...cur, ...next]);
+    if (!note.isExample) setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, chat: [...n.chat, ...next].slice(-30) } : n)) }));
+  };
 
   // У прикладі готові відповіді вже є; решту питань модель відповідає за розшифровкою.
   const ask = async ({ question, answer }: Suggestion) => {
