@@ -19,7 +19,7 @@ export const en = {
     q1: "What will you record most?", q2: "How did you hear about us?",
     sources: { friend: "Friend or colleague", social: "Social media", ad: "Online ad", store: "App Store or Google Play", search: "Search", other: "Other" },
   },
-  templates: { meeting: "Meetings", lecture: "Lectures", interview: "Interviews", call: "Calls and voice notes", general: "General" },
+  templates: { meeting: "Meeting", lecture: "Lecture", interview: "Interview", call: "Call or voice note", recap: "Short recap" },
   home: {
     title: "My notes", search: "Search notes", all: "All", tasks: "Tasks · {n}", pro: "PRO",
     saveTitle: "Save your notes on all devices", signIn: "Sign in", dismiss: "Dismiss",
@@ -27,7 +27,7 @@ export const en = {
     unfinished: "Unfinished recording", makeNotes: "Make notes", discard: "Delete",
   },
   limit: {
-    freeNow: "Free now: {m} min", laterBefore: "+{m} min {h} h after your first recording",
+    freeNow: "Free now: {m} min", none: "Free minutes are used for now. Longer is Pro.", laterBefore: "+{m} min {h} h after your first recording",
     laterIn: "+{m} min in", thisRec: "This recording: up to {m} min. Longer is Pro.", midnight: "refills after midnight", newDayIn: "new day: {m} min in",
   },
   tasks: { title: "Tasks", meta: "{n} open · from all your notes", open: "Open", done: "Done", all: "All", empty: "No tasks here", from: "From “{t}”" },
@@ -41,9 +41,10 @@ export const en = {
   consent: {
     title: "Before your first recording",
     p1: "Audio is processed by AssemblyAI (transcription) and Google Gemini (notes). In this free demo they may use recordings to improve their models, so please don't record anything confidential.",
-    p2: "We delete the audio after processing. Your notes stay in this browser, and after sign-in in our database so you have them on all devices. Your browser will ask for the microphone.",
+    p2: "We delete the audio after processing. Your notes stay in this browser, and after sign-in in our database so you have them on all devices.",
+    mic: "Your browser will ask for the microphone.",
     agree: "Everyone in the conversation knows it is being recorded.",
-    ok: "Agree and record", need: "Please confirm everyone knows about the recording",
+    ok: "Agree and record", okUpload: "Agree and upload", need: "Please confirm everyone knows about the recording",
   },
   record: {
     title: "Recording", paused: "Paused", chunks: "Saved in chunks", context: "Context", left: "Free minutes left",
@@ -79,16 +80,16 @@ export const en = {
     whoTitle: "Who was here?", whoCount: "{i} of {n}", spoke: "spoke {s} s", namePh: "Type a name…", notNow: "Not now",
     speaker: "Speaker {id}", editSpeaker: "Edit speaker", rename: "Name", merge: "Merge with", merged: "Speakers merged",
   },
-  ask: { title: "Ask about this conversation", placeholder: "Ask anything…", send: "Send", thinking: "Thinking…", error: "Could not answer. Try again." },
+  ask: { title: "Ask about this conversation", placeholder: "Ask anything…", send: "Send", copy: "Copy", thinking: "Thinking…", error: "Could not answer. Try again." },
   style: {
     title: "Summary style", own: "Write your own", ownPh: "Example: short bullets, decisions first, each task with owner and date",
-    language: "Summary language", asRecorded: "As recorded", rewrite: "Rewrite the summary", rewriting: "Rewriting…", rewritten: "Summary rewritten", exampleOnly: "Works with your own recordings", failed: "Could not rewrite. Try again.",
-    list: {
-      meeting: { name: "Meeting", about: "Overview, decisions, tasks, open questions" },
-      lecture: { name: "Lecture notes", about: "Key ideas, terms, questions to revise" },
-      interview: { name: "Interview", about: "Questions and answers, quotes, follow-ups" },
-      client: { name: "Client call", about: "Needs, objections, next steps" },
-      recap: { name: "Short recap", about: "5 bullets, nothing else" },
+    language: "Summary language", asRecorded: "As recorded", rewrite: "Rewrite the summary", rewriting: "Rewriting…", rewritten: "Summary rewritten", exampleOnly: "Your own format works on your own recordings", failed: "Could not rewrite. Try again.",
+    about: {
+      meeting: "Overview, key points, decisions, tasks",
+      lecture: "Key ideas, terms, questions to revise",
+      interview: "Questions and answers, quotes, follow-ups",
+      call: "Needs, objections, next steps",
+      recap: "5 bullets, nothing else",
     },
   },
   share: {
@@ -100,7 +101,7 @@ export const en = {
     why: "Long recordings are Pro", whyLimit: "Your free minutes are used", title: "Never lose a meeting to a time limit",
     today: "Today", todaySub: "Full Pro access, no charge", d2: "Day 2", d2Sub: "We remind you the trial ends", d3: "Day 3", d3Sub: "Plan starts unless you cancel",
     best: "BEST VALUE", yearly: "Yearly", yearlySub: "{d} days free · {p} a year", monthly: "Monthly", monthlySub: "Cancel anytime", perWeek: "/wk", perMonth: "/mo",
-    free: "Free", proCol: "Pro", minutes: "Minutes", minutesFree: "{a} + {b} a day", unlimited: "Unlimited",
+    free: "Free", proCol: "Pro", minutes: "Minutes", minutesFree: "{a} + {b} today", withinFree: "within free minutes", fileTooLong: "This file is {len} min long. You have {left} free min left.", processFirst: "Process the first {left} min", unlimited: "Unlimited",
     oneRec: "One recording", upToMin: "up to {m} min", upToH: "up to {h} h", extras: "Styles, export, Telegram", basic: "basic",
     start: "Start my {d} free days", demo: "Demo: no payment is taken. Sample prices.", paid: "Demo: no payment is taken in this prototype",
   },

@@ -10,6 +10,7 @@ import { tpl } from "@/lib/format";
 import { saveChunk } from "@/lib/idb";
 import { limitView, startOfRecording } from "@/lib/limits";
 import { getState, setState, useStore } from "@/lib/store";
+import { templates } from "@/lib/types";
 import { btn, field, Pills, Sheet } from "./kit";
 import { LimitCard } from "./limit-card";
 import { useT, useToast } from "./providers";
@@ -52,13 +53,11 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
     else setOpenOn(opts?.skipQuiz ? "/notes" : path);
   };
 
-  // Файл кладемо в браузер і віддаємо на обробку.
+  // Файл кладемо в браузер і віддаємо на обробку. Довший за залишок - спершу пейвол із поясненням.
   const importFile = async (picked: File) => {
     const seconds = await mediaDuration(picked);
-    if (seconds !== null && seconds > limitView(getState(), Date.now()).leftSec + 2) {
-      router.push("/paywall?why=limit");
-      return;
-    }
+    const left = limitView(getState(), Date.now()).leftSec;
+    const overLimit = seconds !== null && seconds > left + 2;
     const id = crypto.randomUUID();
     try {
       await saveChunk(id, 0, picked);
@@ -67,14 +66,15 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     setState((cur) => ({
-      ...startOfRecording(cur, Date.now()),
+      ...(overLimit ? {} : startOfRecording(cur, Date.now())),
       job: {
         id, source: "file", status: "ready", createdAt: Date.now(), durationSec: Math.round(seconds ?? 0),
         mime: picked.type || "audio/mpeg", fileName: picked.name, context: cur.context.trim(), template: cur.template, language: cur.recLang,
+        capSec: overLimit ? left : left + 2, overLimit,
       },
       context: "",
     }));
-    router.push("/processing");
+    router.push(overLimit ? "/paywall?why=file" : "/processing");
   };
 
   const go = (kind: "record" | "upload") => {
@@ -114,12 +114,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
           ))}
         </div>
         <span className={label}>{t.newNote.style}</span>
-        <Pills
-          label={t.newNote.style}
-          value={s.template === "call" ? "general" : s.template}
-          onChange={(template) => setState({ template })}
-          options={(["meeting", "lecture", "interview", "general"] as const).map((v) => ({ value: v, label: t.templates[v] }))}
-        />
+        <Pills label={t.newNote.style} value={s.template} onChange={(template) => setState({ template })} options={templates.map((v) => ({ value: v, label: t.templates[v] }))} />
         <span className={label}>{t.newNote.language}</span>
         <Pills
           label={t.newNote.language}
@@ -157,7 +152,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
         <DialogContent showCloseButton={false} className="max-w-[360px]! gap-3 rounded-[24px] bg-card2 p-5">
           <DialogTitle className="text-[21px] font-extrabold leading-tight">{t.consent.title}</DialogTitle>
           <DialogDescription>{t.consent.p1}</DialogDescription>
-          <p className="text-sm text-mute">{t.consent.p2}</p>
+          <p className="text-sm text-mute">{pending === "upload" ? t.consent.p2 : `${t.consent.p2} ${t.consent.mic}`}</p>
           <label className="flex items-start gap-2.5 text-sm">
             <input type="checkbox" className="size-5 shrink-0 accent-brand" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
             <span>{t.consent.agree}</span>
@@ -171,7 +166,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
               if (pending) go(pending);
             }}
           >
-            {t.consent.ok}
+            {pending === "upload" ? t.consent.okUpload : t.consent.ok}
           </button>
           <button type="button" className="text-sm text-mute underline" onClick={() => setPending(null)}>
             {t.common.cancel}

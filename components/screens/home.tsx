@@ -8,7 +8,7 @@ import { LimitCard } from "@/components/app/limit-card";
 import { useT, useToast } from "@/components/app/providers";
 import { TabBar } from "@/components/app/shell";
 import { fmtDate, fmtTime, tpl } from "@/lib/format";
-import { activeSpeakers, allNotes, openTaskCount } from "@/lib/notes";
+import { activeSpeakers, allNotes, openTaskCount, viewNote } from "@/lib/notes";
 import { discardJob } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
 
@@ -18,7 +18,7 @@ export function Home() {
   const toast = useToast();
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const found = allNotes(s).filter((n) => !q || [n.title, n.notes.overview, ...n.transcript.map((l) => l.text)].some((x) => x.toLowerCase().includes(q)));
+  const found = allNotes(s).map((n) => viewNote(n, s)).filter((n) => !q || [n.title, n.notes.overview, ...n.transcript.map((l) => l.text)].some((x) => x.toLowerCase().includes(q)));
   return (
     <Screen footer={<TabBar />}>
       <div className="mb-3 flex shrink-0 items-center justify-between gap-2 md:hidden">

@@ -5,7 +5,7 @@ import { useT } from "@/components/app/providers";
 import { TabBar } from "@/components/app/shell";
 import { TaskItem } from "@/components/app/task-item";
 import { tpl } from "@/lib/format";
-import { allNotes, openTaskCount, taskKey } from "@/lib/notes";
+import { openTaskCount, taskKey, taskNotes } from "@/lib/notes";
 import { useStore } from "@/lib/store";
 
 type Filter = "open" | "done" | "all";
@@ -14,7 +14,7 @@ export function Tasks() {
   const t = useT();
   const s = useStore();
   const [filter, setFilter] = useState<Filter>("open");
-  const groups = allNotes(s)
+  const groups = taskNotes(s)
     .map((note) => ({
       note,
       items: note.notes.actionItems

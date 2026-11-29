@@ -24,7 +24,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex h-dvh justify-center gap-6 md:px-6">
       {!focused.includes(path) && (
         <aside className="hidden w-64 shrink-0 flex-col gap-2 py-8 md:flex">
-          <Link href="/" className="mb-4">
+          <Link href="/notes" className="mb-4">
             <Logo />
           </Link>
           {links.map(({ href, label, Icon }) => (

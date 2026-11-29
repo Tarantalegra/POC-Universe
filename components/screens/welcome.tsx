@@ -1,10 +1,12 @@
 "use client";
+import { useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { cn } from "cn";
 import { btn, Logo, Pills, Screen } from "@/components/app/kit";
 import { useNewNote } from "@/components/app/new-note";
 import { useT } from "@/components/app/providers";
-import { setState, useStore } from "@/lib/store";
+import { getState, setState, useStore } from "@/lib/store";
 
 const bars = Array.from({ length: 44 }, (_, i) => {
   const wave = Math.abs(Math.sin(i * 0.42));
@@ -25,6 +27,12 @@ export function Welcome() {
   const t = useT();
   const { lang } = useStore();
   const newNote = useNewNote();
+  const router = useRouter();
+  // Хто вже користувався застосунком, одразу бачить свої нотатки.
+  useEffect(() => {
+    const s = getState();
+    if (s.quizDone || s.notes.length) router.replace("/notes");
+  }, [router]);
   return (
     <Screen>
       <div className="flex items-center justify-between gap-2">

@@ -1,0 +1,53 @@
+// Простий показ відповіді моделі на «свій стиль»: заголовки, списки, таблиці, **жирний**.
+// Лише текст React, без HTML із відповіді.
+const inline = (text: string) => text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
+
+const cells = (row: string) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+
+export function Markdown({ text }: { text: string }) {
+  const lines = text.replace(/\r/g, "").split("\n");
+  const blocks: React.ReactNode[] = [];
+  for (let i = 0; i < lines.length; ) {
+    const line = lines[i].trim();
+    const take = (test: RegExp) => {
+      const found: string[] = [];
+      while (i < lines.length && test.test(lines[i].trim())) found.push(lines[i++].trim());
+      return found;
+    };
+    if (!line) i++;
+    else if (line.startsWith("|")) {
+      const rows = take(/^\|/).filter((r) => !/^\|[\s:|-]+\|?$/.test(r)).map(cells);
+      const [head, ...body] = rows;
+      blocks.push(
+        <div key={i} className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr>{head?.map((c, k) => <th key={k} className="border border-line bg-card2 px-2 py-1.5 align-top">{inline(c)}</th>)}</tr>
+            </thead>
+            <tbody>
+              {body.map((r, j) => (
+                <tr key={j}>{r.map((c, k) => <td key={k} className="border border-line px-2 py-1.5 align-top">{inline(c)}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
+    } else if (/^#{1,6}\s/.test(line)) {
+      blocks.push(<h3 key={i} className="text-base font-bold">{inline(line.replace(/^#+\s/, ""))}</h3>);
+      i++;
+    } else if (/^([-*•]|\d+[.)])\s/.test(line)) {
+      const ordered = /^\d/.test(line);
+      const items = take(ordered ? /^\d+[.)]\s/ : /^[-*•]\s/);
+      const List = ordered ? "ol" : "ul";
+      blocks.push(
+        <List key={i} className={`space-y-1 pl-5 ${ordered ? "list-decimal" : "list-disc"}`}>
+          {items.map((x, k) => <li key={k}>{inline(x.replace(/^([-*•]|\d+[.)])\s/, ""))}</li>)}
+        </List>,
+      );
+    } else {
+      blocks.push(<p key={i}>{inline(line)}</p>);
+      i++;
+    }
+  }
+  return <div className="space-y-2 text-[15px]">{blocks}</div>;
+}

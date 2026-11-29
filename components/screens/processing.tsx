@@ -21,8 +21,11 @@ export function Processing() {
   const failed = job?.status === "error";
   const step = job?.step ?? 0;
 
+  const overLimit = job?.overLimit === true;
+
   useEffect(() => {
     if (!hydrated || finished.current) return;
+    if (overLimit) return router.replace("/paywall?why=file");
     if (!jobId) {
       router.replace("/notes");
       return;
@@ -38,7 +41,7 @@ export function Processing() {
     );
     // failed навмисно не в залежностях: інакше помилка одразу запускала б нову спробу.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, jobId, attempt, router]);
+  }, [hydrated, jobId, overLimit, attempt, router]);
 
   useEffect(() => {
     const id = setInterval(() => setStepTime((v) => (v.step === step ? { step, seconds: v.seconds + 0.5 } : { step, seconds: 0 })), 500);

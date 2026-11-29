@@ -4,6 +4,7 @@
 import { uploadPresigned } from "@vercel/blob/client";
 import { guard } from "@/config";
 import { deleteAudio, readAudio } from "./idb";
+import { charge } from "./limits";
 import { getState, setState, type Job } from "./store";
 import type { Line, Note } from "./types";
 
@@ -44,6 +45,7 @@ async function send(job: Job): Promise<string> {
     form.set("file", audio, job.fileName || "recording");
     form.set("language", job.language);
     form.set("context", job.context);
+    form.set("maxSec", String(job.capSec ?? 0));
     return (await api<{ id: string }>("/api/transcribe", { method: "POST", body: form })).id;
   }
   let pathname: string;
@@ -58,7 +60,7 @@ async function send(job: Job): Promise<string> {
   } catch {
     throw new Failure(navigator.onLine ? "upload" : "offline");
   }
-  return (await postJson<{ id: string }>("/api/transcribe", { pathname, language: job.language, context: job.context })).id;
+  return (await postJson<{ id: string }>("/api/transcribe", { pathname, language: job.language, context: job.context, maxSec: job.capSec ?? 0 })).id;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -103,7 +105,11 @@ async function process_(jobId: string): Promise<string> {
       if (e instanceof Failure && e.code !== "offline") patchJob(jobId, { transcriptId: undefined });
       throw e;
     }
-    patchJob(jobId, { step: 2, lines: result.lines, durationSec: result.durationSec, detected: result.language });
+    const used = Math.min(result.durationSec, current().capSec ?? result.durationSec);
+    // Репліки й списання хвилин зберігаємо разом, щоб повторна спроба не списала двічі.
+    setState((s) =>
+      s.job?.id === jobId ? { ...charge(s, used, s.job.createdAt), job: { ...s.job, step: 2, lines: result.lines, durationSec: used, detected: result.language } } : {},
+    );
     // Репліки збережено - прибираємо аудіо й розшифровку в сервісі та аудіо в браузері.
     api(`/api/transcribe/${transcriptId}`, { method: "DELETE" }).catch(() => {});
     await deleteAudio(jobId).catch(() => {});
@@ -123,6 +129,8 @@ async function process_(jobId: string): Promise<string> {
     language,
     context: job.context,
     template: job.template,
+    style: job.template,
+    notesLanguage: language,
     speakers,
     transcript: job.lines!,
     notes: out.notes,
@@ -156,5 +164,6 @@ export function discardJob() {
   if (!job) return;
   if (job.transcriptId) api(`/api/transcribe/${job.transcriptId}`, { method: "DELETE" }).catch(() => {});
   deleteAudio(job.id).catch(() => {});
-  setState({ job: null });
+  // Якщо аудіо вже пішло в обробку, хвилини витрачено.
+  setState((s) => ({ job: null, ...(job.transcriptId && !job.lines ? charge(s, Math.min(job.durationSec, job.capSec ?? job.durationSec), job.createdAt) : {}) }));
 }

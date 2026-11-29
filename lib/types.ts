@@ -1,5 +1,7 @@
 // Модель нотатки зі специфікації (poc-spec.md, розділ 3).
-export type Template = "meeting" | "lecture" | "interview" | "call" | "general";
+// Один набір стилів для квізу, «Нової нотатки» й аркуша «Стиль».
+export const templates = ["meeting", "lecture", "interview", "call", "recap"] as const;
+export type Template = (typeof templates)[number];
 
 export type Speaker = { id: string; name: string };
 export type Line = { speaker: string; start: number; end: number; text: string };
@@ -18,12 +20,17 @@ export type Note = {
   template: Template;
   speakers: Speaker[];
   transcript: Line[];
-  notes: { overview: string; keyPoints?: string[]; decisions: string[]; actionItems: ActionItem[]; openQuestions: string[] };
+  notes: { overview: string; custom?: string; keyPoints?: string[]; decisions: string[]; actionItems: ActionItem[]; openQuestions: string[] };
   chat: ChatMessage[];
+  // Після «Переписати»: стиль і мова підсумку (language лишається мовою запису).
+  style?: Template;
+  notesLanguage?: string;
   // audioUrl, attribution і готові відповіді - лише в заготовленому прикладі.
   isExample?: boolean;
   audioUrl?: string;
   attribution?: string;
   suggestions?: Suggestion[];
   followUp?: Suggestion;
+  // Заготовлені відповіді моделі для прикладу, ключ «стиль:мова».
+  variants?: Record<string, { title: string; notes: Note["notes"] }>;
 };

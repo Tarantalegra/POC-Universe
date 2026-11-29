@@ -33,7 +33,9 @@ export function keyterms(context: string): string[] {
     .slice(0, 100);
 }
 
-export async function startTranscript(audioUrl: string, language: string, context: string): Promise<string> {
+export async function startTranscript(audioUrl: string, language: string, context: string, maxSec: number): Promise<string> {
+  // Обробляємо не довше, ніж дозволяє ліміт людини і загальна межа демо.
+  const cap = Math.min(guard.maxAudioMin * 60, maxSec > 0 ? Math.ceil(maxSec) : Infinity);
   const terms = keyterms(context);
   const data = await call("/transcript", {
     method: "POST",
@@ -42,7 +44,7 @@ export async function startTranscript(audioUrl: string, language: string, contex
       audio_url: audioUrl,
       speech_models: models.stt,
       speaker_labels: true,
-      audio_end_at: guard.maxAudioMin * 60 * 1000,
+      audio_end_at: cap * 1000,
       ...(language === "en" || language === "uk" ? { language_code: language } : { language_detection: true }),
       ...(terms.length ? { keyterms_prompt: terms } : {}),
     }),

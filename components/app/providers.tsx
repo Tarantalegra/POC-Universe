@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { en, type Dictionary } from "@/i18n/en";
 import { uk } from "@/i18n/uk";
-import { useStore } from "@/lib/store";
+import { setState, useStore } from "@/lib/store";
 
 const dictionaries: Record<"en" | "uk", Dictionary> = { en, uk };
 
@@ -54,6 +54,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
     setToast(text);
     clearTimeout(hide.current);
     hide.current = setTimeout(() => setToast(""), 2800);
+  }, []);
+  useEffect(() => {
+    // ?demo=1 вмикає кнопки для запису відео.
+    if (new URLSearchParams(window.location.search).has("demo")) setState({ demo: true });
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang;

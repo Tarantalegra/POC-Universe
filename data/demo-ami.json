@@ -1,6 +1,6 @@
 {
   "id": "demo",
-  "title": "TV Remote Control Kickoff Meeting",
+  "title": "New TV Remote Kickoff Meeting",
   "emoji": "📺",
   "createdAt": "2026-11-29T09:00:00Z",
   "durationSec": 241,
@@ -207,29 +207,34 @@
     }
   ],
   "notes": {
-    "overview": "The team held a kickoff meeting to discuss ideas and pain points for designing a new TV remote control. Key topics included issues with losing remotes, potential touchscreen and locator features, and scope constraints based on production costs. Individual tasks were outlined for the functional design stage prior to the next meeting in 30 minutes.",
+    "overview": "The team held a kickoff meeting to discuss the design of a new TV remote control, addressing issues like losing remotes and the need for a more streamlined or touchscreen look.",
+    "keyPoints": [
+      "Speaker A discussed having multiple remote controls for different audio and video equipment.",
+      "Speaker C noted that remotes are easy to lose and hard to find because they are small.",
+      "Speaker B suggested a feature where the remote could beep if you whistle or make a high-pitched noise.",
+      "Speaker A suggested making the remote more streamlined, and Speaker B proposed a touchscreen.",
+      "Speaker C pointed out that production cost is a major factor limiting what can be crammed into the price."
+    ],
     "decisions": [],
     "actionItems": [
       {
         "owner": "Industrial Designer",
-        "task": "Work on the working design of the remote control",
-        "due": "in 30 minutes"
+        "task": "Work on the actual working design of the remote.",
+        "due": ""
       },
       {
-        "owner": "User interface",
-        "task": "Work on technical functions and what the remote will actually do",
-        "due": "in 30 minutes"
+        "owner": "user interface",
+        "task": "Work on technical functions and what it will actually do.",
+        "due": ""
       },
       {
-        "owner": "Marketing executive",
-        "task": "Think about what requirements the remote control has to fulfill",
-        "due": "in 30 minutes"
+        "owner": "marketing executive",
+        "task": "Think about what requirements the remote has to fulfill.",
+        "due": ""
       }
     ],
     "openQuestions": [
-      "Should the remote control include a whistle/high-pitched noise locator beep?",
-      "Can the design incorporate a touchscreen and more chic, streamlined materials?",
-      "Will the remote control feature functions beyond the television or focus solely on television features?"
+      "Should the television remote control have features which go beyond the television?"
     ]
   },
   "chat": [],
@@ -254,5 +259,200 @@
   "followUp": {
     "question": "Draft a follow-up email",
     "answer": "Subject: Action Items: Functional Design Stage (Next meeting in 30 min)\n\nHi Team,\n\nThanks for your input during our kickoff meeting. As discussed, we are moving into the functional design stage before our next meeting in 30 minutes (around 10 to 12).\n\nPlease focus on your assigned tasks:\n- Industrial Designer: Work on the working design of the remote.\n- User Interface: Define the technical functions and what the remote will do.\n- Marketing Executive: Consider the requirements the product must fulfill.\n\nPlease check your email for additional instructions. Keep production cost caps in mind as you work.\n\nBest regards,\nProject Manager"
+  },
+  "style": "meeting",
+  "variants": {
+    "meeting:en": {
+      "title": "New TV Remote Kickoff Meeting",
+      "notes": {
+        "overview": "The team held a kickoff meeting to discuss the design of a new TV remote control, addressing issues like losing remotes and the need for a more streamlined or touchscreen look.",
+        "keyPoints": [
+          "Speaker A discussed having multiple remote controls for different audio and video equipment.",
+          "Speaker C noted that remotes are easy to lose and hard to find because they are small.",
+          "Speaker B suggested a feature where the remote could beep if you whistle or make a high-pitched noise.",
+          "Speaker A suggested making the remote more streamlined, and Speaker B proposed a touchscreen.",
+          "Speaker C pointed out that production cost is a major factor limiting what can be crammed into the price."
+        ],
+        "decisions": [],
+        "actionItems": [
+          {
+            "owner": "Industrial Designer",
+            "task": "Work on the actual working design of the remote.",
+            "due": ""
+          },
+          {
+            "owner": "user interface",
+            "task": "Work on technical functions and what it will actually do.",
+            "due": ""
+          },
+          {
+            "owner": "marketing executive",
+            "task": "Think about what requirements the remote has to fulfill.",
+            "due": ""
+          }
+        ],
+        "openQuestions": [
+          "Should the television remote control have features which go beyond the television?"
+        ]
+      }
+    },
+    "meeting:uk": {
+      "title": "Кік-офф зустріч дизайну пульта",
+      "notes": {
+        "overview": "Команда обговорила недоліки існуючих пультів дистанційного керування, ідеї для нового дизайну та функціоналу. Наприкінці зустрічі були роздані завдання для наступного засідання.",
+        "keyPoints": [
+          "Спікери А та С обговорили незручність використання кількох окремих пультів для різних пристроїв та проблему їх втрати.",
+          "Спікер В запропонував додати звуковий сигнал (писк при свисті), щоб пульт було легше знайти, що схвалив Спікер А.",
+          "Спікери А та В обговорили ідеї більш стрункого дизайну, використання сенсорного екрана та якісніших матеріалів.",
+          "Спікер А підняв питання про те, чи має новий пульт виходити за межі функцій телевізора, а Спікер С вказав на наявність обмеження виробничих витрат."
+        ],
+        "decisions": [],
+        "actionItems": [
+          {
+            "owner": "Industrial Designer",
+            "task": "працювати над фактичним робочим дизайном",
+            "due": "у наступні 30 хвилин"
+          },
+          {
+            "owner": "user interface",
+            "task": "працювати над технічними функціями та тим, що пульт буде робити",
+            "due": "у наступні 30 хвилин"
+          },
+          {
+            "owner": "marketing executive",
+            "task": "думати про вимоги, які пульт повинен виконувати",
+            "due": "у наступні 30 хвилин"
+          }
+        ],
+        "openQuestions": [
+          "Чи будуть функції пульта охоплювати пристрої поза межами телевізора?"
+        ]
+      }
+    },
+    "lecture:en": {
+      "title": "New TV Remote Kickoff Meeting",
+      "notes": {
+        "overview": "The team discusses initial ideas and issues regarding TV remote controls, such as losing them, streamlining the design, and production costs, before their next meeting in 30 minutes.",
+        "keyPoints": [
+          "Remote controls are often small and easily lost.",
+          "Potential inclusion of a beeping feature activated by whistling or high-pitched noise.",
+          "Streamlined designs like touchscreens or nicer materials to fit modern chic homes.",
+          "Production cost caps limit the features that can be included."
+        ],
+        "decisions": [],
+        "actionItems": [
+          {
+            "owner": "Industrial Designer",
+            "task": "Work on the actual working design of the remote control.",
+            "due": "In 30 minutes"
+          },
+          {
+            "owner": "user interface",
+            "task": "Work on technical functions and what the remote will actually do.",
+            "due": "In 30 minutes"
+          },
+          {
+            "owner": "marketing executive",
+            "task": "Think about what requirements the remote has to fulfill.",
+            "due": "In 30 minutes"
+          }
+        ],
+        "openQuestions": [
+          "Should the remote control have features going beyond the television or be committed solely to television features?",
+          "Will a touchscreen or beeping feature be technologically reasonable and worth exploring within the production cost cap?"
+        ]
+      }
+    },
+    "lecture:uk": {
+      "title": "Зустріч з розробки пульта ДК",
+      "notes": {
+        "overview": "На стартовій зустрічі команда обговорила недоліки сучасних пульттів дистанційного керування, можливі дизайнерські рішення та наступні кроки для функціонального етапу проєкту.",
+        "keyPoints": [
+          "Проблема втрати пульттів та їхній громіздкий вигляд.",
+          "Можливість додавання звукового сигналу для пошуку пульта.",
+          "Ідея використання сенсорного екрана та якісних матеріалів.",
+          "Обмеження вартості виробництва як ключовий фактор."
+        ],
+        "decisions": [],
+        "actionItems": [
+          {
+            "owner": "Промисловий дизайнер",
+            "task": "працювати над фактичним робочим дизайном",
+            "due": "через 30 хвилин"
+          },
+          {
+            "owner": "Маркетолог",
+            "task": "думати про вимоги, які повинен виконувати пульт",
+            "due": "через 30 хвилин"
+          }
+        ],
+        "openQuestions": [
+          "Чи повинен пульт мати функції, що виходять за межі телебачення?",
+          "Який ліміт виробничих витрат?"
+        ]
+      }
+    },
+    "recap:en": {
+      "title": "New TV Remote Control Kickoff",
+      "notes": {
+        "overview": "The team kicked off the design of a new TV remote control by discussing current pain points, potential features like a touchscreen or beeping locator, and next steps for functional design.",
+        "keyPoints": [
+          "Current remotes are easily lost and viewed as bulky.",
+          "Ideas explored include a find-my-remote beeping feature and a touchscreen.",
+          "Production cost and a price cap are key limiting factors.",
+          "The next meeting is scheduled in 30 minutes."
+        ],
+        "decisions": [],
+        "actionItems": [
+          {
+            "owner": "Industrial Designer",
+            "task": "Work on the actual working design",
+            "due": "In 30 minutes"
+          },
+          {
+            "owner": "Marketing Executive",
+            "task": "Think about what requirements the remote has to fulfill",
+            "due": "In 30 minutes"
+          }
+        ],
+        "openQuestions": [
+          "Will the remote control have features that go beyond the television?",
+          "How much can be crammed into the price given the production cost cap?"
+        ]
+      }
+    },
+    "recap:uk": {
+      "title": "Старт проєкту пульта дистанційного керування",
+      "notes": {
+        "overview": "Команда провела стартову зустріч щодо дизайну нового пульта, обговоривши його поточні недоліки та потенційні нові функції.",
+        "keyPoints": [
+          "Проблема втрати пультів та їх громіздкість.",
+          "Обговорення функцій пошуку зі звуковим сигналом та сенсорного екрана.",
+          "Вплив обмеження виробничих витрат на кінцевий продукт."
+        ],
+        "decisions": [],
+        "actionItems": [
+          {
+            "owner": "Промисловий дизайнер",
+            "task": "Працювати над робочим дизайном пульта",
+            "due": "Через 30 хвилин"
+          },
+          {
+            "owner": "Спеціаліст з інтерфейсу",
+            "task": "Працювати над технічними функціями пульта",
+            "due": "Через 30 хвилин"
+          },
+          {
+            "owner": "Маркетинговий виконавець",
+            "task": "Думати про вимоги, які має виконувати пульт",
+            "due": "Через 30 хвилин"
+          }
+        ],
+        "openQuestions": [
+          "Чи матиме пульт функції, які виходять за межі телебачення?",
+          "Як обмеження виробничої вартості вплине на розробку?"
+        ]
+      }
+    }
   }
 }

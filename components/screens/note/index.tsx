@@ -7,9 +7,10 @@ import { cn } from "cn";
 import { btn, card, iconBtn, Screen, Tag, TopBar } from "@/components/app/kit";
 import { useHydrated, useT, useToast } from "@/components/app/providers";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Markdown } from "@/components/app/markdown";
 import { TaskItem } from "@/components/app/task-item";
 import { fmtDate, fmtLanguage, fmtTime, tpl } from "@/lib/format";
-import { activeSpeakers, conversation, findNote } from "@/lib/notes";
+import { activeSpeakers, conversation, findNote, viewNote } from "@/lib/notes";
 import { Failure, postJson } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
 import type { Note, Suggestion } from "@/lib/types";
@@ -104,7 +105,7 @@ function NoteView({ note }: { note: Note }) {
         {note.emoji} {note.title}
       </h1>
       <p className="mb-2.5 text-[13px] text-mute">
-        {fmtTime(note.durationSec)} · {fmtDate(note.createdAt, s.lang)} · <b className="text-brand">{tpl(t.note.speakers, { n: activeSpeakers(note, s).length })}</b> · {fmtLanguage(note.language, s.lang)}
+        {fmtTime(note.durationSec)} · {fmtDate(note.createdAt, s.lang)} · <b className="text-brand">{tpl(t.note.speakers, { n: activeSpeakers(note, s).length })}</b> · {fmtLanguage(note.notesLanguage ?? note.language, s.lang)}
       </p>
       {note.context && (
         <details className="mb-3 shrink-0 rounded-lg bg-brand-dim px-3 py-2 text-[13px] text-brand-soft">
@@ -135,6 +136,11 @@ function NoteView({ note }: { note: Note }) {
       <div role="tabpanel">
         {tab === "summary" && (
           <>
+            {note.notes.custom && (
+              <div className={cn(card, "mb-4 p-3.5")}>
+                <Markdown text={note.notes.custom} />
+              </div>
+            )}
             <h2 className="mb-1.5 text-base font-bold">{t.note.overview}</h2>
             <p className="text-[15px]">{note.notes.overview}</p>
             <List title={t.note.keyPoints} items={note.notes.keyPoints ?? []} />
@@ -164,8 +170,8 @@ function NoteView({ note }: { note: Note }) {
         )}
       </div>
 
-      <AskSheet note={note} open={sheet === "ask"} onClose={() => setSheet(null)} messages={messages} busy={busy} onAsk={ask} />
-      <StyleSheet note={note} open={sheet === "style"} onClose={() => setSheet(null)} />
+      <AskSheet note={note} open={sheet === "ask"} onClose={() => setSheet(null)} messages={messages} busy={busy} onAsk={ask} onSeek={note.audioUrl ? (sec) => audio.playFrom(sec) : undefined} />
+      <StyleSheet note={note} open={sheet === "style"} onClose={() => setSheet(null)} onDone={() => setTab("summary")} />
       <ShareSheet note={note} open={sheet === "share"} onClose={() => setSheet(null)} onFollowUp={followUp} onDelete={() => { setSheet(null); setConfirm(true); }} />
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent showCloseButton={false} className="max-w-[360px]! gap-3 rounded-[24px] bg-card2 p-5">
@@ -193,7 +199,8 @@ export function NoteScreen({ id }: { id: string }) {
   const t = useT();
   const s = useStore();
   const hydrated = useHydrated();
-  const note = findNote(id, s);
+  const found = findNote(id, s);
+  const note = found && viewNote(found, s);
   // Власні нотатки є лише в браузері: до гідрації не кажемо «не знайдено».
   if (!note && !hydrated) return <Screen>{null}</Screen>;
   if (!note)

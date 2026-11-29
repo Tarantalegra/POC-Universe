@@ -1,7 +1,7 @@
 "use client";
 // Стан у браузері (localStorage). Вхід і база - пізніший етап.
 import { useSyncExternalStore } from "react";
-import type { Line, Note, Template } from "./types";
+import { templates, type Line, type Note, type Template } from "./types";
 
 // Запис, який ще не став нотаткою.
 export type Job = {
@@ -20,6 +20,8 @@ export type Job = {
   lines?: Line[];
   detected?: string;
   error?: string;
+  capSec?: number; // скільки секунд можна обробити за лімітом
+  overLimit?: boolean; // файл довший за залишок: чекає на рішення людини
 };
 
 export type State = {
@@ -40,13 +42,15 @@ export type State = {
   signInDismissed: boolean;
   notes: Note[]; // власні нотатки, нові зверху
   job: Job | null;
+  exampleStyle: string; // «стиль:мова» прикладу
+  demo: boolean; // кнопки для запису відео, вмикаються ?demo=1
 };
 
 const KEY = "ltn_state_v1";
 const initial: State = {
   lang: "en", consent: false, quizDone: false, source: "", context: "", template: "meeting", recLang: "auto",
   firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], speakerNames: {}, speakerMerges: {},
-  whoSkipped: [], signInDismissed: false, notes: [], job: null,
+  whoSkipped: [], signInDismissed: false, notes: [], job: null, exampleStyle: "meeting:en", demo: false,
 };
 
 let state: State | null = null;
@@ -56,6 +60,7 @@ function read(): State {
   if (state) return state;
   try {
     state = { ...initial, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    if (!templates.includes(state!.template)) state!.template = "meeting";
   } catch {
     state = { ...initial };
   }

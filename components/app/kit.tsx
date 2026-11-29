@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "cn";
 import { brand } from "@/brand";
@@ -92,18 +93,18 @@ export function Tag({ children, className }: { children: React.ReactNode; classN
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
   const t = useT();
+  // На комп'ютері аркуш стоїть над колонкою застосунку, а не посеред екрана (бічна панель 256 + відступ 24).
+  const withSidebar = usePathname() !== "/";
   return (
     <Drawer open={open} onOpenChange={(o) => !o && onClose()} showSwipeHandle>
-      <DrawerContent className="mx-auto w-full max-w-[460px] rounded-t-sheet! border-line bg-card">
-        <div className="min-h-0 overflow-y-auto px-[18px] pt-1 pb-[calc(24px+env(safe-area-inset-bottom,0px))] text-base">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <DrawerTitle className="text-xl font-extrabold">{title}</DrawerTitle>
-            <DrawerClose className={cn(iconBtn, "bg-card2")} aria-label={t.common.close}>
-              <X className="size-4" />
-            </DrawerClose>
-          </div>
-          {children}
+      <DrawerContent className={cn("mx-auto w-full max-w-[460px] rounded-t-sheet! border-line bg-card", withSidebar && "md:left-[280px]!")}>
+        <div className="flex shrink-0 items-center justify-between gap-2 px-[18px] pt-1 pb-2">
+          <DrawerTitle className="text-xl font-extrabold">{title}</DrawerTitle>
+          <DrawerClose className={cn(iconBtn, "bg-card2")} aria-label={t.common.close}>
+            <X className="size-4" />
+          </DrawerClose>
         </div>
+        <div className="min-h-0 overflow-y-auto px-[18px] pb-[calc(24px+env(safe-area-inset-bottom,0px))] text-base">{children}</div>
       </DrawerContent>
     </Drawer>
   );

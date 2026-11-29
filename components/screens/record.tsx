@@ -187,7 +187,7 @@ export function RecordScreen() {
         ...startOfRecording(cur, Date.now()),
         job: {
           id, source: "record", status: "recording", createdAt: Date.now(), durationSec: 0, mime: recorder.mimeType || mimeType || "audio/webm",
-          context: cur.context.trim(), template: cur.template, language: cur.recLang,
+          context: cur.context.trim(), template: cur.template, language: cur.recLang, capSec: available + 2,
         },
         context: "",
       }));
@@ -265,9 +265,11 @@ export function RecordScreen() {
       <p className={cn(card, "px-3.5 py-3 text-center text-sm", left !== null && left <= 30 && "border-brand text-brand")} aria-live="polite">
         {left !== null && left <= 30 ? t.record.nearLimit : t.record.ios}
       </p>
-      <button type="button" disabled={phase === "starting"} className="p-2.5 text-sm text-mute underline disabled:opacity-50" onClick={() => control.current?.finish("paywall")}>
-        {t.record.skip}
-      </button>
+      {s.demo && (
+        <button type="button" disabled={phase === "starting"} className="p-2.5 text-sm text-mute underline disabled:opacity-50" onClick={() => control.current?.finish("paywall")}>
+          {t.record.skip}
+        </button>
+      )}
       <div className="mt-auto grid grid-cols-[1fr_auto_1fr] items-center pt-4">
         <button
           type="button"

@@ -13,12 +13,14 @@ export async function POST(request: Request) {
     let url: string;
     let language: string;
     let context: string;
+    let maxSec: number;
     if (request.headers.get("content-type")?.startsWith("application/json")) {
       const body = await request.json();
       const pathname = text(body.pathname, 300);
       if (!pathname.startsWith("uploads/")) return fail("bad_request", 400);
       language = text(body.language, 8);
       context = text(body.context, 2000);
+      maxSec = Number(body.maxSec) || 0;
       try {
         const file = await get(pathname, { access: "private", useCache: false });
         if (!file?.stream) return fail("bad_request", 400);
@@ -34,9 +36,10 @@ export async function POST(request: Request) {
       if (file.size > guard.maxDirectBytes + 200_000) return fail("too_big", 413);
       language = text(form.get("language"), 8);
       context = text(form.get("context"), 2000);
+      maxSec = Number(form.get("maxSec")) || 0;
       url = await uploadAudio(await file.arrayBuffer());
     }
-    return Response.json({ id: await startTranscript(url, language, context) });
+    return Response.json({ id: await startTranscript(url, language, context, maxSec) });
   } catch (e) {
     const code = e instanceof Error ? e.message : "";
     if (code === "config") return fail("config", 500);

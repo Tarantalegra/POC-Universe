@@ -1,7 +1,7 @@
 // Порції безкоштовних хвилин. Відлік 5 год - від першого запису дня; о 00:00 невитрачене згорає.
 // Якщо 5 год не вміщаються до півночі, другої порції сьогодні немає: таймер веде до 00:00,
 // а там починається ліміт нового дня (рішення Гліба, 29.11).
-// Списання хвилин і захист на сервері - фаза 3.
+// Списується фактична тривалість обробленого запису чи файлу.
 import { limits } from "@/config";
 import type { State } from "./store";
 
@@ -15,7 +15,7 @@ export function limitView(s: Pick<State, "firstEverAt" | "dayFirstAt" | "usedSec
   const refilled = refillAt !== null && now >= refillAt;
   const totalSec = (plan.nowMin + (refilled ? plan.laterMin : 0)) * 60;
   const leftSec = Math.max(0, totalSec - (dayFirstAt === null ? 0 : s.usedSec));
-  return { leftSec, totalSec, next: nextPortion(now, refillAt, refilled, plan.laterMin) };
+  return { leftSec, totalSec, laterMin: plan.laterMin, next: nextPortion(now, refillAt, refilled, plan.laterMin) };
 }
 
 export type NextPortion =
@@ -30,6 +30,12 @@ function nextPortion(now: number, refillAt: number | null, refilled: boolean, la
   const due = refillAt ?? now + limits.refillHours * 3600_000;
   if (due >= midnight) return { kind: "newDay", min: limits.nextDays.nowMin, ms: midnight - now };
   return refillAt === null ? { kind: "afterFirst", min: laterMin } : { kind: "refill", min: laterMin, ms: refillAt - now };
+}
+
+// Списує секунди з того дня, коли зроблено запис; учорашнє на сьогодні не переноситься.
+export function charge(s: Pick<State, "dayFirstAt" | "usedSec">, seconds: number, recordedAt: number): Partial<State> {
+  if (s.dayFirstAt === null || !sameDay(s.dayFirstAt, recordedAt)) return {};
+  return { usedSec: s.usedSec + Math.max(0, Math.round(seconds)) };
 }
 
 export function startOfRecording(s: State, now: number): Partial<State> {

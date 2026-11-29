@@ -30,8 +30,19 @@ export const speakerLines = (note: Note, id: string, s: State) => note.transcrip
 
 export const taskKey = (noteId: string, i: number) => `${noteId}:${i}`;
 
+// Завдання з прикладу рахуємо, лише доки немає власних нотаток.
+export const taskNotes = (s: State): Note[] => (s.notes.length ? s.notes : [viewNote(exampleNote, s)]);
+
+// Приклад показуємо в обраному стилі; відповіді заготовлені, без запитів.
+export function viewNote(note: Note, s: State): Note {
+  const variant = note.isExample ? note.variants?.[s.exampleStyle] : undefined;
+  if (!variant) return note;
+  const [style, language] = s.exampleStyle.split(":");
+  return { ...note, title: variant.title, notes: variant.notes, style: style as Note["style"], notesLanguage: language };
+}
+
 export const openTaskCount = (s: State) =>
-  allNotes(s).reduce((sum, n) => sum + n.notes.actionItems.filter((_, i) => !s.doneTasks.includes(taskKey(n.id, i))).length, 0);
+  taskNotes(s).reduce((sum, n) => sum + n.notes.actionItems.filter((_, i) => !s.doneTasks.includes(taskKey(n.id, i))).length, 0);
 
 // Розмова для запитів до моделі: з об'єднаними спікерами та іменами, які дала людина.
 export const conversation = (note: Note, s: State, t: Dictionary) => ({
@@ -49,6 +60,7 @@ export function transcriptText(note: Note, s: State, t: Dictionary): string {
 export function summaryMarkdown(note: Note, t: Dictionary): string {
   const list = (a: string[]) => a.map((x) => `- ${x}`).join("\n");
   const parts = [`# ${note.title}`, `## ${t.note.overview}\n${note.notes.overview}`];
+  if (note.notes.custom) parts.splice(1, 0, note.notes.custom);
   if (note.notes.keyPoints?.length) parts.push(`## ${t.note.keyPoints}\n${list(note.notes.keyPoints)}`);
   if (note.notes.decisions.length) parts.push(`## ${t.note.decisions}\n${list(note.notes.decisions)}`);
   if (note.notes.actionItems.length)

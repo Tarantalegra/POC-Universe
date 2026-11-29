@@ -1,26 +1,37 @@
 "use client";
 // Пейвол-демо: оплата не списується.
 import { useState } from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { cn } from "cn";
 import { btn, iconBtn, Screen, Tag } from "@/components/app/kit";
-import { useT, useToast } from "@/components/app/providers";
+import { useNow, useT, useToast } from "@/components/app/providers";
 import { limits, pricing } from "@/config";
 import { tpl } from "@/lib/format";
-import { useStore } from "@/lib/store";
+import { limitView, startOfRecording } from "@/lib/limits";
+import { discardJob } from "@/lib/pipeline";
+import { setState, useStore } from "@/lib/store";
 
 export function Paywall() {
-  const limitReached = useSearchParams().get("why") === "limit";
+  const why = useSearchParams().get("why");
+  const router = useRouter();
   const t = useT();
   const toast = useToast();
   // Якщо запис зупинив ліміт, після закриття з'являться нотатки з уже записаної частини.
-  const hasJob = useStore().job !== null;
+  const s = useStore();
+  const now = useNow();
+  const job = s.job;
+  const longFile = job?.overLimit ? job : null;
+  const today = limitView(s, now ?? 0);
+  const minutes = (sec: number) => Math.max(1, Math.round(sec / 60));
+  const close = () => {
+    // Файл понад ліміт без згоди не обробляємо.
+    if (longFile) discardJob();
+    router.push(job && !longFile ? "/processing" : "/notes");
+  };
   const [plan, setPlan] = useState<"yearly" | "monthly">("yearly");
   const p = t.paywall;
   const d = pricing.trialDays;
-  const free = limits.nextDays;
   const timeline = [
     [p.today, p.todaySub],
     [p.d2, p.d2Sub],
@@ -31,19 +42,35 @@ export function Paywall() {
     { id: "monthly" as const, name: p.monthly, sub: p.monthlySub, price: pricing.monthly.perMonth + p.perMonth },
   ];
   const rows = [
-    [p.minutes, tpl(p.minutesFree, { a: free.nowMin, b: free.laterMin }), p.unlimited],
-    [p.oneRec, tpl(p.upToMin, { m: free.nowMin }), tpl(p.upToH, { h: pricing.proMaxHours })],
-    [p.extras, p.basic, "✓"],
+    [p.minutes, tpl(p.minutesFree, { a: limits.firstDay.nowMin, b: today.laterMin }), p.unlimited],
+    [p.oneRec, p.withinFree, tpl(p.upToH, { h: pricing.proMaxHours })],
   ];
   return (
     <Screen>
       <div className="flex justify-end">
-        <Link href={hasJob ? "/processing" : "/notes"} className={iconBtn} aria-label={t.common.close}><X className="size-5" /></Link>
+        <button type="button" onClick={close} className={iconBtn} aria-label={t.common.close}><X className="size-5" /></button>
       </div>
       <div className="text-center">
-        <Tag>{limitReached ? p.whyLimit : p.why}</Tag>
+        <Tag>{why === "limit" ? p.whyLimit : p.why}</Tag>
         <h1 className="mt-2 mb-3 text-[27px] font-extrabold leading-[1.1] tracking-tight">{p.title}</h1>
       </div>
+      {longFile && (
+        <div className="mb-3 rounded-card border border-brand bg-brand-dim p-3 text-center text-sm">
+          <p>{tpl(p.fileTooLong, { len: minutes(longFile.durationSec), left: today.leftSec >= 60 ? Math.floor(today.leftSec / 60) : 0 })}</p>
+          {today.leftSec >= 30 && (
+            <button
+              type="button"
+              className={cn(btn.ghost, "mt-2 min-h-11")}
+              onClick={() => {
+                setState((cur) => (cur.job ? { ...startOfRecording(cur, Date.now()), job: { ...cur.job, overLimit: false, createdAt: Date.now(), capSec: today.leftSec } } : {}));
+                router.push("/processing");
+              }}
+            >
+              {tpl(p.processFirst, { left: Math.max(1, Math.floor(today.leftSec / 60)) })}
+            </button>
+          )}
+        </div>
+      )}
       <ol className="mb-3">
         {timeline.map(([title, sub], i) => (
           <li key={title} className="relative flex gap-2.5 pb-3 text-sm">
