@@ -68,9 +68,28 @@ const baseSchema = {
   required: ["title", "emoji", "overview", "timeline", "keyPoints", "decisions", "actionItems", "openQuestions", "suggestions"],
 };
 
+// Для довгих записів вимагаємо мінімум пунктів схемою: запасна модель інакше скупиться.
+function minimums(lines: Line[], style: Template) {
+  const minutes = (lines.at(-1)?.end ?? 0) / 60;
+  if (style === "recap" || minutes <= 12) return { keyPoints: 0, timeline: 0 };
+  const points = Math.min(20, Math.max(7, Math.round(minutes / 3.5)));
+  // В інтерв'ю орієнтир ходу - кількість реплік із запитаннями, з запасом на несуттєві.
+  const questions = lines.filter((l) => l.text.includes("?")).length;
+  const timeline = style === "interview" ? Math.min(35, Math.floor(questions / 2)) : Math.min(20, Math.floor(minutes / 4));
+  return { keyPoints: points - 3, timeline };
+}
+
 // Зі «своїм стилем» модель додає вільний блок у Markdown.
-export const notesSchema = (custom: boolean) =>
-  custom ? { ...baseSchema, properties: { ...baseSchema.properties, custom: { type: "STRING" } }, required: [...baseSchema.required, "custom"] } : baseSchema;
+export function notesSchema(input: { lines: Line[]; style: Template; custom: string }) {
+  const min = minimums(input.lines, input.style);
+  const properties = {
+    ...baseSchema.properties,
+    keyPoints: { ...baseSchema.properties.keyPoints, ...(min.keyPoints ? { minItems: min.keyPoints } : {}) },
+    timeline: { ...baseSchema.properties.timeline, ...(min.timeline ? { minItems: min.timeline } : {}) },
+    ...(input.custom ? { custom: { type: "STRING" } } : {}),
+  };
+  return { ...baseSchema, properties, required: [...baseSchema.required, ...(input.custom ? ["custom"] : [])] };
+}
 
 export function notesPrompt(input: { lines: Line[]; names: Record<string, string>; context: string; style: Template; custom: string; language: string }) {
   const size = sizes(input.lines, input.style);

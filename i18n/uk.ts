@@ -78,7 +78,7 @@ export const uk: Dictionary = {
     notFound: "Цієї нотатки немає на цьому пристрої", toNotes: "До моїх нотаток",
     speakers: "Спікерів: {n}", context: "Контекст", ask: "Спитати", style: "Стиль", spk: "Спікери", followUp: "Лист",
     summary: "Підсумок", timeline: "Хід розмови", transcript: "Розшифровка", tasks: "Завдання",
-    timelineEmpty: "Ходу розмови для цієї нотатки ще немає.", timelineBuild: "Скласти хід розмови", timelineBuilding: "Складаємо…", timelineFailed: "Не вдалося скласти. Спробуй ще.",
+    timelineEmpty: "Ходу розмови для цієї нотатки ще немає.", timelineBuild: "Оновити нотатку: хід розмови й повний підсумок", timelineBuilding: "Оновлюємо…", timelineFailed: "Не вдалося оновити. Спробуй ще.", updated: "Нотатку оновлено",
     cut: "Оброблено {done} з {total}.", cutUnknown: "Оброблено лише перші {done}.", processAll: "Обробити повністю",
     overview: "Огляд", keyPoints: "Головне", decisions: "Рішення", openQuestions: "Відкриті питання",
     good: "Нотатки правильні?", yes: "Так", no: "Ні", thanks: "Дякуємо за відгук",

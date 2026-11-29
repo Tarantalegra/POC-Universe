@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       custom,
       language: languageName(text(body.language, 8)),
     });
-    const out = JSON.parse(await generate(prompt, { schema: notesSchema(Boolean(custom)) }));
+    const out = JSON.parse(await generate(prompt, { schema: notesSchema({ lines, style, custom }) }));
     return Response.json({
       title: text(out.title, 120) || "Note",
       emoji: [...text(out.emoji, 16)].slice(0, 2).join("") || "📝",

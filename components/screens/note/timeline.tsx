@@ -24,7 +24,9 @@ export function Timeline({ note, onSeek }: { note: Note; onSeek?: (sec: number) 
       const style = note.style ?? note.template;
       const language = note.notesLanguage ?? note.language;
       const out = await postJson<NotesResult>("/api/notes", { ...conversation(note, s, t), style, language });
-      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, notes: { ...n.notes, timeline: out.notes.timeline } } : n)) }));
+      // Той самий запит дає й повний підсумок - зберігаємо все, а назву та свій блок лишаємо.
+      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, notes: { ...out.notes, custom: n.notes.custom } } : n)) }));
+      toast(t.note.updated);
     } catch (e) {
       toast(e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.note.timelineFailed);
     } finally {
