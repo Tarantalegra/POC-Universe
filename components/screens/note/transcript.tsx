@@ -1,0 +1,143 @@
+"use client";
+import { useState } from "react";
+import { Play } from "lucide-react";
+import { cn } from "cn";
+import { brand } from "@/brand";
+import { btn, field } from "@/components/app/kit";
+import { useT, useToast } from "@/components/app/providers";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { fmtTime, tpl } from "@/lib/format";
+import { activeSpeakers, resolveSpeaker, speakerLines, speakerName } from "@/lib/notes";
+import { setState, useStore } from "@/lib/store";
+import type { Note } from "@/lib/types";
+
+const colorOf = (note: Note, id: string) => brand.speakerColors[Math.max(0, note.speakers.findIndex((s) => s.id === id)) % brand.speakerColors.length];
+const saveName = (noteId: string, id: string, name: string) => setState((s) => ({ speakerNames: { ...s.speakerNames, [`${noteId}:${id}`]: name } }));
+
+function WhoCard({ note }: { note: Note }) {
+  const t = useT();
+  const s = useStore();
+  const [name, setName] = useState("");
+  const speakers = activeSpeakers(note, s);
+  const index = speakers.findIndex((sp) => {
+    const key = `${note.id}:${sp.id}`;
+    return !sp.name && !s.speakerNames[key] && !s.whoSkipped.includes(key);
+  });
+  if (index < 0) return null;
+  const id = speakers[index].id;
+  const lines = speakerLines(note, id, s);
+  const quote = [...lines].sort((a, b) => b.text.length - a.text.length)[0];
+  const seconds = Math.round(lines.reduce((sum, l) => sum + l.end - l.start, 0));
+  return (
+    <form
+      className="mb-3.5 rounded-card border border-brand bg-brand-dim p-3 text-sm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (name.trim()) saveName(note.id, id, name.trim());
+        setName("");
+      }}
+    >
+      <div className="mb-2 flex items-center justify-between">
+        <b>{t.note.whoTitle}</b>
+        <span className="text-mute">{tpl(t.note.whoCount, { i: index + 1, n: speakers.length })}</span>
+      </div>
+      <div className="flex items-center gap-2.5">
+        <button type="button" disabled={!note.audioUrl} title={note.audioUrl ? t.note.play : t.note.noAudio} aria-label={t.note.play} className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-on-brand disabled:opacity-50">
+          <Play className="size-4" />
+        </button>
+        <span className="text-[13px] text-mute">
+          {speakerName(note, id, s, t)} · {tpl(t.note.spoke, { s: seconds })}
+        </span>
+      </div>
+      {quote && <blockquote className="my-2">“{quote.text}”</blockquote>}
+      <input className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder={t.note.namePh} aria-label={t.note.namePh} />
+      <div className="mt-2 flex gap-2">
+        <button type="submit" className="flex-1 rounded-xl border border-brand bg-card p-2 text-[13px] font-semibold text-brand">{t.common.save}</button>
+        <button type="button" className="flex-1 rounded-xl border border-line bg-card p-2 text-[13px] font-semibold" onClick={() => setState((cur) => ({ whoSkipped: [...cur.whoSkipped, `${note.id}:${id}`] }))}>
+          {t.note.notNow}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function SpeakerDialog({ note, id, onClose }: { note: Note; id: string; onClose: () => void }) {
+  const t = useT();
+  const s = useStore();
+  const toast = useToast();
+  const [name, setName] = useState(s.speakerNames[`${note.id}:${id}`] ?? "");
+  const others = activeSpeakers(note, s).filter((sp) => sp.id !== id);
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent showCloseButton={false} className="max-w-[360px]! gap-3 rounded-[24px] bg-card2 p-5">
+        <DialogTitle className="text-lg font-extrabold">{t.note.editSpeaker}</DialogTitle>
+        <form
+          className="grid gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveName(note.id, id, name.trim());
+            onClose();
+          }}
+        >
+          <label htmlFor="speaker-name" className="text-[13px] font-semibold text-mute">{t.note.rename}</label>
+          <input id="speaker-name" className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder={speakerName(note, id, s, t)} />
+          <button type="submit" className={btn.primary}>{t.common.save}</button>
+        </form>
+        {others.length > 0 && (
+          <>
+            <span className="text-[13px] font-semibold text-mute">{t.note.merge}</span>
+            <div className="flex flex-wrap gap-1.5">
+              {others.map((o) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  className="rounded-full border border-line bg-card px-3 py-2 text-sm font-semibold"
+                  onClick={() => {
+                    setState((cur) => ({ speakerMerges: { ...cur.speakerMerges, [`${note.id}:${id}`]: o.id } }));
+                    toast(t.note.merged);
+                    onClose();
+                  }}
+                >
+                  {speakerName(note, o.id, s, t)}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        <button type="button" className="text-sm text-mute underline" onClick={onClose}>{t.common.cancel}</button>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function Transcript({ note }: { note: Note }) {
+  const t = useT();
+  const s = useStore();
+  const [editing, setEditing] = useState<string | null>(null);
+  return (
+    <>
+      <WhoCard note={note} />
+      {note.attribution && <p className="mb-2.5 text-xs text-mute">{note.attribution}</p>}
+      <ul>
+        {note.transcript.map((line, i) => {
+          const id = resolveSpeaker(note, line.speaker, s);
+          return (
+            <li key={i} className="mb-3 flex gap-2.5 text-[15px]">
+              <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold text-app")} style={{ background: colorOf(note, id) }}>
+                {speakerName(note, id, s, t) === tpl(t.note.speaker, { id }) ? id : speakerName(note, id, s, t).slice(0, 1).toUpperCase()}
+              </span>
+              <div>
+                <button type="button" className="text-[13px] font-bold" onClick={() => setEditing(id)} title={t.note.editSpeaker}>
+                  {speakerName(note, id, s, t)}
+                </button>
+                <span className="ml-1.5 text-[13px] text-mute">{fmtTime(line.start)}</span>
+                <p>{line.text}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {editing && <SpeakerDialog note={note} id={editing} onClose={() => setEditing(null)} />}
+    </>
+  );
+}

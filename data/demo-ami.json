@@ -1,0 +1,48 @@
+{
+  "id": "demo",
+  "title": "Remote control kickoff",
+  "emoji": "📺",
+  "createdAt": "2026-11-29T09:00:00Z",
+  "durationSec": 180,
+  "language": "English",
+  "context": "Kickoff of a new TV remote. Roles: project manager, marketing, UI and industrial designer.",
+  "template": "meeting",
+  "isExample": true,
+  "attribution": "Placeholder transcript, paraphrased from the AMI Meeting Corpus (ES2002a, University of Edinburgh, CC BY 4.0)",
+  "speakers": [
+    { "id": "A", "name": "" },
+    { "id": "B", "name": "" },
+    { "id": "C", "name": "" },
+    { "id": "D", "name": "" }
+  ],
+  "transcript": [
+    { "speaker": "A", "start": 0, "end": 14, "text": "One way to look at it: TV makers may need to buy remotes, or people with TVs are fed up with the ones they have." },
+    { "speaker": "B", "start": 14, "end": 21, "text": "My parents bought a universal remote because they had four or five different ones in the house." },
+    { "speaker": "A", "start": 21, "end": 48, "text": "So for them it was simply: how many devices does it control?" },
+    { "speaker": "C", "start": 48, "end": 82, "text": "We could add extras, like controlling the lights or keeping notes on what you want to watch." },
+    { "speaker": "D", "start": 82, "end": 91, "text": "The real problem is losing it. It is always behind the couch or under the table." },
+    { "speaker": "C", "start": 91, "end": 125, "text": "What if it beeps when you whistle?" },
+    { "speaker": "A", "start": 125, "end": 160, "text": "Remotes still feel bulky. A cleaner shape, maybe a touchscreen, if it is technically reasonable." },
+    { "speaker": "B", "start": 160, "end": 180, "text": "That is up to the industrial designer to judge." }
+  ],
+  "notes": {
+    "overview": "The team explored what a new TV remote should do. Households juggle four or five remotes and keep losing them. No final design decisions yet; the industrial designer will judge what is feasible.",
+    "decisions": ["Priorities for now: one remote for TV, satellite, DVD and audio, and an easier way to find it."],
+    "actionItems": [
+      { "owner": "Industrial designer", "task": "Prepare the working design", "due": "next meeting" },
+      { "owner": "UI designer", "task": "Work out the technical functions", "due": "next meeting" },
+      { "owner": "Marketing", "task": "Collect user requirements", "due": "next meeting" }
+    ],
+    "openQuestions": ["Add a locator that beeps when you whistle?", "How far can touch controls go within the cost limit?"]
+  },
+  "chat": [],
+  "suggestions": [
+    { "question": "What did people complain about?", "answer": "Four or five remotes per household, losing the remote (behind the couch, under the table), and bulky designs." },
+    { "question": "Which ideas need a decision next time?", "answer": "1. A whistle-activated locator.\n2. Touchscreen or buttons, within the cost limit.\n3. Extras like light control or notes on shows to watch." },
+    { "question": "Find quotes about losing the remote", "answer": "1:22 “The real problem is losing it. It is always behind the couch or under the table.”\n1:31 “What if it beeps when you whistle?”" }
+  ],
+  "followUp": {
+    "question": "Draft a follow-up email",
+    "answer": "Subject: Remote control kickoff - next steps\n\nHi all, thanks for today. Priorities for now: one remote for all devices and an easy way to find it. Before the next meeting: working design (industrial designer), technical functions (UI designer), user requirements (marketing). Notes attached.\n\nBest,"
+  }
+}

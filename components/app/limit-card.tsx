@@ -1,0 +1,38 @@
+"use client";
+import { cn } from "cn";
+import { limits } from "@/config";
+import { fmtCountdown, tpl } from "@/lib/format";
+import { limitView } from "@/lib/limits";
+import { useStore } from "@/lib/store";
+import { card } from "./kit";
+import { useNow, useT } from "./providers";
+
+export function LimitCard({ className }: { className?: string }) {
+  const t = useT();
+  const s = useStore();
+  const now = useNow();
+  const v = limitView(s, now ?? 0);
+  const mins = Math.ceil(v.leftSec / 60);
+  const values = { m: v.laterMin, h: limits.refillHours };
+  return (
+    <div className={cn(card, "shrink-0 px-3.5 py-3 text-sm", className)}>
+      <b className="text-[15px]">{tpl(t.limit.freeNow, { m: mins })}</b>
+      <span className="text-mute">
+        {" · "}
+        {v.refilled ? (
+          t.limit.midnight
+        ) : v.msToRefill === null ? (
+          tpl(t.limit.laterBefore, values)
+        ) : (
+          <>
+            {tpl(t.limit.laterIn, values)} <span className="whitespace-nowrap font-semibold tabular-nums text-brand">{fmtCountdown(v.msToRefill)}</span>
+          </>
+        )}
+      </span>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-dim">
+        <div className="h-full rounded-full bg-brand" style={{ width: `${(v.leftSec / v.totalSec) * 100}%` }} />
+      </div>
+      <p className="mt-1.5 text-mute">{tpl(t.limit.thisRec, { m: mins })}</p>
+    </div>
+  );
+}

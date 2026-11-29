@@ -1,0 +1,110 @@
+"use client";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+import { cn } from "cn";
+import { brand } from "@/brand";
+import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { X } from "lucide-react";
+import { useT } from "./providers";
+
+export const btn = {
+  primary:
+    "flex min-h-[54px] w-full items-center justify-center gap-2 rounded-card bg-brand px-4 text-base font-bold text-on-brand transition active:scale-[.98]",
+  ghost:
+    "flex min-h-[54px] w-full items-center justify-center gap-2 rounded-card border border-line bg-card2 px-4 text-base font-bold text-ink transition active:scale-[.98]",
+};
+export const card = "rounded-card border border-line bg-card";
+export const field = "w-full rounded-lg border border-line bg-app px-3 py-2.5 text-base text-ink placeholder:text-mute/70";
+export const iconBtn = "grid size-10 shrink-0 place-items-center rounded-full border border-line bg-card text-ink";
+
+// Екран: прокручуваний вміст і, за потреби, прибита знизу панель.
+export function Screen({ children, footer, className }: { children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
+  return (
+    <>
+      <div className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pt-[calc(14px+env(safe-area-inset-top,0px))] pb-[calc(24px+env(safe-area-inset-bottom,0px))]", footer && "pb-6", className)}>
+        {children}
+      </div>
+      {footer}
+    </>
+  );
+}
+
+export function TopBar({ back, title, right }: { back?: string; title?: string; right?: React.ReactNode }) {
+  const t = useT();
+  return (
+    <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
+      {back ? (
+        <Link href={back} className={iconBtn} aria-label={t.common.back}>
+          <ChevronLeft className="size-5" />
+        </Link>
+      ) : null}
+      {title ? <h1 className="text-xl font-extrabold">{title}</h1> : null}
+      <div className="flex min-w-10 items-center justify-end gap-2">{right}</div>
+    </div>
+  );
+}
+
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <span className={cn("grid size-8 shrink-0 place-items-center rounded-[10px] bg-brand", className)}>
+      <svg viewBox="0 0 16 16" className="size-1/2 fill-on-brand" aria-hidden="true">
+        {brand.logoBars.map(([x, y, w, h]) => (
+          <rect key={x} x={x} y={y} width={w} height={h} rx={w / 2} />
+        ))}
+      </svg>
+    </span>
+  );
+}
+
+export function Logo({ label = brand.name }: { label?: string }) {
+  return (
+    <div className="flex items-center gap-2 font-heading text-lg font-extrabold">
+      <LogoMark />
+      {label}
+    </div>
+  );
+}
+
+export function Pills<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label?: string }) {
+  return (
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={cn(
+            "rounded-full border px-3.5 py-2 text-sm font-semibold",
+            value === o.value ? "border-brand bg-brand text-on-brand" : "border-line bg-card",
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Tag({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <span className={cn("inline-block whitespace-nowrap rounded-full bg-brand-dim px-2 py-0.5 text-[11px] font-extrabold text-brand", className)}>{children}</span>;
+}
+
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+  const t = useT();
+  return (
+    <Drawer open={open} onOpenChange={(o) => !o && onClose()} showSwipeHandle>
+      <DrawerContent className="mx-auto w-full max-w-[460px] rounded-t-sheet! border-line bg-card">
+        <div className="min-h-0 overflow-y-auto px-[18px] pt-1 pb-[calc(24px+env(safe-area-inset-bottom,0px))] text-base">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <DrawerTitle className="text-xl font-extrabold">{title}</DrawerTitle>
+            <DrawerClose className={cn(iconBtn, "bg-card2")} aria-label={t.common.close}>
+              <X className="size-4" />
+            </DrawerClose>
+          </div>
+          {children}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}

@@ -1,0 +1,80 @@
+"use client";
+// Стан у браузері (localStorage). Вхід і база - пізніший етап.
+import { useSyncExternalStore } from "react";
+import type { Template } from "./types";
+
+export type State = {
+  lang: "en" | "uk";
+  consent: boolean;
+  quizDone: boolean;
+  source: string;
+  context: string;
+  template: Template;
+  recLang: "auto" | "en" | "uk";
+  firstEverAt: number | null;
+  dayFirstAt: number | null;
+  usedSec: number;
+  doneTasks: string[];
+  speakerNames: Record<string, string>; // "noteId:speakerId" -> ім'я
+  speakerMerges: Record<string, string>; // "noteId:speakerId" -> speakerId, у який об'єднано
+  whoSkipped: string[]; // "noteId:speakerId"
+  signInDismissed: boolean;
+};
+
+const KEY = "ltn_state_v1";
+const initial: State = {
+  lang: "en", consent: false, quizDone: false, source: "", context: "", template: "meeting", recLang: "auto",
+  firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], speakerNames: {}, speakerMerges: {},
+  whoSkipped: [], signInDismissed: false,
+};
+
+let state: State | null = null;
+const listeners = new Set<() => void>();
+
+function read(): State {
+  if (state) return state;
+  try {
+    state = { ...initial, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+  } catch {
+    state = { ...initial };
+  }
+  return state!;
+}
+
+function emit(next: State) {
+  state = next;
+  listeners.forEach((l) => l());
+}
+
+export const hasConsent = () => read().consent;
+
+export function setState(patch: Partial<State> | ((s: State) => Partial<State>)) {
+  const prev = read();
+  const next = { ...prev, ...(typeof patch === "function" ? patch(prev) : patch) };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // приватний режим: лишаємо лише в пам'яті
+  }
+  emit(next);
+}
+
+export function resetState() {
+  const lang = read().lang;
+  try {
+    localStorage.removeItem(KEY);
+  } catch {}
+  emit({ ...initial });
+  setState({ lang });
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
+
+export function useStore(): State {
+  return useSyncExternalStore(subscribe, read, () => initial);
+}

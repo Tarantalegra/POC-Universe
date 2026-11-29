@@ -1,26 +1,77 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Значення кольорів і заокруглень живуть у brand.ts (--b-*). Тут лише назви для Tailwind. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-page: var(--b-bg);
+  --color-app: var(--b-app);
+  --color-card: var(--b-card);
+  --color-card2: var(--b-card2);
+  --color-line: var(--b-line);
+  --color-ink: var(--b-ink);
+  --color-mute: var(--b-mute);
+  --color-brand: var(--b-brand);
+  --color-brand-soft: var(--b-brand-soft);
+  --color-brand-dim: var(--b-brand-dim);
+  --color-brand-glow: var(--b-brand-glow);
+  --color-on-brand: var(--b-on-brand);
+  --color-ok: var(--b-ok);
+  --color-danger: var(--b-danger);
+  --color-overlay: var(--b-overlay);
+  --color-google: var(--b-google);
+  --color-white: var(--b-white);
+
+  /* назви, яких чекають компоненти shadcn */
+  --color-background: var(--b-app);
+  --color-foreground: var(--b-ink);
+  --color-popover: var(--b-card);
+  --color-popover-foreground: var(--b-ink);
+  --color-primary: var(--b-brand);
+  --color-primary-foreground: var(--b-on-brand);
+  --color-muted: var(--b-card2);
+  --color-muted-foreground: var(--b-mute);
+  --color-accent: var(--b-card2);
+  --color-accent-foreground: var(--b-ink);
+  --color-border: var(--b-line);
+  --color-input: var(--b-line);
+  --color-ring: var(--b-brand);
+  --color-destructive: var(--b-danger);
+
+  --font-sans: var(--font-body-face), system-ui, sans-serif;
+  --font-heading: var(--font-heading-face), var(--font-body-face), sans-serif;
+
+  --radius-lg: var(--b-radius-base);
+  --radius-card: var(--b-radius-card);
+  --radius-sheet: var(--b-radius-sheet);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-line;
+    min-width: 0;
+  }
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+    color-scheme: dark;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--b-brand);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes wave {
+  50% { transform: scaleY(0.3); }
+}
+.wave-bar { animation: wave 1s ease-in-out infinite; }
+.wave-paused .wave-bar { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .wave-bar { animation: none; }
 }
