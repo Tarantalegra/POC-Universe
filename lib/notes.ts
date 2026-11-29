@@ -65,6 +65,7 @@ export function summaryMarkdown(note: Note, t: Dictionary): string {
   if (note.notes.decisions.length) parts.push(`## ${t.note.decisions}\n${list(note.notes.decisions)}`);
   if (note.notes.actionItems.length)
     parts.push(`## ${t.note.tasks}\n${list(note.notes.actionItems.map((a) => [a.task, capitalize(a.owner), a.due].filter(Boolean).join(" - ")))}`);
+  if (note.notes.timeline?.length) parts.push(`## ${t.note.timeline}\n${list(note.notes.timeline.map((m) => `${fmtTime(m.at)} ${m.title}${m.detail ? ` - ${m.detail}` : ""}`))}`);
   if (note.notes.openQuestions.length) parts.push(`## ${t.note.openQuestions}\n${list(note.notes.openQuestions)}`);
   if (note.attribution) parts.push(`_${note.attribution}_`);
   return parts.join("\n\n");

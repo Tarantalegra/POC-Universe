@@ -23,6 +23,20 @@ function toMarkdown(value: string) {
     .trim();
 }
 
+// «1:02:05» або «23:17» → секунди; час поза записом відкидаємо.
+function moments(value: unknown, end: number) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .slice(0, 100)
+    .map((m: Record<string, unknown>) => {
+      const parts = /(\d{1,3}(?::\d{1,2}){1,2})/.exec(text(m.at, 20))?.[1].split(":").map(Number);
+      const at = parts ? parts.reduce((sum, p) => sum * 60 + p, 0) : -1;
+      return { at, title: text(m.title, 300), detail: text(m.detail, 800) };
+    })
+    .filter((m) => m.title && m.at >= 0 && m.at <= end + 5)
+    .sort((a, b) => a.at - b.at);
+}
+
 export async function POST(request: Request) {
   const blocked = check(request, "notes");
   if (blocked) return blocked;
@@ -30,7 +44,8 @@ export async function POST(request: Request) {
     const body = await request.json();
     const lines = readLines(body.lines);
     if (!lines.length) return fail("no_speech", 422);
-    const style = styles[text(body.style, 20) as keyof typeof styles] ?? styles.meeting;
+    const requested = text(body.style, 20);
+    const style = Object.hasOwn(styles, requested) ? (requested as keyof typeof styles) : "meeting";
     const custom = text(body.custom, 500).trim();
     const prompt = notesPrompt({
       lines,
@@ -46,6 +61,7 @@ export async function POST(request: Request) {
       emoji: [...text(out.emoji, 16)].slice(0, 2).join("") || "📝",
       notes: {
         overview: text(out.overview, 3000),
+        timeline: moments(out.timeline, Math.max(...lines.map((l) => l.end))),
         ...(custom ? { custom: toMarkdown(text(out.custom, 8000)) } : {}),
         keyPoints: strings(out.keyPoints),
         decisions: strings(out.decisions),

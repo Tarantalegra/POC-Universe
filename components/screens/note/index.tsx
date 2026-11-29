@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AudioLines, ListChecks, Mail, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
+import { AudioLines, Mail, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { cn } from "cn";
 import { btn, card, iconBtn, Screen, Tag, TopBar } from "@/components/app/kit";
 import { useHydrated, useT, useToast } from "@/components/app/providers";
@@ -12,15 +12,16 @@ import { TaskItem } from "@/components/app/task-item";
 import { deleteAudio } from "@/lib/idb";
 import { fmtDate, fmtLanguage, fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers, conversation, findNote, viewNote } from "@/lib/notes";
-import { Failure, postJson } from "@/lib/pipeline";
+import { Failure, postJson, reprocess } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
 import type { Note, Suggestion } from "@/lib/types";
 import { Player, useAudio } from "./player";
 import { AskSheet, type Message, ShareSheet, StyleSheet } from "./sheets";
+import { Timeline } from "./timeline";
 import { Transcript } from "./transcript";
 import { useLocalAudio } from "./use-local-audio";
 
-type Tab = "summary" | "transcript" | "tasks";
+type Tab = "summary" | "timeline" | "transcript";
 
 function List({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null;
@@ -127,8 +128,18 @@ function NoteView({ note }: { note: Note }) {
           </button>
         ))}
       </div>
+      {note.cutFrom !== undefined && (
+        <div className="mb-3 shrink-0 rounded-card border border-danger px-3 py-2.5 text-sm" role="status">
+          <p>{note.cutFrom ? tpl(t.note.cut, { done: fmtTime(note.durationSec), total: fmtTime(note.cutFrom) }) : tpl(t.note.cutUnknown, { done: fmtTime(note.durationSec) })}</p>
+          {audioSrc && (
+            <button type="button" className={cn(btn.primary, "mt-2 min-h-11")} onClick={() => (reprocess(note) ? router.push("/processing") : toast(t.newNote.pending))}>
+              {t.note.processAll}
+            </button>
+          )}
+        </div>
+      )}
       <div role="tablist" className="mb-3.5 flex shrink-0 gap-1.5 border-b border-line">
-        {(["summary", "transcript", "tasks"] as const).map((v) => (
+        {(["summary", "timeline", "transcript"] as const).map((v) => (
           <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className={cn("-mb-px flex-1 border-b-2 px-1 pt-2 pb-2.5 text-[15px] font-bold", tab === v ? "border-brand text-ink" : "border-transparent text-mute")}>
             {t.note[v]}
           </button>
@@ -147,6 +158,14 @@ function NoteView({ note }: { note: Note }) {
             <p className="text-[15px]">{note.notes.overview}</p>
             <List title={t.note.keyPoints} items={note.notes.keyPoints ?? []} />
             <List title={t.note.decisions} items={note.notes.decisions} />
+            {note.notes.actionItems.length > 0 && (
+              <>
+                <h2 className="mt-3.5 mb-1.5 text-base font-bold">{t.note.tasks}</h2>
+                {note.notes.actionItems.map((item, i) => (
+                  <TaskItem key={i} noteId={note.id} index={i} item={item} />
+                ))}
+              </>
+            )}
             <List title={t.note.openQuestions} items={note.notes.openQuestions} />
             <div className={cn(card, "mt-4 flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm")}>
               <span>{t.note.good}</span>
@@ -159,17 +178,7 @@ function NoteView({ note }: { note: Note }) {
           </>
         )}
         {tab === "transcript" && <Transcript note={note} audio={audio} hasAudio={Boolean(audioSrc)} />}
-        {tab === "tasks" && (
-          <>
-            {note.notes.actionItems.map((item, i) => (
-              <TaskItem key={i} noteId={note.id} index={i} item={item} />
-            ))}
-            <p className="flex items-start gap-1.5 text-xs text-mute">
-              <ListChecks className="size-4 shrink-0" />
-              {note.notes.actionItems.length ? t.note.tasksHint : t.note.noTasks}
-            </p>
-          </>
-        )}
+        {tab === "timeline" && <Timeline note={note} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />}
       </div>
 
       <AskSheet note={note} open={sheet === "ask"} onClose={() => setSheet(null)} messages={messages} busy={busy} onAsk={ask} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />

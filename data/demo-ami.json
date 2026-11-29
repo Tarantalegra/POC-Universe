@@ -9,7 +9,7 @@
   "template": "meeting",
   "isExample": true,
   "audioUrl": "/demo/ami-demo.mp3",
-  "attribution": "Sample recording: AMI Meeting Corpus, meeting ES2002a, 14:20-18:20 (University of Edinburgh, CC BY 4.0). Transcribed by AssemblyAI, notes by Google Gemini - real output, not edited.",
+  "attribution": "Sample recording: AMI Meeting Corpus, meeting ES2002a, 14:20-18:20 (University of Edinburgh, CC BY 4.0). Transcribed by AssemblyAI, notes by Google Gemini - real output; spelling corrected in the Ukrainian version.",
   "speakers": [
     {
       "id": "A",
@@ -235,6 +235,43 @@
     ],
     "openQuestions": [
       "Should the television remote control have features which go beyond the television?"
+    ],
+    "timeline": [
+      {
+        "at": 0,
+        "title": "Multiple remote controls",
+        "detail": "Speaker A noted having separate remote controls for a DVD and CD player despite them being one system."
+      },
+      {
+        "at": 43,
+        "title": "Losing remote controls",
+        "detail": "Speaker C pointed out that remote controls are easily lost and hard to find."
+      },
+      {
+        "at": 55,
+        "title": "Beeper feature",
+        "detail": "Speaker B suggested including a beeping feature activated by whistling or high-pitched noise."
+      },
+      {
+        "at": 68,
+        "title": "Streamlined design",
+        "detail": "Speaker A recalled old corded remotes and argued for a more streamlined, chic design."
+      },
+      {
+        "at": 91,
+        "title": "Touchscreen proposal",
+        "detail": "Speaker B suggested a touchscreen, while Speaker A supported exploring nicer materials."
+      },
+      {
+        "at": 117,
+        "title": "Next steps",
+        "detail": "Speaker B outlined tasks for the industrial designer, user interface, and marketing executive for the next meeting."
+      },
+      {
+        "at": 183,
+        "title": "Scope and production cost",
+        "detail": "Speaker A questioned the remote's feature scope, and Speaker C noted that production costs cap the design."
+      }
     ]
   },
   "chat": [],
@@ -293,6 +330,43 @@
         ],
         "openQuestions": [
           "Should the television remote control have features which go beyond the television?"
+        ],
+        "timeline": [
+          {
+            "at": 0,
+            "title": "Multiple remote controls",
+            "detail": "Speaker A noted having separate remote controls for a DVD and CD player despite them being one system."
+          },
+          {
+            "at": 43,
+            "title": "Losing remote controls",
+            "detail": "Speaker C pointed out that remote controls are easily lost and hard to find."
+          },
+          {
+            "at": 55,
+            "title": "Beeper feature",
+            "detail": "Speaker B suggested including a beeping feature activated by whistling or high-pitched noise."
+          },
+          {
+            "at": 68,
+            "title": "Streamlined design",
+            "detail": "Speaker A recalled old corded remotes and argued for a more streamlined, chic design."
+          },
+          {
+            "at": 91,
+            "title": "Touchscreen proposal",
+            "detail": "Speaker B suggested a touchscreen, while Speaker A supported exploring nicer materials."
+          },
+          {
+            "at": 117,
+            "title": "Next steps",
+            "detail": "Speaker B outlined tasks for the industrial designer, user interface, and marketing executive for the next meeting."
+          },
+          {
+            "at": 183,
+            "title": "Scope and production cost",
+            "detail": "Speaker A questioned the remote's feature scope, and Speaker C noted that production costs cap the design."
+          }
         ]
       }
     },
@@ -326,6 +400,43 @@
         ],
         "openQuestions": [
           "Чи будуть функції пульта охоплювати пристрої поза межами телевізора?"
+        ],
+        "timeline": [
+          {
+            "at": 0,
+            "title": "Кілька пультів дистанційного керування",
+            "detail": "Спікер A зазначив, що має окремі пульти для DVD та CD-програвачів, попри їхню спільну роботу."
+          },
+          {
+            "at": 43,
+            "title": "Втрата пультів",
+            "detail": "Спікер C зазначив, що пульти дистанційного керування часто губляться і їх важко знайти."
+          },
+          {
+            "at": 55,
+            "title": "Функція звукового сигналу",
+            "detail": "Спікер B запропонував додати функцію пискання, яка активується свистом або високим звуком."
+          },
+          {
+            "at": 68,
+            "title": "Обтічний дизайн",
+            "detail": "Спікер A згадав старі пульти на дротах і виступив за більш обтічний та стильний дизайн."
+          },
+          {
+            "at": 91,
+            "title": "Пропозиція сенсорного екрана",
+            "detail": "Спікер B запропонував сенсорний екран, а Спікер A підтримав ідею використання кращих матеріалів."
+          },
+          {
+            "at": 117,
+            "title": "Наступні кроки",
+            "detail": "Спікер B окремив завдання для промислового дизайнера, інтерфейсу та маркетолога на наступну зустріч."
+          },
+          {
+            "at": 183,
+            "title": "Обсяг та витрати на виробництво",
+            "detail": "Спікер A поставив під сумнів межі функції пульта, а Спікер C зазначив, що витрати на виробництво обмежують дизайн."
+          }
         ]
       }
     },
@@ -360,6 +471,33 @@
         "openQuestions": [
           "Should the remote control have features going beyond the television or be committed solely to television features?",
           "Will a touchscreen or beeping feature be technologically reasonable and worth exploring within the production cost cap?"
+        ],
+        "timeline": [
+          {
+            "at": 0,
+            "title": "Current Usability Issues",
+            "detail": "Discussion on having multiple remotes for interconnected audio and video units."
+          },
+          {
+            "at": 43,
+            "title": "Pain Points and Add-ons",
+            "detail": "Identifying lost remotes as a major issue and proposing locating features like a beep."
+          },
+          {
+            "at": 68,
+            "title": "Aesthetic Evolution",
+            "detail": "Comparing historical bulky corded remotes to modern desires for sleek, aesthetic devices."
+          },
+          {
+            "at": 117,
+            "title": "Action Items and Roles",
+            "detail": "Assigning upcoming functional design and marketing tasks for the next session."
+          },
+          {
+            "at": 183,
+            "title": "Boundaries and Costs",
+            "detail": "Addressing feature scope expansion and the hard constraint of production costs."
+          }
         ]
       }
     },
@@ -389,6 +527,33 @@
         "openQuestions": [
           "Чи повинен пульт мати функції, що виходять за межі телебачення?",
           "Який ліміт виробничих витрат?"
+        ],
+        "timeline": [
+          {
+            "at": 0,
+            "title": "Поточні проблеми зручності",
+            "detail": "Обговорення наявності кількох пультів для пов'язаних аудіо- та відеоблоків."
+          },
+          {
+            "at": 43,
+            "title": "Проблемні місця та доповнення",
+            "detail": "Визначення втрати пультів як головної проблеми та пропозиція функцій пошуку, наприклад, звукового сигналу."
+          },
+          {
+            "at": 68,
+            "title": "Естетична еволюція",
+            "detail": "Порівняння історичних громіздких дротових пультів із сучасними побажаннями щодо витончених пристроїв."
+          },
+          {
+            "at": 117,
+            "title": "Завдання та ролі",
+            "detail": "Призначення майбутніх завдань з функціонального дизайну та маркетингу на наступну зустріч."
+          },
+          {
+            "at": 183,
+            "title": "Межі та витрати",
+            "detail": "Вирішення питань розширення функцій та жорсткого обмеження витрат на виробництво."
+          }
         ]
       }
     },
@@ -418,6 +583,33 @@
         "openQuestions": [
           "Will the remote control have features that go beyond the television?",
           "How much can be crammed into the price given the production cost cap?"
+        ],
+        "timeline": [
+          {
+            "at": 0,
+            "title": "Multiple Remotes",
+            "detail": "Speaker A notes having separate remotes for one system."
+          },
+          {
+            "at": 43,
+            "title": "Lost Remotes",
+            "detail": "Speaker C complains about losing remotes easily."
+          },
+          {
+            "at": 68,
+            "title": "Better Design",
+            "detail": "Speaker A suggests making remotes more streamlined and chic."
+          },
+          {
+            "at": 117,
+            "title": "Next Meeting",
+            "detail": "Speaker B sets tasks for the upcoming meeting in 30 minutes."
+          },
+          {
+            "at": 224,
+            "title": "Production Cost",
+            "detail": "Speaker C highlights the budget cap on production."
+          }
         ]
       }
     },
@@ -451,6 +643,33 @@
         "openQuestions": [
           "Чи матиме пульт функції, які виходять за межі телебачення?",
           "Як обмеження виробничої вартості вплине на розробку?"
+        ],
+        "timeline": [
+          {
+            "at": 0,
+            "title": "Кілька пультів",
+            "detail": "Спікер A зазначає наявність окремих пультів для однієї системи."
+          },
+          {
+            "at": 43,
+            "title": "Втрачені пульти",
+            "detail": "Спікер C скаржиться на те, що пульти легко губляться."
+          },
+          {
+            "at": 68,
+            "title": "Кращий дизайн",
+            "detail": "Спікер A пропонує зробити пульти більш обтічними та стильними."
+          },
+          {
+            "at": 117,
+            "title": "Наступна зустріч",
+            "detail": "Спікер B ставив завдання для наступної зустрічі за 30 хвилин."
+          },
+          {
+            "at": 224,
+            "title": "Вартість виробництва",
+            "detail": "Спікер C наголошує на обмеженні бюджету виробництва."
+          }
         ]
       }
     }

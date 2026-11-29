@@ -25,7 +25,7 @@ function mediaDuration(file: File): Promise<number | null> {
       URL.revokeObjectURL(url);
       resolve(value);
     };
-    const timer = setTimeout(() => done(null), 5000);
+    const timer = setTimeout(() => done(null), 20_000);
     media.preload = "metadata";
     media.onloadedmetadata = () => done(Number.isFinite(media.duration) ? media.duration : null);
     media.onerror = () => done(null);
@@ -73,7 +73,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
       job: {
         id, source: "file", status: "ready", createdAt: Date.now(), durationSec: Math.round(seconds ?? 0),
         mime: picked.type || "audio/mpeg", fileName: picked.name, context: cur.context.trim(), template: cur.template, language: cur.recLang,
-        capSec: enforced ? (overLimit ? left : left + 2) : undefined, overLimit,
+        capSec: enforced ? (overLimit ? left : left + 2) : undefined, overLimit, fullSec: Math.round(seconds ?? 0),
       },
       context: "",
     }));

@@ -6,6 +6,7 @@ export type Template = (typeof templates)[number];
 export type Speaker = { id: string; name: string };
 export type Line = { speaker: string; start: number; end: number; text: string };
 export type ActionItem = { owner: string; task: string; due: string };
+export type Moment = { at: number; title: string; detail: string };
 export type ChatMessage = { role: "user" | "assistant"; text: string };
 export type Suggestion = { question: string; answer?: string };
 
@@ -20,8 +21,10 @@ export type Note = {
   template: Template;
   speakers: Speaker[];
   transcript: Line[];
-  notes: { overview: string; custom?: string; keyPoints?: string[]; decisions: string[]; actionItems: ActionItem[]; openQuestions: string[] };
+  notes: { overview: string; timeline?: Moment[]; custom?: string; keyPoints?: string[]; decisions: string[]; actionItems: ActionItem[]; openQuestions: string[] };
   chat: ChatMessage[];
+  // Запис оброблено не весь: повна тривалість у секундах (0 - невідома).
+  cutFrom?: number;
   audioType?: string; // є локальна копія аудіо в IndexedDB під id нотатки
   // Після «Переписати»: стиль і мова підсумку (language лишається мовою запису).
   style?: Template;

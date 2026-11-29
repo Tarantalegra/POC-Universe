@@ -22,6 +22,9 @@ export type Job = {
   error?: string;
   capSec?: number; // скільки секунд можна обробити за лімітом
   overLimit?: boolean; // файл довший за залишок: чекає на рішення людини
+  fullSec?: number; // тривалість файлу за метаданими (0 - невідома)
+  cutFrom?: number;
+  reprocess?: boolean; // повторна обробка наявної нотатки: аудіо не видаляти
 };
 
 export type State = {
@@ -43,7 +46,7 @@ export type State = {
   notes: Note[]; // власні нотатки, нові зверху
   job: Job | null;
   exampleStyle: string; // «стиль:мова» прикладу
-  demo: boolean; // ліміти й кнопки для відео: вмикаються ?demo=1, вимикаються ?demo=0
+  demo: boolean; // ліміти й кнопки для відео: ?demo=1 до закриття вкладки, ?demo=0 вимикає
 };
 
 const KEY = "ltn_state_v1";
@@ -61,6 +64,8 @@ function read(): State {
   try {
     state = { ...initial, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
     if (!templates.includes(state!.template)) state!.template = "meeting";
+    // Демо-режим живе лише до закриття вкладки.
+    state!.demo = sessionStorage.getItem("ltn_demo") === "1";
   } catch {
     state = { ...initial };
   }
@@ -78,6 +83,7 @@ export function setState(patch: Partial<State> | ((s: State) => Partial<State>))
   const prev = read();
   const next = { ...prev, ...(typeof patch === "function" ? patch(prev) : patch) };
   try {
+    if (next.demo !== prev.demo) sessionStorage.setItem("ltn_demo", next.demo ? "1" : "0");
     localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
     // приватний режим: лишаємо лише в пам'яті

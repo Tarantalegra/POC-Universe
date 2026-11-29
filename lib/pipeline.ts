@@ -106,10 +106,15 @@ async function process_(jobId: string): Promise<string> {
       if (e instanceof Failure && e.code !== "offline") patchJob(jobId, { transcriptId: undefined });
       throw e;
     }
-    const used = Math.min(result.durationSec, current().capSec ?? result.durationSec);
+    const { capSec, fullSec, source } = current();
+    const cap = Math.min(capSec ?? Infinity, guard.maxAudioMin * 60);
+    const used = Math.min(result.durationSec, cap);
+    // Мовчки не обрізаємо: якщо оброблено не все, нотатка скаже про це.
+    const total = Math.max(fullSec ?? 0, result.durationSec);
+    const cut = total > cap + 3 ? total : source === "file" && !fullSec && result.durationSec >= cap - 3 ? 0 : undefined;
     // Репліки й списання хвилин зберігаємо разом, щоб повторна спроба не списала двічі.
     setState((s) =>
-      s.job?.id === jobId ? { ...charge(s, used, s.job.createdAt), job: { ...s.job, step: 2, lines: result.lines, durationSec: used, detected: result.language } } : {},
+      s.job?.id === jobId ? { ...charge(s, used, s.job.createdAt), job: { ...s.job, step: 2, lines: result.lines, durationSec: used, cutFrom: cut, detected: result.language } } : {},
     );
     // Репліки збережено - прибираємо аудіо й розшифровку з сервісу. Копія лишається на пристрої.
     api(`/api/transcribe/${transcriptId}`, { method: "DELETE" }).catch(() => {});
@@ -130,6 +135,7 @@ async function process_(jobId: string): Promise<string> {
     context: job.context,
     template: job.template,
     audioType: job.mime,
+    cutFrom: job.cutFrom,
     style: job.template,
     notesLanguage: language,
     speakers,
@@ -160,11 +166,25 @@ export function processJob(jobId: string): Promise<string> {
   return promise;
 }
 
+// «Обробити повністю»: той самий запис із копії на пристрої, без обмеження лімітом.
+export function reprocess(note: Note) {
+  if (getState().job || !note.audioType) return false;
+  const type = note.audioType;
+  const extension = type.includes("mp4") ? "m4a" : type.includes("webm") ? "webm" : type.includes("ogg") ? "ogg" : type.includes("wav") ? "wav" : "mp3";
+  setState({
+    job: {
+      id: note.id, source: "file", status: "ready", createdAt: Date.parse(note.createdAt), durationSec: note.cutFrom ?? 0, fullSec: note.cutFrom ?? 0,
+      mime: type, fileName: `recording.${extension}`, context: note.context, template: note.template, language: "auto", reprocess: true,
+    },
+  });
+  return true;
+}
+
 export function discardJob() {
   const job = getState().job;
   if (!job) return;
   if (job.transcriptId) api(`/api/transcribe/${job.transcriptId}`, { method: "DELETE" }).catch(() => {});
-  deleteAudio(job.id).catch(() => {});
+  if (!job.reprocess) deleteAudio(job.id).catch(() => {});
   // Якщо аудіо вже пішло в обробку, хвилини витрачено.
   setState((s) => ({ job: null, ...(job.transcriptId && !job.lines ? charge(s, Math.min(job.durationSec, job.capSec ?? job.durationSec), job.createdAt) : {}) }));
 }

@@ -77,7 +77,9 @@ export const en = {
   note: {
     notFound: "This note is not on this device", toNotes: "To my notes",
     speakers: "Speakers: {n}", context: "Context", ask: "Ask", style: "Style", spk: "Speakers", followUp: "Follow-up",
-    summary: "Summary", transcript: "Transcript", tasks: "Tasks",
+    summary: "Summary", timeline: "Timeline", transcript: "Transcript", tasks: "Tasks",
+    timelineEmpty: "No timeline for this note yet.", timelineBuild: "Build the timeline", timelineBuilding: "Building…", timelineFailed: "Could not build it. Try again.",
+    cut: "Processed {done} of {total}.", cutUnknown: "Only the first {done} were processed.", processAll: "Process the whole recording",
     overview: "Overview", keyPoints: "Key points", decisions: "Decisions", openQuestions: "Open questions",
     good: "Are these notes right?", yes: "Yes", no: "No", thanks: "Thanks for the feedback",
     tasksHint: "Tasks appear only if someone actually got one in the conversation.", noTasks: "No tasks were assigned in this conversation.",
