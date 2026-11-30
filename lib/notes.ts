@@ -42,9 +42,10 @@ export function viewNote(note: Note, s: State): Note {
 }
 
 // Розмова для запитів до моделі: з об'єднаними спікерами та іменами, які дала людина.
-export const conversation = (note: Note, s: State, t: Dictionary) => ({
+export const conversation = (note: Note, s: State) => ({
   lines: note.transcript.map((l) => ({ ...l, speaker: resolveSpeaker(note, l.speaker, s) })),
-  names: Object.fromEntries(note.speakers.map((sp) => [sp.id, speakerName(note, sp.id, s, t)])),
+  // Безіменні лишаються «Speaker X»: тоді модель може назвати їх сама.
+  names: Object.fromEntries(note.speakers.map((sp) => [sp.id, s.speakerNames[`${note.id}:${sp.id}`] || sp.name]).filter(([, name]) => name)),
   context: note.context,
 });
 

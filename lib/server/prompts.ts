@@ -68,8 +68,12 @@ const baseSchema = {
     },
     openQuestions: list,
     suggestions: list,
+    speakers: {
+      type: "ARRAY",
+      items: { type: "OBJECT", properties: { id: { type: "STRING" }, name: { type: "STRING" }, sure: { type: "BOOLEAN" } }, required: ["id", "name", "sure"] },
+    },
   },
-  required: ["title", "emoji", "overview", "timeline", "keyPoints", "decisions", "actionItems", "openQuestions", "suggestions"],
+  required: ["title", "emoji", "speakers", "overview", "timeline", "keyPoints", "decisions", "actionItems", "openQuestions", "suggestions"],
 };
 
 // Для довгих записів вимагаємо мінімум пунктів схемою: запасна модель інакше скупиться.
@@ -109,6 +113,8 @@ ${input.custom ? `The user asked for their own format: "${input.custom}"\nPut th
 Return JSON:
 - title: 3-6 words, specific.
 - emoji: one emoji that fits.
+- speakers: one item for every label still written as "Speaker X" in the transcript: id = X; name = that person's name or role, taken only from the user's context or from what is said, "" if there is nothing to go on. sure = true only if it is unambiguous: the person introduces themselves or is addressed by name, or the context says who is who, or there are exactly two speakers and the context together with what each of them says shows which is which. With three or more speakers a guess is sure = false.
+- In every text field call people by these names, never "Speaker X". After a name with sure = false write " (?)". If a name is "", keep "Speaker X".
 - overview: ${size.overview}.
 - timeline: ${timelines[input.style]}. at = the m:ss (or h:mm:ss) time of the transcript line where it starts, copied from the transcript. ${size.timeline}
 - keyPoints: see Style. ${size.keyPoints}

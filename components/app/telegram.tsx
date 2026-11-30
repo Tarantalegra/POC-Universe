@@ -1,5 +1,5 @@
 "use client";
-// Підключення Telegram і надсилання підсумку. Якщо бота не налаштовано, нічого не показуємо.
+// Підключення Telegram і надсилання нотатки.
 import { useEffect, useState } from "react";
 import { Send } from "lucide-react";
 import { api, postJson, Failure, limitMessage } from "@/lib/pipeline";
@@ -9,7 +9,7 @@ import { useT, useToast } from "./providers";
 let known: Promise<string> | null = null;
 
 export function useBot() {
-  const [bot, setBot] = useState("");
+  const [bot, setBot] = useState<string | null>(null);
   useEffect(() => {
     known ??= api<{ bot: string }>("/api/telegram").then(
       (r) => r.bot,
@@ -93,20 +93,23 @@ export function TelegramProfile() {
   );
 }
 
-export function TelegramShare({ text }: { text: () => string }) {
+// Вибір, що надіслати в бота. Ще не підключений - спершу «Підключити».
+export function TelegramSend({ options }: { options: { key: string; label: string; Icon: typeof Send; text: () => string }[] }) {
   const t = useT();
   const s = useStore();
   const toast = useToast();
   const bot = useBot();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
   useLinking();
-  if (!bot) return null;
+  if (bot === null) return <p className="py-3 text-mute">{t.telegram.loading}</p>;
+  if (!bot) return <p className="py-3 text-mute">{t.telegram.unavailable}</p>;
   if (!s.telegram) return <Connect bot={bot} label={t.telegram.send} />;
-  const send = async () => {
+  const send = async (key: string, message: string) => {
+    if (!message) return toast(t.telegram.empty);
     const chat = s.telegram!;
-    setBusy(true);
+    setBusy(key);
     try {
-      await postJson("/api/telegram/send", { chat: chat.chat, sig: chat.sig, text: text() });
+      await postJson("/api/telegram/send", { chat: chat.chat, sig: chat.sig, text: message });
       toast(t.telegram.sent);
     } catch (e) {
       // Бота заблокували або підпис застарів: підключаємо заново.
@@ -115,12 +118,17 @@ export function TelegramShare({ text }: { text: () => string }) {
         toast(t.telegram.reconnect);
       } else toast(limitMessage(e, t.processing.errors) ?? t.telegram.failed);
     } finally {
-      setBusy(false);
+      setBusy("");
     }
   };
   return (
-    <button type="button" disabled={busy} className={`${row} disabled:opacity-60`} onClick={send}>
-      <Send className="size-5 shrink-0 text-brand" /> {busy ? t.telegram.sending : t.telegram.send}
-    </button>
+    <>
+      <p className="mb-1 text-[0.8125rem] text-mute">{t.telegram.choose}</p>
+      {options.map(({ key, label, Icon, text }) => (
+        <button key={key} type="button" disabled={busy !== ""} className={`${row} disabled:opacity-60`} onClick={() => send(key, text())}>
+          <Icon className="size-5 shrink-0 text-brand" /> {busy === key ? t.telegram.sending : label}
+        </button>
+      ))}
+    </>
   );
 }

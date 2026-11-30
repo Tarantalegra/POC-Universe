@@ -31,8 +31,20 @@ export function verify(chat: number, signature: string) {
   return expected.length === given.length && timingSafeEqual(expected, given);
 }
 
+// Кольорового тексту боти не вміють: заголовок («# …») - жирний із жовтим квадратиком, **…** - жирний.
+export function html(text: string) {
+  const bold = (value: string) => value.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .split("\n")
+    .map((line) => (/^#{1,6} /.test(line) ? `🟨 <b>${line.replace(/^#{1,6} /, "").replace(/\*\*/g, "")}</b>` : bold(line)))
+    .join("\n");
+}
+
 // Повідомлення Telegram - до 4096 знаків: ділимо по абзацах і рядках.
-export function chunks(text: string, size = 4000) {
+export function chunks(text: string, size = 3800) {
   const out: string[] = [];
   let rest = text.trim();
   while (rest.length > size) {

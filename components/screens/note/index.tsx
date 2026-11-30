@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AudioLines, Ellipsis, Mail, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
+import { AudioLines, Ellipsis, Send, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { cn } from "cn";
 import { btn, card, iconBtn, Screen, Tag, TopBar } from "@/components/app/kit";
 import { useHydrated, useNow, useT, useToast } from "@/components/app/providers";
@@ -22,7 +22,7 @@ import { clearFocus, isOverdue, localDate, noteRows, peekFocus } from "@/lib/tas
 import type { Note, Suggestion } from "@/lib/types";
 import { Player, useAudio } from "./player";
 import { AddAudio } from "./add-audio";
-import { AskSheet, LetterSheet, type Message, ShareSheet, StyleSheet } from "./sheets";
+import { AskSheet, LetterSheet, type Message, ShareSheet, StyleSheet, TelegramSheet } from "./sheets";
 import { SpeakersSheet } from "./speakers-sheet";
 import { SummaryEditor } from "./summary-editor";
 import { Timeline } from "./timeline";
@@ -71,7 +71,7 @@ function NoteView({ note }: { note: Note }) {
   const [textEdit, setTextEdit] = useState(false);
   const now = useNow();
   useEffect(clearFocus, []);
-  const [sheet, setSheet] = useState<null | "ask" | "style" | "share" | "speakers" | "letter" | "menu">(null);
+  const [sheet, setSheet] = useState<null | "ask" | "style" | "share" | "speakers" | "letter" | "menu" | "telegram">(null);
   const router = useRouter();
   const [messages, setMessages] = useState<Message[]>(note.chat);
   const [busy, setBusy] = useState(false);
@@ -101,7 +101,7 @@ function NoteView({ note }: { note: Note }) {
     add({ role: "user", text: question });
     setBusy(true);
     try {
-      const out = await postJson<{ answer: string }>("/api/chat", { ...conversation(note, s, t), history: messages, question });
+      const out = await postJson<{ answer: string }>("/api/chat", { ...conversation(note, s), history: messages, question });
       add({ role: "assistant", text: out.answer });
     } catch (e) {
       add({ role: "assistant", text: limitMessage(e, t.processing.errors) ?? t.ask.error });
@@ -115,7 +115,7 @@ function NoteView({ note }: { note: Note }) {
     setWriting(true);
     setLetterError(undefined);
     try {
-      const out = await postJson<{ answer: string }>("/api/chat", { ...conversation(note, s, t), history: [], question: t.share.followUp, letter: true });
+      const out = await postJson<{ answer: string }>("/api/chat", { ...conversation(note, s), history: [], question: t.share.followUp, letter: true });
       setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, letter: out.answer } : n)) }));
     } catch (e) {
       setLetterError(limitMessage(e, t.processing.errors) ?? t.letter.failed);
@@ -137,7 +137,7 @@ function NoteView({ note }: { note: Note }) {
       Icon: Users,
       run: () => setSheet("speakers"),
     },
-    { label: t.note.followUp, Icon: Mail, run: followUp },
+    { label: "Telegram", Icon: Send, run: () => setSheet("telegram") },
   ];
 
   return (
@@ -258,9 +258,10 @@ function NoteView({ note }: { note: Note }) {
       </SwipePanel>
       </div>
 
+      <TelegramSheet note={note} open={sheet === "telegram"} onClose={() => setSheet(null)} />
       <AskSheet suggestions={note.suggestions} open={sheet === "ask"} onClose={() => setSheet(null)} messages={messages} busy={busy} onAsk={ask} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />
       <StyleSheet note={note} open={sheet === "style"} onClose={() => setSheet(null)} onDone={() => setTab("summary")} />
-      <ShareSheet note={note} open={sheet === "share"} onClose={() => setSheet(null)} onFollowUp={followUp} onDeleteAudio={audioSrc && !note.isExample ? () => {
+      <ShareSheet note={note} open={sheet === "share"} onClose={() => setSheet(null)} onTelegram={() => setSheet("telegram")} onFollowUp={followUp} onDeleteAudio={audioSrc && !note.isExample ? () => {
           setSheet(null);
           deleteAudio(note.id).catch(() => {});
           setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, audioType: undefined } : n)) }));

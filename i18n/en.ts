@@ -31,10 +31,6 @@ export const en = {
     freeNow: "Free now: {m}", none: "Free minutes are used for now. Longer is Pro.", laterBefore: "+{m} min {h} h after your first recording",
     laterIn: "+{m} min in", thisRec: "This recording: up to {m}. Longer is Pro.", midnight: "refills after midnight", newDayIn: "new day: {m} min in",
   },
-  poc: {
-    title: "Prototype: no limits here", paywall: "See Pro",
-    body: "You can record and upload without limits (up to {max} min at a time). In the product the free plan will work as shown: {now} min now and {later} more after {h} hours; longer recordings are Pro.",
-  },
   tasks: { title: "Tasks", meta: "{n} open · from all your notes", open: "Open", overdue: "Overdue", done: "Done", mine: "Mine", needName: "Add your name in Profile to see which tasks are yours.", empty: "No tasks here", from: "From “{t}”", add: "Add a task", edit: "Edit task", text: "Task", owner: "Who", date: "Due date", remove: "Delete task", removed: "Task deleted" },
   newNote: {
     title: "New note", context: "Context (optional, makes notes more accurate)",
@@ -92,7 +88,7 @@ export const en = {
     speaker: "Speaker {id}", editSpeaker: "Edit speaker", rename: "Name", merge: "Merge with", merged: "Speakers merged",
   },
   letter: { title: "Follow-up email", writing: "Writing…", openMail: "Open in email", write: "Write the email", again: "Write it again", failed: "Could not write it. Try again." },
-  telegram: { profile: "Telegram", send: "Send to Telegram", connect: "Connect", waiting: "Press Start in Telegram, then come back", linked: "Telegram connected", off: "Disconnect", sending: "Sending…", sent: "Sent to Telegram", failed: "Could not send. Try again.", reconnect: "Connect Telegram again" },
+  telegram: { profile: "Telegram", send: "Send to Telegram", choose: "What should the bot get?", recap: "Recap", empty: "There is nothing to send in this part", loading: "One moment…", unavailable: "Telegram is not available right now", connect: "Connect", waiting: "Press Start in Telegram, then come back", linked: "Telegram connected", off: "Disconnect", sending: "Sending…", sent: "Sent to Telegram", failed: "Could not send. Try again.", reconnect: "Connect Telegram again" },
   ask: { allTitle: "Ask all your notes", allSuggestions: ["What did we agree on recently?", "What tasks and deadlines were mentioned?", "What questions are still open?"], title: "Ask about this conversation", placeholder: "Ask anything…", send: "Send", copy: "Copy", thinking: "Thinking…", error: "Could not answer. Try again." },
   style: {
     title: "Summary style", own: "Write your own", ownPh: "Example: short bullets, decisions first, each task with owner and date",
@@ -107,7 +103,7 @@ export const en = {
   },
   share: {
     title: "Share", copySummary: "Copy summary", copyTranscript: "Copy transcript", pdf: "Save as PDF", docx: "Download Word (DOCX)", savedFile: "File saved", download: "Download Markdown",
-    followUp: "Draft a follow-up email", more: "More options",
+    followUp: "Draft a follow-up email", email: "Email", more: "More options",
     copied: "Copied", saved: "Saved as .md", failed: "Could not do that in this browser",
   },
   paywall: {

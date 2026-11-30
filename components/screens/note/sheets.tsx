@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Copy, Download, FileText, Mail, Printer, Send, Share2, VolumeX } from "lucide-react";
+import { Captions, Copy, Download, FileText, ListChecks, ListTree, Mail, NotebookText, PenLine, Printer, Send, Share2, VolumeX } from "lucide-react";
 import { cn } from "cn";
 import { btn, field, Pills, Sheet } from "@/components/app/kit";
 import { Markdown } from "@/components/app/markdown";
 import { useT, useToast } from "@/components/app/providers";
-import { TelegramShare } from "@/components/app/telegram";
+import { TelegramSend } from "@/components/app/telegram";
+import { shareKinds, shareText } from "@/lib/share";
 import { docx, download as save, fileName, noteBlocks, printPdf } from "@/lib/export";
 import { conversation, summaryMarkdown, transcriptText } from "@/lib/notes";
 import { postJson, type NotesResult, limitMessage } from "@/lib/pipeline";
@@ -119,8 +120,8 @@ export function StyleSheet({ note, open, onClose, onDone }: StyleProps) {
     setBusy(true);
     try {
       const language = lang === "recorded" ? note.language : lang;
-      const out = await postJson<NotesResult>("/api/notes", { ...conversation(note, s, t), style, custom, language, recordedOn: localDate(Date.parse(note.createdAt)) });
-      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, title: n.renamed ? n.title : out.title, notes: keepTasks(n, out.notes, cur.doneTasks), style, notesLanguage: language, suggestions: out.suggestions.map((question) => ({ question })), followUp: undefined } : n)) }));
+      const out = await postJson<NotesResult>("/api/notes", { ...conversation(note, s), style, custom, language, recordedOn: localDate(Date.parse(note.createdAt)) });
+      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, speakers: n.speakers.map((sp) => ({ ...sp, name: sp.name || (out.speakers?.[sp.id] ?? "") })), title: n.renamed ? n.title : out.title, notes: keepTasks(n, out.notes, cur.doneTasks), style, notesLanguage: language, suggestions: out.suggestions.map((question) => ({ question })), followUp: undefined } : n)) }));
       done();
     } catch (e) {
       toast(limitMessage(e, t.processing.errors) ?? t.style.failed);
@@ -146,7 +147,19 @@ export function StyleSheet({ note, open, onClose, onDone }: StyleProps) {
   );
 }
 
-export function ShareSheet({ note, open, onClose, onFollowUp, onDeleteAudio }: { note: Note; open: boolean; onClose: () => void; onFollowUp: () => void; onDeleteAudio?: () => void }) {
+export function TelegramSheet({ note, open, onClose }: { note: Note; open: boolean; onClose: () => void }) {
+  const t = useT();
+  const s = useStore();
+  const labels = { recap: t.telegram.recap, transcript: t.note.transcript, tasks: t.note.tasks, timeline: t.note.timeline };
+  const icons = { recap: NotebookText, transcript: Captions, tasks: ListChecks, timeline: ListTree };
+  return (
+    <Sheet open={open} onClose={onClose} title="Telegram">
+      {open && <TelegramSend options={shareKinds.map((key) => ({ key, label: labels[key], Icon: icons[key], text: () => shareText(key, note, s, t) }))} />}
+    </Sheet>
+  );
+}
+
+export function ShareSheet({ note, open, onClose, onTelegram, onFollowUp, onDeleteAudio }: { note: Note; open: boolean; onClose: () => void; onTelegram: () => void; onFollowUp: () => void; onDeleteAudio?: () => void }) {
   const t = useT();
   const s = useStore();
   const toast = useToast();
@@ -168,20 +181,25 @@ export function ShareSheet({ note, open, onClose, onFollowUp, onDeleteAudio }: {
     navigator.share({ title: note.title, text: summaryMarkdown(note, t) }).catch(() => {});
   };
 
+  // Пошта відкривається з готовим підсумком; отримувача обирає людина.
+  const email = () => {
+    window.location.href = mailLink(summaryMarkdown(note, t).replace(/^#{1,6} /gm, "").replace(/\*\*/g, ""), note.title);
+  };
+
   const rows = [
+    { label: "Telegram", Icon: Send, run: onTelegram },
+    { label: t.share.email, Icon: Mail, run: email },
     { label: t.share.copySummary, Icon: Copy, run: () => copy(summaryMarkdown(note, t)) },
     { label: t.share.copyTranscript, Icon: Copy, run: () => copy(transcriptText(note, s, t)) },
     { label: t.share.pdf, Icon: Printer, run: () => printPdf(noteBlocks(note, s, t), note.title) },
     { label: t.share.docx, Icon: FileText, run: word },
     { label: t.share.download, Icon: Download, run: download },
-    { label: t.share.followUp, Icon: Mail, run: onFollowUp },
+    { label: t.share.followUp, Icon: PenLine, run: onFollowUp },
     { label: t.share.more, Icon: Share2, run: more },
     ...(onDeleteAudio ? [{ label: t.note.deleteAudio, Icon: VolumeX, run: onDeleteAudio }] : []),
   ];
   return (
     <Sheet open={open} onClose={onClose} title={t.share.title}>
-      {/* Простий текст: Telegram не показує Markdown-заголовків. */}
-      {open && <TelegramShare text={() => summaryMarkdown(note, t).replace(/^#{1,6} /gm, "").replace(/\*\*/g, "")} />}
       {rows.map(({ label, Icon, run }) => (
         <button key={label} type="button" onClick={run} className="flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-base">
           <Icon className="size-5 text-brand" /> {label}

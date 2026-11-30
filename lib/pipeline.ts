@@ -34,7 +34,8 @@ export const limitMessage = (e: unknown, errors: { rate: string; busy: string })
 
 export const postJson = <T,>(url: string, body: unknown) => api<T>(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
-export type NotesResult = { title: string; emoji: string; notes: Note["notes"]; suggestions: string[] };
+// speakers - імена, які модель знайшла в контексті чи розмові: «A» -> «Анна».
+export type NotesResult = { title: string; emoji: string; notes: Note["notes"]; suggestions: string[]; speakers?: Record<string, string> };
 
 function patchJob(id: string, patch: Partial<Job>) {
   setState((s) => (s.job?.id === id ? { job: { ...s.job, ...patch } } : {}));
@@ -129,7 +130,7 @@ async function process_(jobId: string): Promise<string> {
   const job = current();
   const language = job.language === "auto" ? job.detected || "en" : job.language;
   const out = await postJson<NotesResult>("/api/notes", { lines: job.lines, context: job.context, style: job.template, language, recordedOn: localDate(job.createdAt) });
-  const speakers = [...new Set(job.lines!.map((l) => l.speaker))].sort().map((id) => ({ id, name: "" }));
+  const speakers = [...new Set(job.lines!.map((l) => l.speaker))].sort().map((id) => ({ id, name: out.speakers?.[id] ?? "" }));
   const note: Note = {
     id: job.id,
     title: out.title,

@@ -2,6 +2,7 @@ import { check, fail, text, serviceFail } from "@/lib/server/guard";
 import { generate } from "@/lib/server/gemini";
 import { readLines, readNames } from "@/lib/server/input";
 import { languageName, notesPrompt, notesSchema, styles } from "@/lib/server/prompts";
+import { readSpeakers, withNames } from "@/lib/server/speakers";
 
 export const maxDuration = 300;
 
@@ -80,8 +81,11 @@ export async function POST(request: Request) {
       custom,
       language: languageName(text(body.language, 8)),
     });
-    const out = JSON.parse(await generate(prompt, { schema: notesSchema({ lines, style, custom }) }));
+    const raw = JSON.parse(await generate(prompt, { schema: notesSchema({ lines, style, custom }) }));
+    const speakers = readSpeakers(raw.speakers);
+    const out = withNames(raw, speakers);
     return Response.json({
+      speakers,
       title: text(out.title, 120) || "Note",
       emoji: [...text(out.emoji, 16)].slice(0, 2).join("") || "📝",
       notes: {

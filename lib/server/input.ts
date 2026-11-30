@@ -1,5 +1,6 @@
 // Перевірка даних, що прийшли з браузера.
 import { dictionary } from "@/config";
+import { splitLine } from "@/lib/split";
 import type { Line } from "@/lib/types";
 import { text } from "./guard";
 
@@ -9,10 +10,12 @@ export function readLines(value: unknown): Line[] {
   let size = 0;
   // Межі з запасом на 2 години розмови.
   for (const item of value.slice(0, 8000)) {
-    const line = { speaker: text(item?.speaker, 8) || "A", start: Number(item?.start) || 0, end: Number(item?.end) || 0, text: text(item?.text, 5000) };
+    // Одна репліка монологу може тривати весь запис, тож обмежуємо лише загальний обсяг.
+    const line = { speaker: text(item?.speaker, 8) || "A", start: Number(item?.start) || 0, end: Number(item?.end) || 0, text: text(item?.text, 200_000) };
     size += line.text.length;
     if (size > 300_000) break;
-    if (line.text) lines.push(line);
+    // Давні нотатки з довгою реплікою ділимо тут, щоб хід розмови мав часи.
+    if (line.text) lines.push(...splitLine(line));
   }
   return lines;
 }

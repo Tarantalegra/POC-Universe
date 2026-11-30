@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { MicOff, Pause, Play } from "lucide-react";
 import { cn } from "cn";
 import { btn, card, Screen, Tag } from "@/components/app/kit";
-import { PocNote } from "@/components/app/poc-note";
 import { useT, useToast } from "@/components/app/providers";
 import { guard } from "@/config";
 import { fmtTime } from "@/lib/format";
@@ -268,9 +267,11 @@ export function RecordScreen() {
       )}
       <div className="panel mt-3 py-3">
       <p className="mb-1 text-center font-heading text-6xl font-extrabold tracking-tight tabular-nums" role="timer">{fmtTime(elapsed)}</p>
-      <p className="text-center text-mute">
-        {t.record.left}: <b className="tabular-nums text-brand">{left === null ? "–" : fmtTime(left)}</b>
-      </p>
+      {s.demo && (
+        <p className="text-center text-mute">
+          {t.record.left}: <b className="tabular-nums text-brand">{left === null ? "–" : fmtTime(left)}</b>
+        </p>
+      )}
       </div>
       <div className="relative -mx-[18px] my-3 flex h-32 shrink-0 items-center justify-center gap-1 overflow-x-clip" aria-hidden="true">
         <div ref={orb} className="voice" />
@@ -282,7 +283,6 @@ export function RecordScreen() {
       <p className={cn(card, "px-3.5 py-3 text-center text-sm", nearLimit && "border-brand text-brand")} aria-live="polite">
         {nearLimit ? t.record.nearLimit : t.record.ios}
       </p>
-      <PocNote className="mt-2" />
       {s.demo && (
         <button type="button" disabled={phase === "starting"} className="p-2.5 text-sm text-mute underline disabled:opacity-50" onClick={() => control.current?.finish("paywall")}>
           {t.record.skip}

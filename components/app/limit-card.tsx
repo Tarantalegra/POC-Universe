@@ -6,7 +6,6 @@ import { fmtAmount, fmtCountdown, tpl } from "@/lib/format";
 import { limitView } from "@/lib/limits";
 import { useStore } from "@/lib/store";
 import { card } from "./kit";
-import { PocNote } from "./poc-note";
 import { useNow, useT } from "./providers";
 
 export function LimitCard({ className, compact }: { className?: string; compact?: boolean }) {
@@ -16,6 +15,8 @@ export function LimitCard({ className, compact }: { className?: string; compact?
   const v = limitView(s, now ?? 0);
   const mins = fmtAmount(v.leftSec, t.common.min);
   const next = v.next;
+  // У прототипі лімітів немає; лічильник видно лише з ?demo=1.
+  if (!s.demo) return null;
   const head = <b className="text-base">{tpl(t.limit.freeNow, { m: mins })}</b>;
   const later = (
       <span className="text-mute">
@@ -38,7 +39,6 @@ export function LimitCard({ className, compact }: { className?: string; compact?
         <div className="h-full rounded-full bg-brand" style={{ width: `${(v.leftSec / v.totalSec) * 100}%` }} />
       </div>
       <p className="mt-1.5 text-mute">{v.leftSec ? tpl(t.limit.thisRec, { m: mins }) : t.limit.none}</p>
-      <PocNote className="mt-2" />
     </>
   );
   if (compact)

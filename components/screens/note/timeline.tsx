@@ -27,9 +27,9 @@ export function Timeline({ note, audio, onSeek }: { note: Note; audio: Audio; on
     try {
       const style = note.style ?? note.template;
       const language = note.notesLanguage ?? note.language;
-      const out = await postJson<NotesResult>("/api/notes", { ...conversation(note, s, t), style, language, recordedOn: localDate(Date.parse(note.createdAt)) });
+      const out = await postJson<NotesResult>("/api/notes", { ...conversation(note, s), style, language, recordedOn: localDate(Date.parse(note.createdAt)) });
       // Той самий запит дає й повний підсумок - зберігаємо все, а назву та свій блок лишаємо.
-      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, notes: keepTasks(n, { ...out.notes, custom: n.notes.custom }, cur.doneTasks) } : n)) }));
+      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, speakers: n.speakers.map((sp) => ({ ...sp, name: sp.name || (out.speakers?.[sp.id] ?? "") })), notes: keepTasks(n, { ...out.notes, custom: n.notes.custom }, cur.doneTasks) } : n)) }));
       toast(t.note.updated);
     } catch (e) {
       toast(limitMessage(e, t.processing.errors) ?? t.note.timelineFailed);
