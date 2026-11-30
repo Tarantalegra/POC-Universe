@@ -1,5 +1,6 @@
 // Питання по всіх нотатках людини: вони приходять із браузера, на сервері нічого не лишається.
 import { check, fail, text, serviceFail } from "@/lib/server/guard";
+import { models } from "@/config";
 import { generate } from "@/lib/server/gemini";
 import { askAllPrompt } from "@/lib/server/prompts";
 
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     const history = (Array.isArray(body.history) ? body.history.slice(-8) : [])
       .map((m: { role?: string; text?: string }) => `${m.role === "user" ? "User" : "Assistant"}: ${text(m.text, 1500)}`)
       .join("\n");
-    const answer = await generate(askAllPrompt({ recordings: recordings.join("\n\n").slice(0, 400_000), history, question }));
+    const answer = await generate(askAllPrompt({ recordings: recordings.join("\n\n").slice(0, 400_000), history, question }), { chain: models.chat });
     return Response.json({ answer: answer.trim() });
   } catch (e) {
     return serviceFail(e);

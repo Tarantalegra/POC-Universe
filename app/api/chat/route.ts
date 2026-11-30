@@ -1,4 +1,5 @@
 import { check, fail, text, serviceFail } from "@/lib/server/guard";
+import { models } from "@/config";
 import { generate } from "@/lib/server/gemini";
 import { readLines, readNames } from "@/lib/server/input";
 import { chatPrompt, transcriptBlock } from "@/lib/server/prompts";
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
     const history = (Array.isArray(body.history) ? body.history.slice(-8) : [])
       .map((m: { role?: string; text?: string }) => `${m.role === "user" ? "User" : "Assistant"}: ${text(m.text, 1500)}`)
       .join("\n");
-    const answer = await generate(chatPrompt({ transcript: transcriptBlock(lines, readNames(body.names)), context: text(body.context, 2000), history, question }));
+    const answer = await generate(chatPrompt({ transcript: transcriptBlock(lines, readNames(body.names)), context: text(body.context, 2000), history, question }), { chain: models.chat });
     return Response.json({ answer: cleanTimestamps(answer.trim(), body.letter === true) });
   } catch (e) {
     return serviceFail(e);

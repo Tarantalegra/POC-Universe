@@ -33,14 +33,15 @@ export const guard = {
   perHour: { transcribe: 12, notes: 30, chat: 60, upload: 12, telegramLink: 200, telegramSend: 20 }, // на одну IP-адресу
 };
 
+// Безкоштовний рівень Gemini (30.11, AI Studio проєкту): flash-lite 500 запитів на добу, 3.8-flash - 20.
+// 30.11 3.8-flash тричі поспіль не відповів (двічі понад 120 с, раз 503), тому вона лише запасна.
+// gemini-3.5-flash прибрано: рахується як 3.6-flash з лімітом 20 на добу, вичерпаним.
+const lite = { model: "gemini-3.5-flash-lite", thinking: "medium" }; // без thinking губить задачі
+const big = { model: "gemini-3.8-flash" };
+
 export const models = {
   stt: ["assemblyai-stt-3-7", "universal-2"],
-  // Нотатки й чат: спроби по черзі з лімітом часу. 29.11 старші моделі віддавали 503,
-  // тому одразу після основної йде швидка запасна.
-  notes: [
-    { model: "gemini-3.5-flash", timeoutSec: 20 },
-    { model: "gemini-3.5-flash-lite", timeoutSec: 30, thinking: "medium" }, // без цього губить задачі
-    { model: "gemini-3.8-flash", timeoutSec: 45 },
-    { model: "gemini-3.5-flash", timeoutSec: 45 },
-  ],
+  // Спроби по черзі з лімітом часу; разом із надбавкою за довжину вкладаються в 300 с функції.
+  notes: [{ ...lite, timeoutSec: 45 }, { ...big, timeoutSec: 45 }, { ...lite, timeoutSec: 60 }],
+  chat: [{ ...lite, timeoutSec: 30 }, { ...big, timeoutSec: 40 }, { ...lite, timeoutSec: 45 }],
 };

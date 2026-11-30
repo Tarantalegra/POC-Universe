@@ -2,15 +2,16 @@
 import { models } from "@/config";
 import { takeModelRequest } from "./usage";
 
-type Options = { schema?: object; temperature?: number };
+type Attempt = { model: string; timeoutSec: number; thinking?: string };
+type Options = { schema?: object; temperature?: number; chain?: Attempt[] };
 
-export async function generate(prompt: string, { schema, temperature = 0.2 }: Options = {}): Promise<string> {
+export async function generate(prompt: string, { schema, temperature = 0.2, chain = models.notes }: Options = {}): Promise<string> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("config");
   const config = { temperature, ...(schema ? { responseMimeType: "application/json", responseSchema: schema } : {}) };
   // Квота, оплата чи перевантаження сервісу - це «спробуй пізніше», а не збій.
   let overloaded = false;
-  for (const { model, timeoutSec, thinking } of models.notes as { model: string; timeoutSec: number; thinking?: string }[]) {
+  for (const { model, timeoutSec, thinking } of chain) {
     const body = JSON.stringify({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: { ...config, ...(thinking ? { thinkingConfig: { thinkingLevel: thinking } } : {}) },
