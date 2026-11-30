@@ -89,13 +89,45 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
   return (
     <NewNoteContext.Provider value={open}>
       {children}
-      <Sheet open={openOn === path} onClose={() => setOpenOn(null)} title={t.newNote.title}>
+      <Sheet
+        open={openOn === path}
+        onClose={() => setOpenOn(null)}
+        title={t.newNote.title}
+        footer={
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" className={btn.primary} onClick={() => start("record")}>
+                <Mic className="size-5" /> {t.newNote.record}
+              </button>
+              <label className={cn(btn.ghost, "cursor-pointer text-center leading-tight focus-within:outline-2 focus-within:outline-brand")}>
+                <Upload className="size-5 shrink-0" /> {t.newNote.upload}
+                <input
+                  type="file"
+                  accept="audio/*,video/*"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const picked = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!picked) return;
+                    const extension = picked.name.split(".").pop()?.toUpperCase() ?? "";
+                    if (!/^(audio|video)\//.test(picked.type) && !uploadFormats.includes(extension)) return toast(t.newNote.badFormat);
+                    if (picked.size > guard.maxFileBytes) return toast(tpl(t.newNote.tooBig, { mb: guard.maxFileBytes / 1_000_000 }));
+                    file.current = picked;
+                    start("upload");
+                  }}
+                />
+              </label>
+            </div>
+            <p className="mt-2 text-center text-xs text-mute">{uploadFormats.join(", ")}</p>
+          </>
+        }
+      >
         <LimitCard className="bg-app" />
         <label htmlFor="ctx" className={label}>{t.newNote.context}</label>
         <textarea id="ctx" rows={3} className={cn(field, "resize-none")} placeholder={t.newNote.placeholder} value={s.context} onChange={(e) => setState({ context: e.target.value })} />
         <div className="mt-2 flex flex-wrap gap-1.5">
           {[t.newNote.chipTopic, t.newNote.chipPeople, t.newNote.chipTerms].map((c) => (
-            <button key={c} type="button" onClick={() => chip(c)} className="rounded-full bg-brand-dim px-3 py-1.5 text-[13px] font-semibold text-brand-soft">
+            <button key={c} type="button" onClick={() => chip(c)} className="min-h-11 rounded-full bg-brand-dim px-3 text-[13px] font-semibold text-brand-soft">
               + {c}
             </button>
           ))}
@@ -109,30 +141,6 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
           onChange={(recLang) => setState({ recLang })}
           options={(["auto", "en", "uk"] as const).map((v) => ({ value: v, label: t.lang[v] }))}
         />
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <button type="button" className={btn.primary} onClick={() => start("record")}>
-            <Mic className="size-5" /> {t.newNote.record}
-          </button>
-          <label className={cn(btn.ghost, "cursor-pointer text-center leading-tight focus-within:outline-2 focus-within:outline-brand")}>
-            <Upload className="size-5 shrink-0" /> {t.newNote.upload}
-            <input
-              type="file"
-              accept="audio/*,video/*"
-              className="sr-only"
-              onChange={(e) => {
-                const picked = e.target.files?.[0];
-                e.target.value = "";
-                if (!picked) return;
-                const extension = picked.name.split(".").pop()?.toUpperCase() ?? "";
-                if (!/^(audio|video)\//.test(picked.type) && !uploadFormats.includes(extension)) return toast(t.newNote.badFormat);
-                if (picked.size > guard.maxFileBytes) return toast(tpl(t.newNote.tooBig, { mb: guard.maxFileBytes / 1_000_000 }));
-                file.current = picked;
-                start("upload");
-              }}
-            />
-          </label>
-        </div>
-        <p className="mt-2.5 text-center text-xs text-mute">{uploadFormats.join(", ")}</p>
       </Sheet>
 
       <Dialog open={pending !== null} onOpenChange={(o) => !o && setPending(null)}>

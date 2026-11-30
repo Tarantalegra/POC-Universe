@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AudioLines, Ellipsis, Mail, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
@@ -7,6 +7,7 @@ import { cn } from "cn";
 import { btn, card, iconBtn, Screen, Tag, TopBar } from "@/components/app/kit";
 import { useHydrated, useNow, useT, useToast } from "@/components/app/providers";
 import { NoteMenu } from "@/components/app/note-menu";
+import { CountUp } from "@/components/app/count-up";
 import { Markdown } from "@/components/app/markdown";
 import { TaskEditor } from "@/components/app/task-editor";
 import { TaskItem } from "@/components/app/task-item";
@@ -25,8 +26,10 @@ import { SummaryEditor } from "./summary-editor";
 import { Timeline } from "./timeline";
 import { Transcript } from "./transcript";
 import { useLocalAudio } from "./use-local-audio";
+import { SwipePanel, Tabs } from "./tabs";
 
-type Tab = "summary" | "timeline" | "transcript";
+const tabs = ["summary", "timeline", "transcript"] as const;
+type Tab = (typeof tabs)[number];
 
 function List({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null;
@@ -48,7 +51,19 @@ function NoteView({ note }: { note: Note }) {
   const toast = useToast();
   // Секунда, яку відкрили із завдання: показуємо це місце в розшифровці.
   const [focus, setFocusAt] = useState(() => peekFocus(note.id));
-  const [tab, setTab] = useState<Tab>(focus === undefined ? "summary" : "transcript");
+  const [{ tab, direction }, setView] = useState<{ tab: Tab; direction: number }>({ tab: focus === undefined ? "summary" : "transcript", direction: 0 });
+  const area = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const setTab = (next: Tab) => {
+    setView((v) => (v.tab === next ? v : { tab: next, direction: tabs.indexOf(next) > tabs.indexOf(v.tab) ? 1 : -1 }));
+    // Якщо вкладки вже прилипли, нову починаємо з початку.
+    const mark = top.current;
+    const scroller = mark?.closest("[data-scroll]");
+    if (mark && scroller) {
+      const hidden = scroller.getBoundingClientRect().top - mark.getBoundingClientRect().top;
+      if (hidden > 0) scroller.scrollTop -= hidden;
+    }
+  };
   const [editing, setEditing] = useState<string>();
   const [textEdit, setTextEdit] = useState(false);
   const now = useNow();
@@ -140,25 +155,25 @@ function NoteView({ note }: { note: Note }) {
           </>
         }
       />
-      <h1 className="mb-1.5 text-[25px] font-extrabold leading-tight tracking-tight">
+      <h1 className="mb-1.5 text-[25px] font-extrabold leading-tight tracking-tight text-balance">
         {note.emoji} {note.title}
       </h1>
       <p className="mb-2.5 text-[13px] text-mute">
-        {fmtTime(note.durationSec)} · {fmtDate(note.createdAt, s.lang)} · <b className="text-brand">{tpl(t.note.speakers, { n: activeSpeakers(note, s).length })}</b> · {fmtLanguage(note.notesLanguage ?? note.language, s.lang)}
+        <CountUp value={note.durationSec} format={fmtTime} /> · {fmtDate(note.createdAt, s.lang)} · <b className="text-brand"><CountUp value={activeSpeakers(note, s).length} format={(n) => tpl(t.note.speakers, { n })} /></b> · {fmtLanguage(note.notesLanguage ?? note.language, s.lang)}
       </p>
       {note.context && (
-        <details className="mb-3 shrink-0 rounded-lg bg-brand-dim px-3 py-2 text-[13px] text-brand-soft">
-          <summary className="cursor-pointer truncate">
+        <details className="mb-3 shrink-0 rounded-lg bg-brand-dim px-3 text-[13px] text-brand-soft">
+          <summary className="cursor-pointer truncate py-3">
             <b className="text-brand">{t.note.context}:</b> {note.context}
           </summary>
-          <p className="mt-1">{note.context}</p>
+          <p className="pb-3">{note.context}</p>
         </details>
       )}
       <div className="mb-3 grid grid-cols-4 gap-1">
         {actions.map(({ label, Icon, run }) => (
-          <button key={label} type="button" onClick={run} className="grid justify-items-center gap-1 text-[11px] font-semibold text-mute">
-            <span className="grid size-11 place-items-center rounded-full border border-line bg-card text-ink">
-              <Icon className="size-[18px]" />
+          <button key={label} type="button" onClick={run} className="grid justify-items-center gap-1 text-xs font-semibold text-mute">
+            <span className="orb grid size-12 place-items-center rounded-full border border-brand bg-brand-dim text-brand">
+              <Icon className="size-5" />
             </span>
             {label}
           </button>
@@ -174,15 +189,11 @@ function NoteView({ note }: { note: Note }) {
           )}
         </div>
       )}
-      <div role="tablist" className="mb-3.5 flex shrink-0 gap-1.5 border-b border-line">
-        {(["summary", "timeline", "transcript"] as const).map((v) => (
-          <button key={v} type="button" role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className={cn("-mb-px flex-1 border-b-2 px-1 pt-2 pb-2.5 text-[15px] font-bold", tab === v ? "border-brand text-ink" : "border-transparent text-mute")}>
-            {t.note[v]}
-          </button>
-        ))}
-      </div>
+      <div ref={top} />
+      <div ref={area} className="contents">
+      <Tabs value={tab} onChange={setTab} options={tabs.map((v) => ({ value: v, label: t.note[v] }))} />
 
-      <div role="tabpanel">
+      <SwipePanel area={area} id={tab} labelledBy={`tab-${tab}`} direction={direction} index={tabs.indexOf(tab)} count={tabs.length} onIndex={(i) => setTab(tabs[i])} locked={textEdit}>
         {tab === "summary" && textEdit && <SummaryEditor note={note} onDone={() => setTextEdit(false)} />}
         {tab === "summary" && !textEdit && (
           <>
@@ -221,8 +232,8 @@ function NoteView({ note }: { note: Note }) {
             <div className={cn(card, "mt-4 flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm")}>
               <span>{t.note.good}</span>
               <span className="flex gap-1">
-                <button type="button" className="p-2" aria-label={t.note.yes} onClick={() => toast(t.note.thanks)}><ThumbsUp className="size-5" /></button>
-                <button type="button" className="p-2" aria-label={t.note.no} onClick={() => toast(t.note.thanks)}><ThumbsDown className="size-5" /></button>
+                <button type="button" className="grid size-11 place-items-center" aria-label={t.note.yes} onClick={() => toast(t.note.thanks)}><ThumbsUp className="size-5" /></button>
+                <button type="button" className="grid size-11 place-items-center" aria-label={t.note.no} onClick={() => toast(t.note.thanks)}><ThumbsDown className="size-5" /></button>
               </span>
             </div>
             {note.attribution && <p className="mt-3 text-xs text-mute">{note.attribution}</p>}
@@ -235,7 +246,8 @@ function NoteView({ note }: { note: Note }) {
           </div>
         )}
         {tab === "transcript" && <Transcript textEdit={textEdit} note={note} audio={audio} hasAudio={Boolean(audioSrc)} addAudio={addAudio} focus={focus} />}
-        {tab === "timeline" && <Timeline note={note} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />}
+        {tab === "timeline" && <Timeline note={note} audio={audio} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />}
+      </SwipePanel>
       </div>
 
       <AskSheet suggestions={note.suggestions} open={sheet === "ask"} onClose={() => setSheet(null)} messages={messages} busy={busy} onAsk={ask} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />

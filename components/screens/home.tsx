@@ -30,6 +30,7 @@ export function Home() {
   const found = allNotes(s).map((n) => viewNote(n, s)).filter((n) => !q || [n.title, n.notes.overview, ...n.transcript.map((l) => l.text)].some((x) => x.toLowerCase().includes(q)));
   return (
     <Screen footer={<TabBar />}>
+      <h1 className="sr-only md:hidden">{t.home.title}</h1>
       <div className="mb-3 flex shrink-0 items-center justify-between gap-2 md:hidden">
         <Logo label={t.home.title} />
         <div className="flex items-center gap-2">
@@ -49,7 +50,7 @@ export function Home() {
           <Sparkles className="size-4" /> {t.home.askAll}
         </button>
       </div>
-      <LimitCard className="mt-2.5 md:hidden" />
+      <LimitCard compact className="mt-2.5 md:hidden" />
       {s.job && (
         <div className="mt-2 flex shrink-0 items-center gap-2.5 rounded-card border border-brand bg-brand-dim px-3.5 py-3 text-sm">
           <span className="grid flex-1">

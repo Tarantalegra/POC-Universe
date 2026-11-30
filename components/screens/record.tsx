@@ -33,6 +33,7 @@ export function RecordScreen() {
   const [limit, setLimit] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
   const bars = useRef<(HTMLElement | null)[]>([]);
+  const orb = useRef<HTMLDivElement>(null);
   const control = useRef<{ pause: () => void; resume: () => void; finish: (after: After) => void } | null>(null);
   const texts = useRef(t);
   useEffect(() => {
@@ -107,6 +108,10 @@ export function RecordScreen() {
           analyser.getByteTimeDomainData(data);
           const rms = Math.sqrt(data.reduce((sum, v) => sum + (v - 128) ** 2, 0) / data.length) / 128;
           level = recorder.state === "recording" ? Math.max(Math.min(1, rms * 6), level * 0.85) : level * 0.85;
+          if (orb.current) {
+            orb.current.style.transform = `scale(${0.75 + level * 0.7})`;
+            orb.current.style.opacity = String(0.2 + level * 0.5);
+          }
           bars.current.forEach((bar, i) => bar && (bar.style.transform = `scaleY(${0.1 + level * (0.6 + 0.4 * Math.abs(Math.sin(i * 2.3 + performance.now() / 180)))})`));
           frame = requestAnimationFrame(draw);
         };
@@ -263,9 +268,10 @@ export function RecordScreen() {
       <p className="text-center text-mute">
         {t.record.left}: <b className="tabular-nums text-brand">{left === null ? "–" : fmtTime(left)}</b>
       </p>
-      <div className="my-3 flex h-20 shrink-0 items-center justify-center gap-1" aria-hidden="true">
+      <div className="relative my-3 flex h-32 shrink-0 items-center justify-center gap-1" aria-hidden="true">
+        <div ref={orb} className="voice" />
         {waveHeights.map((h, i) => (
-          <i key={i} ref={(el) => { bars.current[i] = el; }} className="w-[5px] rounded-full bg-brand" style={{ height: h, transform: "scaleY(.1)" }} />
+          <i key={i} ref={(el) => { bars.current[i] = el; }} className="relative w-[5px] rounded-full bg-brand shadow-[0_0_10px_var(--b-brand-glow)]" style={{ height: Math.round(h * 1.5), transform: "scaleY(.1)" }} />
         ))}
       </div>
       {phase === "starting" && <p className="mb-2 text-center text-sm">{t.record.starting}</p>}
@@ -288,9 +294,11 @@ export function RecordScreen() {
         >
           {paused ? <Play className="size-6" /> : <Pause className="size-6" />}
         </button>
-        <button type="button" disabled={phase === "starting"} aria-label={t.record.stop} onClick={() => control.current?.finish("process")} className="grid size-[78px] place-items-center rounded-full bg-ink disabled:opacity-50">
+        <span className="halo relative grid" data-on={phase === "recording"}>
+        <button type="button" disabled={phase === "starting"} aria-label={t.record.stop} onClick={() => control.current?.finish("process")} className="relative grid size-[78px] place-items-center rounded-full bg-ink disabled:opacity-50">
           <i className="size-[26px] rounded-[7px] bg-danger" />
         </button>
+        </span>
       </div>
       <p className="mt-2.5 text-center text-xs text-mute">{t.record.stop}</p>
     </Screen>

@@ -16,7 +16,7 @@ const bars = Array.from({ length: 44 }, (_, i) => {
 
 function Pill({ children, className }: { children: React.ReactNode; className: string }) {
   return (
-    <span className={cn("absolute flex items-center gap-2 whitespace-nowrap rounded-full bg-ink px-3.5 py-2 text-sm font-bold text-app shadow-lg", className)}>
+    <span className={cn("fly absolute flex items-center gap-2 whitespace-nowrap rounded-full bg-ink px-3.5 py-2 text-sm font-bold text-app shadow-lg", className)}>
       <i className="size-2 rounded-full bg-brand ring-[3px] ring-brand-dim" />
       {children}
     </span>
@@ -44,7 +44,7 @@ export function Welcome() {
         />
       </div>
       <div className="relative -mx-[18px] my-1 h-[210px] shrink-0 overflow-hidden" aria-hidden="true">
-        <svg className="absolute inset-0 size-full fill-brand" viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice">
+        <svg className="welcome-bars absolute inset-0 size-full fill-brand" viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice">
           {bars.map((b) => (
             <rect key={b.x} x={b.x} y={105 - b.h / 2} width="5" height={b.h} rx="2.5" opacity={b.o} />
           ))}

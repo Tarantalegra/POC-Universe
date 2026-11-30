@@ -61,14 +61,16 @@ export function TabBar() {
   return (
     <nav className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-end gap-2.5 border-t border-line px-8 pt-2.5 pb-[calc(12px+env(safe-area-inset-bottom,0px))] md:hidden">
       {tab("/notes", t.nav.notes, ListMusic)}
+      <span className="halo relative grid -translate-y-2.5" data-on="true">
       <button
         type="button"
         onClick={() => newNote()}
         aria-label={t.nav.newNote}
-        className="grid size-[68px] -translate-y-2.5 place-items-center rounded-full bg-brand text-on-brand shadow-[0_10px_30px_var(--b-brand-glow)] ring-[6px] ring-app"
+        className="relative grid size-[68px] place-items-center rounded-full bg-brand text-on-brand shadow-[0_10px_30px_var(--b-brand-glow)] ring-[6px] ring-app"
       >
         <Mic className="size-7" />
       </button>
+      </span>
       {tab("/profile", t.nav.profile, User)}
     </nav>
   );

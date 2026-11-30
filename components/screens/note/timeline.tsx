@@ -1,6 +1,7 @@
 "use client";
 // «Хід розмови»: пункти по порядку, час перемотує запис.
 import { useState } from "react";
+import { useAudioTime, type Audio } from "./player";
 import { cn } from "cn";
 import { btn, card } from "@/components/app/kit";
 import { useT, useToast } from "@/components/app/providers";
@@ -11,12 +12,14 @@ import { setState, useStore } from "@/lib/store";
 import { keepTasks, localDate } from "@/lib/tasks";
 import type { Note } from "@/lib/types";
 
-export function Timeline({ note, onSeek }: { note: Note; onSeek?: (sec: number) => void }) {
+export function Timeline({ note, audio, onSeek }: { note: Note; audio: Audio; onSeek?: (sec: number) => void }) {
   const t = useT();
   const s = useStore();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const items = note.notes.timeline ?? [];
+  // Пункт, який зараз звучить.
+  const now = useAudioTime(audio, (sec) => (audio.playing || sec > 0 ? items.findLastIndex((x) => x.at <= sec + 0.05) : -1));
 
   // Для нотаток, зроблених до появи цієї вкладки.
   const build = async () => {
@@ -50,13 +53,13 @@ export function Timeline({ note, onSeek }: { note: Note; onSeek?: (sec: number) 
   return (
     <ol className="grid gap-2">
       {items.map((item, i) => (
-        <li key={i} className={cn(card, "flex gap-3 px-3 py-3")}>
+        <li key={i} aria-current={i === now ? "true" : undefined} className={cn(card, "flex gap-3 px-3 py-3 transition-colors", i === now && "border-brand bg-brand-dim")}>
           <button
             type="button"
             disabled={!onSeek}
             onClick={() => onSeek?.(item.at)}
             aria-label={`${t.note.play} ${fmtTime(item.at)}`}
-            className="h-fit shrink-0 rounded-full bg-brand-dim px-2 py-1 text-xs font-bold tabular-nums text-brand enabled:underline"
+            className="relative h-fit shrink-0 after:absolute after:-inset-x-1.5 after:-inset-y-2.5 rounded-full bg-brand-dim px-2 py-1 text-xs font-bold tabular-nums text-brand enabled:underline"
           >
             {fmtTime(item.at)}
           </button>

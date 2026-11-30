@@ -27,7 +27,7 @@ export function Profile() {
   const p = t.profile;
   return (
     <Screen footer={<TabBar />}>
-      <TopBar back="/notes" title={p.title} right={null} />
+      <TopBar title={p.title} />
       <About />
       <Stats />
       {features.google && (

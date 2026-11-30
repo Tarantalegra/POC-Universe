@@ -10,19 +10,19 @@ import { useT } from "./providers";
 
 export const btn = {
   primary:
-    "flex min-h-[54px] w-full items-center justify-center gap-2 rounded-card bg-brand px-4 text-base font-bold text-on-brand transition active:scale-[.98]",
+    "glow-btn flex min-h-[54px] w-full items-center justify-center gap-2 rounded-card bg-brand px-4 text-base font-bold text-on-brand transition active:scale-[.98]",
   ghost:
     "flex min-h-[54px] w-full items-center justify-center gap-2 rounded-card border border-line bg-card2 px-4 text-base font-bold text-ink transition active:scale-[.98]",
 };
-export const card = "rounded-card border border-line bg-card";
+export const card = "lift rounded-card border border-line bg-card";
 export const field = "w-full rounded-lg border border-line bg-app px-3 py-2.5 text-base text-ink placeholder:text-mute/70";
-export const iconBtn = "grid size-10 shrink-0 place-items-center rounded-full border border-line bg-card text-ink";
+export const iconBtn = "grid size-11 shrink-0 place-items-center rounded-full border border-line bg-card text-ink";
 
 // Екран: прокручуваний вміст і, за потреби, прибита знизу панель.
 export function Screen({ children, footer, className }: { children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
   return (
     <>
-      <div className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pt-[calc(14px+env(safe-area-inset-top,0px))] pb-[calc(24px+env(safe-area-inset-bottom,0px))]", footer && "pb-6", className)}>
+      <div data-scroll className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pt-[calc(14px+env(safe-area-inset-top,0px))] pb-[calc(24px+env(safe-area-inset-bottom,0px))]", footer && "pb-6", className)}>
         {children}
       </div>
       {footer}
@@ -33,7 +33,7 @@ export function Screen({ children, footer, className }: { children: React.ReactN
 export function TopBar({ back, title, right }: { back?: string; title?: string; right?: React.ReactNode }) {
   const t = useT();
   return (
-    <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
+    <div className="mb-3 flex min-h-11 shrink-0 items-center justify-between gap-2">
       {back ? (
         <Link href={back} className={iconBtn} aria-label={t.common.back}>
           <ChevronLeft className="size-5" />
@@ -66,9 +66,9 @@ export function Logo({ label = brand.name }: { label?: string }) {
   );
 }
 
-export function Pills<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label?: string }) {
+export function Pills<T extends string>({ value, options, onChange, label, className }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label?: string; className?: string }) {
   return (
-    <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
+    <div className={cn("flex flex-wrap gap-1.5", className)} role="group" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -76,7 +76,7 @@ export function Pills<T extends string>({ value, options, onChange, label }: { v
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "rounded-full border px-3.5 py-2 text-sm font-semibold",
+            "min-h-11 shrink-0 rounded-full border px-3.5 text-sm font-semibold transition-colors",
             value === o.value ? "border-brand bg-brand text-on-brand" : "border-line bg-card",
           )}
         >
@@ -88,10 +88,10 @@ export function Pills<T extends string>({ value, options, onChange, label }: { v
 }
 
 export function Tag({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <span className={cn("inline-block whitespace-nowrap rounded-full bg-brand-dim px-2 py-0.5 text-[11px] font-extrabold text-brand", className)}>{children}</span>;
+  return <span className={cn("inline-block whitespace-nowrap rounded-full bg-brand-dim px-2 py-0.5 text-xs font-extrabold text-brand", className)}>{children}</span>;
 }
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode }) {
   const t = useT();
   // На комп'ютері аркуш стоїть над колонкою застосунку, а не посеред екрана (бічна панель 256 + відступ 24).
   const withSidebar = usePathname() !== "/";
@@ -104,7 +104,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             <X className="size-4" />
           </DrawerClose>
         </div>
-        <div className="min-h-0 overflow-y-auto px-[18px] pb-[calc(24px+env(safe-area-inset-bottom,0px))] text-base">{children}</div>
+        <div className={cn("sheet-body min-h-0 overflow-y-auto px-[18px] text-base", footer ? "pb-3" : "pb-[calc(24px+env(safe-area-inset-bottom,0px))]")}>{children}</div>
+        {footer && <div className="shrink-0 border-t border-line px-[18px] pt-3 pb-[calc(14px+env(safe-area-inset-bottom,0px))]">{footer}</div>}
       </DrawerContent>
     </Drawer>
   );

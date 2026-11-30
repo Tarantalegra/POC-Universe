@@ -10,7 +10,7 @@ import { fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers, resolveSpeaker, speakerLines, speakerName } from "@/lib/notes";
 import { setState, useStore } from "@/lib/store";
 import type { Note } from "@/lib/types";
-import type { Audio } from "./player";
+import { useAudioTime, type Audio } from "./player";
 import { SpokenText, useWords } from "./spoken-text";
 
 // Скільки слів уже почалося на цей момент.
@@ -51,7 +51,7 @@ function WhoCard({ note, audio, hasAudio, addAudio }: { note: Note; audio: Audio
         <span className="text-mute">{tpl(t.note.whoCount, { i: index + 1, n: speakers.length })}</span>
       </div>
       <div className="flex items-center gap-2.5">
-        <button type="button" disabled={!hasAudio || !quote} onClick={() => quote && audio.playFrom(quote.start, quote.end + 1)} title={hasAudio ? t.note.play : t.note.noAudio} aria-label={t.note.play} className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-on-brand disabled:opacity-50">
+        <button type="button" disabled={!hasAudio || !quote} onClick={() => quote && audio.playFrom(quote.start, quote.end + 1)} title={hasAudio ? t.note.play : t.note.noAudio} aria-label={t.note.play} className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-on-brand disabled:opacity-50">
           <Play className="size-4" />
         </button>
         <span className="text-[13px] text-mute">
@@ -62,8 +62,8 @@ function WhoCard({ note, audio, hasAudio, addAudio }: { note: Note; audio: Audio
       {quote && <blockquote className="my-2">“{quote.text}”</blockquote>}
       <input className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder={t.note.namePh} aria-label={t.note.namePh} />
       <div className="mt-2 flex gap-2">
-        <button type="submit" className="flex-1 rounded-xl border border-brand bg-card p-2 text-[13px] font-semibold text-brand">{t.common.save}</button>
-        <button type="button" className="flex-1 rounded-xl border border-line bg-card p-2 text-[13px] font-semibold" onClick={() => setState((cur) => ({ whoSkipped: [...cur.whoSkipped, `${note.id}:${id}`] }))}>
+        <button type="submit" className="min-h-11 flex-1 rounded-xl border border-brand bg-card p-2 text-[13px] font-semibold text-brand">{t.common.save}</button>
+        <button type="button" className="min-h-11 flex-1 rounded-xl border border-line bg-card p-2 text-[13px] font-semibold" onClick={() => setState((cur) => ({ whoSkipped: [...cur.whoSkipped, `${note.id}:${id}`] }))}>
           {t.note.notNow}
         </button>
       </div>
@@ -159,7 +159,7 @@ export function Transcript({ note, audio, hasAudio, addAudio, focus, textEdit }:
   const seek = useCallback((sec: number) => playFrom.current(sec), []);
 
   // Поки не почали слухати, текст не сіріє.
-  const time = hasAudio && (audio.playing || audio.time > 0) ? audio.time + 0.05 : -1;
+  const time = useAudioTime(audio, (sec) => (hasAudio && (audio.playing || sec > 0) ? sec + 0.05 : -1));
   const active = time < 0 ? -1 : words.findLastIndex((x) => x.times[0] <= time);
   const focused = focus === undefined ? -1 : Math.max(0, note.transcript.findLastIndex((l) => l.start <= focus + 0.5));
   useEffect(() => {
@@ -181,7 +181,7 @@ export function Transcript({ note, audio, hasAudio, addAudio, focus, textEdit }:
         {note.transcript.map((row, i) => {
           const id = resolveSpeaker(note, row.speaker, s);
           return (
-            <li key={i} className={cn("mb-3 flex gap-2.5 text-[15px]", i === focused && "rounded-lg ring-2 ring-brand ring-offset-4 ring-offset-app")}>
+            <li key={i} className={cn("mb-3 flex scroll-mt-20 gap-2.5 text-[15px]", i === focused && "rounded-lg ring-2 ring-brand ring-offset-4 ring-offset-app")}>
               <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold text-app")} style={{ background: colorOf(note, id) }}>
                 {speakerName(note, id, s, t) === tpl(t.note.speaker, { id }) ? id : speakerName(note, id, s, t).slice(0, 1).toUpperCase()}
               </span>

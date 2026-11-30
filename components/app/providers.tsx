@@ -75,7 +75,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[100] mx-auto flex max-w-[420px] justify-center px-4">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-28 z-[100] mx-auto flex max-w-[420px] justify-center px-4">
         {toast && (
           <div className="flex w-full items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-sm font-semibold text-app shadow-xl">
             <span>{toast.text}</span>

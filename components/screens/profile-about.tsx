@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { cn } from "cn";
+import { CountUp } from "@/components/app/count-up";
 import { Avatar } from "@/components/app/avatar";
 import { card, field, Pills } from "@/components/app/kit";
 import { useT, useToast } from "@/components/app/providers";
@@ -59,9 +60,9 @@ export function Stats() {
   const done = [...ownRows(s), ...s.notes.flatMap((n) => noteRows(n, s))].filter((r) => r.done).length;
   const hours = seconds >= 3600;
   const items = [
-    { value: s.notes.length, label: t.profile.statNotes },
-    { value: hours ? (seconds / 3600).toFixed(1) : Math.round(seconds / 60), label: hours ? t.profile.statHours : t.profile.statMinutes },
-    { value: done, label: t.profile.statTasks },
+    { value: <CountUp value={s.notes.length} />, label: t.profile.statNotes },
+    { value: hours ? (seconds / 3600).toFixed(1) : <CountUp value={Math.round(seconds / 60)} />, label: hours ? t.profile.statHours : t.profile.statMinutes },
+    { value: <CountUp value={done} />, label: t.profile.statTasks },
   ];
   return (
     <dl className="mt-2 grid shrink-0 grid-cols-3 gap-2">

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { TriangleAlert } from "lucide-react";
+import { Check, LoaderCircle, TriangleAlert } from "lucide-react";
 import { cn } from "cn";
 import { btn, card, Screen } from "@/components/app/kit";
 import { useHydrated, useT } from "@/components/app/providers";
@@ -17,7 +17,6 @@ export function Processing() {
   const job = useStore().job;
   const finished = useRef(false);
   const [attempt, setAttempt] = useState(0);
-  const [stepTime, setStepTime] = useState({ step: 0, seconds: 0 });
   const jobId = job?.id;
   const failed = job?.status === "error";
   const step = job?.step ?? 0;
@@ -48,11 +47,6 @@ export function Processing() {
     if (jobId) router.prefetch(`/notes/${jobId}`);
   }, [jobId, router]);
 
-  useEffect(() => {
-    const id = setInterval(() => setStepTime((v) => (v.step === step ? { step, seconds: v.seconds + 0.5 } : { step, seconds: 0 })), 500);
-    return () => clearInterval(id);
-  }, [step]);
-
   const download = async () => {
     if (!job) return;
     const audio = await readAudio(job.id, job.mime);
@@ -66,7 +60,6 @@ export function Processing() {
   const errors: Record<string, string> = t.processing.errors;
   // Нотатка вже створена, але сторінка ще вантажиться: лишаємо кроки, а не порожній екран.
   if (!hydrated) return <Screen>{null}</Screen>;
-  const running = stepTime.step === step ? Math.round(95 * (1 - Math.exp(-stepTime.seconds / 14))) : 0;
 
   return (
     <Screen>
@@ -90,16 +83,16 @@ export function Processing() {
         </>
       ) : (
         <>
-          <ol className={cn(card, "mt-6 mb-3 grid gap-3.5 p-4")} aria-live="polite">
+          <ol className={cn(card, "mt-6 mb-3 grid gap-1 p-2")} aria-live="polite">
             {t.processing.steps.map((label, i) => {
-              const pct = !job || i < step ? 100 : i === step ? running : 0;
+              const state = !job || i < step ? "done" : i === step ? "now" : "next";
               return (
-                <li key={label} className="grid grid-cols-[1fr_auto] gap-x-2.5 gap-y-1.5 text-[15px]">
+                <li key={label} aria-current={state === "now" ? "step" : undefined} className={cn("flex min-h-11 items-center gap-3 rounded-lg px-2 text-[15px] transition-colors", state === "now" && "shimmer bg-brand-dim", state === "next" && "text-mute")}>
+                  <span className={cn("grid size-6 shrink-0 place-items-center rounded-full", state === "done" ? "pop bg-brand text-on-brand" : state === "next" && "border border-line")} aria-hidden="true">
+                    {state === "done" && <Check className="size-4" strokeWidth={3} />}
+                    {state === "now" && <LoaderCircle className="size-6 animate-spin text-brand" />}
+                  </span>
                   <b className="font-semibold">{label}</b>
-                  <span className="text-sm tabular-nums text-mute">{pct}%</span>
-                  <div className="col-span-2 h-1.5 overflow-hidden rounded-full bg-brand-dim">
-                    <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${pct}%` }} />
-                  </div>
                 </li>
               );
             })}

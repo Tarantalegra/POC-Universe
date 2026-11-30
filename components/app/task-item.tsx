@@ -26,14 +26,16 @@ export function TaskItem({ row, from, overdue, onOpen, onEdit }: { row: TaskRow;
   );
   return (
     <div className={cn(card, "mb-2 flex items-start gap-2.5 px-3 py-3 text-sm")}>
-      <input type="checkbox" aria-label={row.item.task} className="mt-0.5 size-5 shrink-0 cursor-pointer accent-brand" checked={row.done} onChange={() => toggleTask(row.key)} />
+      <label className="-m-3 -mt-2.5 grid size-11 shrink-0 cursor-pointer place-items-center">
+        <input type="checkbox" aria-label={row.item.task} className="check" checked={row.done} onChange={() => toggleTask(row.key)} />
+      </label>
       {onOpen ? (
         <button type="button" className="grid min-w-0 flex-1 text-left" onClick={onOpen}>{body}</button>
       ) : (
         <span className="grid min-w-0 flex-1">{body}</span>
       )}
       {onEdit && (
-        <button type="button" className="-m-1.5 shrink-0 p-1.5 text-mute" aria-label={`${t.tasks.edit}: ${row.item.task}`} onClick={onEdit}>
+        <button type="button" className="-m-3 -mt-3 grid size-11 shrink-0 place-items-center text-mute" aria-label={`${t.tasks.edit}: ${row.item.task}`} onClick={onEdit}>
           <Pencil className="size-4" />
         </button>
       )}
