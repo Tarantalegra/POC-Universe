@@ -21,7 +21,7 @@ export const en = {
   },
   templates: { meeting: "Meeting", lecture: "Lecture", interview: "Interview", call: "Call or voice note", recap: "Short recap" },
   home: {
-    title: "My notes", search: "Search notes", all: "All", tasks: "Tasks · {n}", pro: "PRO",
+    title: "My notes", search: "Search notes", all: "All", tasks: "Tasks · {n}", pro: "PRO", askAll: "Ask",
     saveTitle: "Save your notes on all devices", signIn: "Sign in", dismiss: "Dismiss",
     empty: "Nothing found", example: "Example", speakers: "Speakers: {n}",
     unfinished: "Unfinished recording", makeNotes: "Make notes", discard: "Delete",
@@ -78,6 +78,7 @@ export const en = {
     notFound: "This note is not on this device", toNotes: "To my notes",
     speakers: "Speakers: {n}", context: "Context", ask: "Ask", style: "Style", spk: "Speakers", followUp: "Follow-up",
     summary: "Summary", timeline: "Timeline", transcript: "Transcript", tasks: "Tasks",
+    editText: "Edit text", editHint: "In lists, one item per line.", editLines: "Tap a line to correct it.", editDone: "Done", lineText: "Line text",
     timelineEmpty: "No timeline for this note yet.", timelineBuild: "Update the note: timeline and full summary", timelineBuilding: "Updating…", timelineFailed: "Could not update it. Try again.", updated: "Note updated",
     cut: "Processed {done} of {total}.", cutUnknown: "Only the first {done} were processed.", processAll: "Process the whole recording",
     overview: "Overview", keyPoints: "Key points", decisions: "Decisions", openQuestions: "Open questions",
@@ -90,7 +91,7 @@ export const en = {
   },
   letter: { title: "Follow-up email", writing: "Writing…", openMail: "Open in email", write: "Write the email", again: "Write it again", failed: "Could not write it. Try again." },
   telegram: { profile: "Telegram", send: "Send to Telegram", connect: "Connect", waiting: "Press Start in Telegram, then come back", linked: "Telegram connected", off: "Disconnect", sending: "Sending…", sent: "Sent to Telegram", failed: "Could not send. Try again.", reconnect: "Connect Telegram again" },
-  ask: { title: "Ask about this conversation", placeholder: "Ask anything…", send: "Send", copy: "Copy", thinking: "Thinking…", error: "Could not answer. Try again." },
+  ask: { allTitle: "Ask all your notes", allSuggestions: ["What did we agree on recently?", "What tasks and deadlines were mentioned?", "What questions are still open?"], title: "Ask about this conversation", placeholder: "Ask anything…", send: "Send", copy: "Copy", thinking: "Thinking…", error: "Could not answer. Try again." },
   style: {
     title: "Summary style", own: "Write your own", ownPh: "Example: short bullets, decisions first, each task with owner and date",
     language: "Summary language", asRecorded: "As recorded", rewrite: "Rewrite the summary", rewriting: "Rewriting…", rewritten: "Summary rewritten", exampleOnly: "Your own format works on your own recordings", failed: "Could not rewrite. Try again.",
@@ -103,7 +104,7 @@ export const en = {
     },
   },
   share: {
-    title: "Share", copySummary: "Copy summary", copyTranscript: "Copy transcript", download: "Download Markdown",
+    title: "Share", copySummary: "Copy summary", copyTranscript: "Copy transcript", pdf: "Save as PDF", docx: "Download Word (DOCX)", savedFile: "File saved", download: "Download Markdown",
     followUp: "Draft a follow-up email", more: "More options",
     copied: "Copied", saved: "Saved as .md", failed: "Could not do that in this browser",
   },

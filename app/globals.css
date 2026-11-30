@@ -75,3 +75,17 @@
 @media (prefers-reduced-motion: reduce) {
   .wave-bar { animation: none; }
 }
+
+/* Друк нотатки у PDF: на аркуші лише блок #print, чорним по білому. */
+#print { display: none; }
+@media print {
+  html, body { height: auto !important; overflow: visible !important; background: white !important; }
+  body:has(> #print) > * { display: none !important; }
+  body > #print { display: block !important; color: black; color-scheme: light; font: 11pt/1.5 var(--font-body-face), system-ui, sans-serif; }
+  #print h1 { font-size: 18pt; font-weight: 800; margin-bottom: 4pt; }
+  #print h2 { font-size: 13pt; font-weight: 700; margin: 12pt 0 4pt; break-after: avoid; }
+  #print p { margin-bottom: 3pt; }
+  #print .li { padding-left: 12pt; text-indent: -9pt; }
+  #print .li::before { content: "• "; }
+  @page { margin: 18mm; }
+}

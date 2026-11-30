@@ -1,7 +1,7 @@
 "use client";
 // Стан у браузері (localStorage). Вхід і база - пізніший етап.
 import { useSyncExternalStore } from "react";
-import { templates, type Line, type Note, type OwnTask, type Template } from "./types";
+import { templates, type ChatMessage, type Line, type Note, type OwnTask, type Template } from "./types";
 
 // Запис, який ще не став нотаткою.
 export type Job = {
@@ -44,6 +44,7 @@ export type State = {
   ownTasks: OwnTask[]; // завдання, які людина додала сама
   telegram: { chat: number; sig: string; name: string } | null; // підключений чат
   telegramCode: string; // код, з яким людина пішла в Telegram
+  allChat: (ChatMessage & { sources?: string[] })[]; // «Спитати» по всіх нотатках; sources - id нотаток
   speakerNames: Record<string, string>; // "noteId:speakerId" -> ім'я
   speakerMerges: Record<string, string>; // "noteId:speakerId" -> speakerId, у який об'єднано
   whoSkipped: string[]; // "noteId:speakerId"
@@ -59,7 +60,7 @@ const KEY = "ltn_state_v1";
 const initial: State = {
   lang: "en", consent: false, quizDone: false, source: "", context: "", template: "meeting", recLang: "auto",
   profile: { name: "", avatar: "" }, terms: [],
-  firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], ownTasks: [], telegram: null, telegramCode: "", speakerNames: {}, speakerMerges: {},
+  firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], ownTasks: [], telegram: null, telegramCode: "", allChat: [], speakerNames: {}, speakerMerges: {},
   whoSkipped: [], signInDismissed: false, notes: [], trash: [], job: null, exampleStyle: "meeting:en", demo: false,
 };
 

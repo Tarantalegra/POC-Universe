@@ -21,6 +21,7 @@ import { Player, useAudio } from "./player";
 import { AddAudio } from "./add-audio";
 import { AskSheet, LetterSheet, type Message, ShareSheet, StyleSheet } from "./sheets";
 import { SpeakersSheet } from "./speakers-sheet";
+import { SummaryEditor } from "./summary-editor";
 import { Timeline } from "./timeline";
 import { Transcript } from "./transcript";
 import { useLocalAudio } from "./use-local-audio";
@@ -49,6 +50,7 @@ function NoteView({ note }: { note: Note }) {
   const [focus, setFocusAt] = useState(() => peekFocus(note.id));
   const [tab, setTab] = useState<Tab>(focus === undefined ? "summary" : "transcript");
   const [editing, setEditing] = useState<string>();
+  const [textEdit, setTextEdit] = useState(false);
   const now = useNow();
   useEffect(clearFocus, []);
   const [sheet, setSheet] = useState<null | "ask" | "style" | "share" | "speakers" | "letter" | "menu">(null);
@@ -181,7 +183,8 @@ function NoteView({ note }: { note: Note }) {
       </div>
 
       <div role="tabpanel">
-        {tab === "summary" && (
+        {tab === "summary" && textEdit && <SummaryEditor note={note} onDone={() => setTextEdit(false)} />}
+        {tab === "summary" && !textEdit && (
           <>
             {note.notes.custom && (
               <div className={cn(card, "mb-4 p-3.5")}>
@@ -225,11 +228,17 @@ function NoteView({ note }: { note: Note }) {
             {note.attribution && <p className="mt-3 text-xs text-mute">{note.attribution}</p>}
           </>
         )}
-        {tab === "transcript" && <Transcript note={note} audio={audio} hasAudio={Boolean(audioSrc)} addAudio={addAudio} focus={focus} />}
+        {tab === "transcript" && textEdit && (
+          <div className="mb-3 flex items-center justify-between gap-2 text-xs text-mute">
+            <span>{t.note.editLines}</span>
+            <button type="button" className={cn(btn.ghost, "min-h-10 w-auto text-sm")} onClick={() => setTextEdit(false)}>{t.note.editDone}</button>
+          </div>
+        )}
+        {tab === "transcript" && <Transcript textEdit={textEdit} note={note} audio={audio} hasAudio={Boolean(audioSrc)} addAudio={addAudio} focus={focus} />}
         {tab === "timeline" && <Timeline note={note} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />}
       </div>
 
-      <AskSheet note={note} open={sheet === "ask"} onClose={() => setSheet(null)} messages={messages} busy={busy} onAsk={ask} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />
+      <AskSheet suggestions={note.suggestions} open={sheet === "ask"} onClose={() => setSheet(null)} messages={messages} busy={busy} onAsk={ask} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />
       <StyleSheet note={note} open={sheet === "style"} onClose={() => setSheet(null)} onDone={() => setTab("summary")} />
       <ShareSheet note={note} open={sheet === "share"} onClose={() => setSheet(null)} onFollowUp={followUp} onDeleteAudio={audioSrc && !note.isExample ? () => {
           setSheet(null);
@@ -240,7 +249,12 @@ function NoteView({ note }: { note: Note }) {
       <SpeakersSheet note={note} open={sheet === "speakers"} onClose={() => setSheet(null)} audio={audio} hasAudio={Boolean(audioSrc)} addAudio={addAudio} />
       <LetterSheet title={note.title} open={sheet === "letter"} onClose={() => setSheet(null)} letter={letter} busy={writing} error={letterError} onWrite={note.isExample ? undefined : writeLetter} />
       <TaskEditor target={tasks.find((r) => r.key === editing)} onClose={() => setEditing(undefined)} />
-      <NoteMenu note={note.isExample ? undefined : note} open={sheet === "menu"} onClose={() => setSheet(null)} onDelete={() => router.replace("/notes")} />
+      <NoteMenu
+        onEdit={() => {
+          if (tab === "timeline") setTab("summary");
+          setTextEdit(true);
+        }}
+        note={note.isExample ? undefined : note} open={sheet === "menu"} onClose={() => setSheet(null)} onDelete={() => router.replace("/notes")} />
     </Screen>
   );
 }

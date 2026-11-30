@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Copy, Download, Mail, Send, Share2, VolumeX } from "lucide-react";
+import { Copy, Download, FileText, Mail, Printer, Send, Share2, VolumeX } from "lucide-react";
 import { cn } from "cn";
 import { btn, field, Pills, Sheet } from "@/components/app/kit";
 import { Markdown } from "@/components/app/markdown";
 import { useT, useToast } from "@/components/app/providers";
 import { TelegramShare } from "@/components/app/telegram";
+import { docx, download as save, fileName, noteBlocks, printPdf } from "@/lib/export";
 import { conversation, summaryMarkdown, transcriptText } from "@/lib/notes";
 import { Failure, postJson, type NotesResult } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
@@ -14,7 +15,7 @@ import { templates, type ChatMessage, type Note, type Suggestion, type Template 
 
 export type Message = ChatMessage;
 
-type AskProps = { note: Note; open: boolean; onClose: () => void; messages: Message[]; busy: boolean; onAsk: (q: Suggestion) => void; onSeek?: (sec: number) => void };
+type AskProps = { open: boolean; onClose: () => void; messages: Message[]; busy: boolean; onAsk: (q: Suggestion) => void; onSeek?: (sec: number) => void; suggestions?: Suggestion[]; title?: string; extra?: (m: Message) => React.ReactNode };
 
 function useCopy() {
   const t = useT();
@@ -25,11 +26,10 @@ function useCopy() {
       .then(() => toast(t.share.copied), () => toast(t.share.failed));
 }
 
-export function AskSheet({ note, open, onClose, messages, busy, onAsk, onSeek }: AskProps) {
+export function AskSheet({ open, onClose, messages, busy, onAsk, onSeek, suggestions = [], title, extra }: AskProps) {
   const t = useT();
   const [text, setText] = useState("");
   const latest = useRef<HTMLDivElement>(null);
-  const suggestions: Suggestion[] = note.suggestions ?? [];
   const lastQuestion = messages.findLastIndex((m) => m.role === "user");
   // Показуємо останнє питання зверху, щоб довга відповідь читалась з початку.
   useEffect(() => {
@@ -38,7 +38,7 @@ export function AskSheet({ note, open, onClose, messages, busy, onAsk, onSeek }:
   }, [open, messages.length]);
   const copy = useCopy();
   return (
-    <Sheet open={open} onClose={onClose} title={t.ask.title}>
+    <Sheet open={open} onClose={onClose} title={title ?? t.ask.title}>
       <div aria-live="polite">
         {messages.map((m, i) =>
           m.role === "user" ? (
@@ -47,8 +47,9 @@ export function AskSheet({ note, open, onClose, messages, busy, onAsk, onSeek }:
             </div>
           ) : (
             <div key={i} className="mb-2.5 rounded-[18px] border border-line bg-card2 px-3 py-2.5 text-[15px]">
-              <Markdown text={m.text} onSeek={onSeek} />
-              <button type="button" className="mt-1.5 flex items-center gap-1.5 py-1 text-xs font-semibold text-mute" onClick={() => copy(m.text.replace(/\*\*/g, ""))}>
+              <Markdown text={m.text.replace(/ ?\[#\d+(?:\s*,\s*#?\d+)*\]/g, "")} onSeek={onSeek} />
+              {extra?.(m)}
+              <button type="button" className="mt-1.5 flex items-center gap-1.5 py-1 text-xs font-semibold text-mute" onClick={() => copy(m.text.replace(/\*\*| ?\[#\d+(?:\s*,\s*#?\d+)*\]/g, ""))}>
                 <Copy className="size-3.5" /> {t.ask.copy}
               </button>
             </div>
@@ -153,11 +154,13 @@ export function ShareSheet({ note, open, onClose, onFollowUp, onDeleteAudio }: {
   const copy = useCopy();
 
   const download = () => {
-    const url = URL.createObjectURL(new Blob([summaryMarkdown(note, t)], { type: "text/markdown;charset=utf-8" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: `${note.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.md` });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    save(new Blob([summaryMarkdown(note, t)], { type: "text/markdown;charset=utf-8" }), `${fileName(note.title)}.md`);
     toast(t.share.saved);
+  };
+
+  const word = () => {
+    save(docx(noteBlocks(note, s, t)), `${fileName(note.title)}.docx`);
+    toast(t.share.savedFile);
   };
 
   const more = () => {
@@ -168,6 +171,8 @@ export function ShareSheet({ note, open, onClose, onFollowUp, onDeleteAudio }: {
   const rows = [
     { label: t.share.copySummary, Icon: Copy, run: () => copy(summaryMarkdown(note, t)) },
     { label: t.share.copyTranscript, Icon: Copy, run: () => copy(transcriptText(note, s, t)) },
+    { label: t.share.pdf, Icon: Printer, run: () => printPdf(noteBlocks(note, s, t), note.title) },
+    { label: t.share.docx, Icon: FileText, run: word },
     { label: t.share.download, Icon: Download, run: download },
     { label: t.share.followUp, Icon: Mail, run: onFollowUp },
     { label: t.share.more, Icon: Share2, run: more },

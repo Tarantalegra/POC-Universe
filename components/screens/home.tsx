@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Search, Trash2, X } from "lucide-react";
+import { Search, Sparkles, Trash2, X } from "lucide-react";
 import { cn } from "cn";
+import { AskAll } from "@/components/app/ask-all";
 import { Avatar } from "@/components/app/avatar";
 import { card, iconBtn, Logo, Screen } from "@/components/app/kit";
 import { LimitCard } from "@/components/app/limit-card";
@@ -22,6 +23,7 @@ export function Home() {
   const s = useStore();
   const toast = useToast();
   const [query, setQuery] = useState("");
+  const [asking, setAsking] = useState(false);
   // id лишається й після закриття, щоб меню не порожніло під час анімації.
   const [menu, setMenu] = useState({ id: "", open: false });
   const q = query.trim().toLowerCase();
@@ -43,6 +45,9 @@ export function Home() {
       <div className="flex gap-1.5">
         <span className="rounded-full border border-brand bg-brand px-3.5 py-2 text-sm font-semibold text-on-brand">{t.home.all}</span>
         <Link href="/tasks" className="rounded-full border border-line bg-card px-3.5 py-2 text-sm font-semibold">{tpl(t.home.tasks, { n: openTaskCount(s) })}</Link>
+        <button type="button" onClick={() => setAsking(true)} className="ml-auto flex items-center gap-1.5 rounded-full border border-brand bg-brand-dim px-3.5 py-2 text-sm font-semibold text-brand">
+          <Sparkles className="size-4" /> {t.home.askAll}
+        </button>
       </div>
       <LimitCard className="mt-2.5 md:hidden" />
       {s.job && (
@@ -68,6 +73,7 @@ export function Home() {
         ))}
       </ul>
       {!found.length && <p className="mt-6 text-center text-sm text-mute">{t.home.empty}</p>}
+      <AskAll open={asking} onClose={() => setAsking(false)} />
       <NoteMenu note={s.notes.find((n) => n.id === menu.id)} open={menu.open} onClose={() => setMenu((m) => ({ ...m, open: false }))} />
     </Screen>
   );

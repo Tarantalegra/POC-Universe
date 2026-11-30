@@ -71,6 +71,30 @@ function WhoCard({ note, audio, hasAudio, addAudio }: { note: Note; audio: Audio
   );
 }
 
+// Правка однієї репліки. Час слів старого тексту більше не пасує.
+function LineEditor({ note, index, onDone }: { note: Note; index: number; onDone: () => void }) {
+  const t = useT();
+  const [text, setText] = useState(note.transcript[index].text);
+  return (
+    <form
+      className="grid gap-1.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const next = text.trim();
+        if (next && next !== note.transcript[index].text)
+          setState((s) => ({ notes: s.notes.map((n) => (n.id === note.id ? { ...n, transcript: n.transcript.map((l, i) => (i === index ? { speaker: l.speaker, start: l.start, end: l.end, text: next } : l)) } : n)) }));
+        onDone();
+      }}
+    >
+      <textarea autoFocus aria-label={t.note.lineText} className={`${field} field-sizing-content min-h-16 text-[15px]`} value={text} onChange={(e) => setText(e.target.value)} />
+      <div className="flex gap-3 text-sm">
+        <button type="submit" className="py-1 font-bold text-brand">{t.common.save}</button>
+        <button type="button" className="py-1 text-mute" onClick={onDone}>{t.common.cancel}</button>
+      </div>
+    </form>
+  );
+}
+
 function SpeakerDialog({ note, id, onClose }: { note: Note; id: string; onClose: () => void }) {
   const t = useT();
   const s = useStore();
@@ -120,10 +144,11 @@ function SpeakerDialog({ note, id, onClose }: { note: Note; id: string; onClose:
   );
 }
 
-export function Transcript({ note, audio, hasAudio, addAudio, focus }: { note: Note; audio: Audio; hasAudio: boolean; addAudio?: React.ReactNode; focus?: number }) {
+export function Transcript({ note, audio, hasAudio, addAudio, focus, textEdit }: { note: Note; audio: Audio; hasAudio: boolean; addAudio?: React.ReactNode; focus?: number; textEdit?: boolean }) {
   const t = useT();
   const s = useStore();
   const [editing, setEditing] = useState<string | null>(null);
+  const [line, setLine] = useState<number | null>(null);
   const words = useWords(note.transcript);
   const list = useRef<HTMLUListElement>(null);
   const touched = useRef(0);
@@ -153,26 +178,31 @@ export function Transcript({ note, audio, hasAudio, addAudio, focus }: { note: N
       <WhoCard note={note} audio={audio} hasAudio={hasAudio} addAudio={addAudio} />
       {note.attribution && <p className="mb-2.5 text-xs text-mute">{note.attribution}</p>}
       <ul ref={list} onWheel={() => (touched.current = Date.now())} onTouchMove={() => (touched.current = Date.now())}>
-        {note.transcript.map((line, i) => {
-          const id = resolveSpeaker(note, line.speaker, s);
+        {note.transcript.map((row, i) => {
+          const id = resolveSpeaker(note, row.speaker, s);
           return (
             <li key={i} className={cn("mb-3 flex gap-2.5 text-[15px]", i === focused && "rounded-lg ring-2 ring-brand ring-offset-4 ring-offset-app")}>
               <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold text-app")} style={{ background: colorOf(note, id) }}>
                 {speakerName(note, id, s, t) === tpl(t.note.speaker, { id }) ? id : speakerName(note, id, s, t).slice(0, 1).toUpperCase()}
               </span>
-              <div>
+              <div className="flex-1">
                 <button type="button" className="text-[13px] font-bold" onClick={() => setEditing(id)} title={t.note.editSpeaker}>
                   {speakerName(note, id, s, t)}
                 </button>
                 <button
                   type="button"
                   disabled={!hasAudio}
-                  onClick={() => audio.playFrom(line.start)}
-                  aria-label={`${t.note.play} ${fmtTime(line.start)}`}
+                  onClick={() => audio.playFrom(row.start)}
+                  aria-label={`${t.note.play} ${fmtTime(row.start)}`}
                   className="ml-1.5 text-[13px] tabular-nums text-mute underline-offset-2 enabled:underline"
                 >
-                  {fmtTime(line.start)}
+                  {fmtTime(row.start)}
                 </button>
+                {textEdit && line === i ? (
+                  <LineEditor note={note} index={i} onDone={() => setLine(null)} />
+                ) : textEdit ? (
+                  <button type="button" className="block w-full rounded-lg border border-dashed border-line px-2 py-1 text-left" onClick={() => setLine(i)}>{row.text}</button>
+                ) : (
                 <SpokenText
                   words={words[i].words}
                   times={words[i].times}
@@ -180,6 +210,7 @@ export function Transcript({ note, audio, hasAudio, addAudio, focus }: { note: N
                   current={i === active}
                   onSeek={hasAudio ? seek : undefined}
                 />
+                )}
               </div>
             </li>
           );

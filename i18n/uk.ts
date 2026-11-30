@@ -21,7 +21,7 @@ export const uk: Dictionary = {
   },
   templates: { meeting: "Зустріч", lecture: "Лекція", interview: "Інтерв'ю", call: "Дзвінок або голосова", recap: "Коротко" },
   home: {
-    title: "Мої нотатки", search: "Пошук нотаток", all: "Усі", tasks: "Завдання · {n}", pro: "PRO",
+    title: "Мої нотатки", search: "Пошук нотаток", all: "Усі", tasks: "Завдання · {n}", pro: "PRO", askAll: "Спитати",
     saveTitle: "Збережи нотатки на всіх пристроях", signIn: "Увійти", dismiss: "Сховати",
     empty: "Нічого не знайдено", example: "Приклад", speakers: "Спікерів: {n}",
     unfinished: "Незавершений запис", makeNotes: "Зробити нотатки", discard: "Видалити",
@@ -78,6 +78,7 @@ export const uk: Dictionary = {
     notFound: "Цієї нотатки немає на цьому пристрої", toNotes: "До моїх нотаток",
     speakers: "Спікерів: {n}", context: "Контекст", ask: "Спитати", style: "Стиль", spk: "Спікери", followUp: "Лист",
     summary: "Підсумок", timeline: "Хід розмови", transcript: "Розшифровка", tasks: "Завдання",
+    editText: "Редагувати текст", editHint: "У списках - по одному пункту в рядку.", editLines: "Натисни на репліку, щоб виправити.", editDone: "Готово", lineText: "Текст репліки",
     timelineEmpty: "Ходу розмови для цієї нотатки ще немає.", timelineBuild: "Оновити нотатку: хід розмови й повний підсумок", timelineBuilding: "Оновлюємо…", timelineFailed: "Не вдалося оновити. Спробуй ще.", updated: "Нотатку оновлено",
     cut: "Оброблено {done} з {total}.", cutUnknown: "Оброблено лише перші {done}.", processAll: "Обробити повністю",
     overview: "Огляд", keyPoints: "Головне", decisions: "Рішення", openQuestions: "Відкриті питання",
@@ -90,7 +91,7 @@ export const uk: Dictionary = {
   },
   letter: { title: "Лист після зустрічі", writing: "Пишемо…", openMail: "Відкрити в пошті", write: "Написати лист", again: "Написати заново", failed: "Не вдалося написати. Спробуй ще." },
   telegram: { profile: "Telegram", send: "Надіслати в Telegram", connect: "Підключити", waiting: "Натисни Start у Telegram і повернись", linked: "Telegram підключено", off: "Відключити", sending: "Надсилаємо…", sent: "Надіслано в Telegram", failed: "Не вдалося надіслати. Спробуй ще.", reconnect: "Підключи Telegram ще раз" },
-  ask: { title: "Спитати про цю розмову", placeholder: "Спитай будь-що…", send: "Надіслати", copy: "Копіювати", thinking: "Думаю…", error: "Не вдалося відповісти. Спробуй ще." },
+  ask: { allTitle: "Спитати по всіх нотатках", allSuggestions: ["Про що ми нещодавно домовились?", "Які завдання й строки звучали?", "Які питання ще відкриті?"], title: "Спитати про цю розмову", placeholder: "Спитай будь-що…", send: "Надіслати", copy: "Копіювати", thinking: "Думаю…", error: "Не вдалося відповісти. Спробуй ще." },
   style: {
     title: "Стиль підсумку", own: "Написати свій", ownPh: "Наприклад: короткі пункти, спершу рішення, кожне завдання з відповідальним і датою",
     language: "Мова підсумку", asRecorded: "Як у записі", rewrite: "Переписати підсумок", rewriting: "Переписуємо…", rewritten: "Підсумок переписано", exampleOnly: "Свій формат працює з твоїми записами", failed: "Не вдалося переписати. Спробуй ще.",
@@ -103,7 +104,7 @@ export const uk: Dictionary = {
     },
   },
   share: {
-    title: "Поділитися", copySummary: "Копіювати підсумок", copyTranscript: "Копіювати розшифровку", download: "Завантажити Markdown",
+    title: "Поділитися", copySummary: "Копіювати підсумок", copyTranscript: "Копіювати розшифровку", pdf: "Зберегти як PDF", docx: "Завантажити Word (DOCX)", savedFile: "Файл збережено", download: "Завантажити Markdown",
     followUp: "Лист після зустрічі", more: "Інші варіанти",
     copied: "Скопійовано", saved: "Збережено як .md", failed: "У цьому браузері не вийшло",
   },
