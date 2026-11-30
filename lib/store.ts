@@ -29,6 +29,9 @@ export type Job = {
 
 export type State = {
   lang: "en" | "uk";
+  langPicked: boolean; // мову обрано на першому екрані чи в профілі
+  sounds: boolean; // звук краплі
+  sourceAsked: boolean; // «звідки ти про нас знаєш» уже показували
   consent: boolean;
   quizDone: boolean;
   source: string;
@@ -58,7 +61,7 @@ export type State = {
 
 const KEY = "ltn_state_v1";
 const initial: State = {
-  lang: "en", consent: false, quizDone: false, source: "", context: "", template: "meeting", recLang: "auto",
+  lang: "en", langPicked: false, sounds: true, sourceAsked: false, consent: false, quizDone: false, source: "", context: "", template: "meeting", recLang: "auto",
   profile: { name: "", avatar: "" }, terms: [],
   firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], ownTasks: [], telegram: null, telegramCode: "", allChat: [], speakerNames: {}, speakerMerges: {},
   whoSkipped: [], signInDismissed: false, notes: [], trash: [], job: null, exampleStyle: "meeting:en", demo: false,

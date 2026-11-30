@@ -2,8 +2,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { cn } from "cn";
 import { btn, Pills, Screen, TopBar } from "@/components/app/kit";
+import { listItem } from "@/components/app/motion";
 import { useNow, useT } from "@/components/app/providers";
 import { TabBar } from "@/components/app/shell";
 import { TaskEditor } from "@/components/app/task-editor";
@@ -49,16 +52,20 @@ export function Tasks() {
       <button type="button" className={cn(btn.ghost, "mb-3 min-h-11 shrink-0 text-sm")} onClick={() => setEditing(null)}>
         <Plus className="size-4" /> {t.tasks.add}
       </button>
-      {rows.map((r) => (
-        <TaskItem
-          key={r.key}
-          row={r}
-          overdue={isOverdue(r, today)}
-          from={r.note ? `${tpl(t.tasks.from, { t: r.note.title })}${r.item.at === undefined ? "" : ` · ${fmtTime(r.item.at)}`}` : undefined}
-          onOpen={() => open(r)}
-          onEdit={r.note?.isExample ? undefined : () => setEditing(r.key)}
-        />
-      ))}
+      {/* Зміна фільтра міняє список одразу; виконане чи видалене зникає плавно. */}
+      <AnimatePresence key={`${filter}:${mine}`} mode="popLayout" initial={false}>
+        {rows.map((r) => (
+          <m.div key={r.key} {...listItem}>
+            <TaskItem
+              row={r}
+              overdue={isOverdue(r, today)}
+              from={r.note ? `${tpl(t.tasks.from, { t: r.note.title })}${r.item.at === undefined ? "" : ` · ${fmtTime(r.item.at)}`}` : undefined}
+              onOpen={() => open(r)}
+              onEdit={r.note?.isExample ? undefined : () => setEditing(r.key)}
+            />
+          </m.div>
+        ))}
+      </AnimatePresence>
       {!rows.length && <p className="mt-6 text-center text-sm text-mute">{t.tasks.empty}</p>}
       <TaskEditor target={editing === null ? null : editRow} onClose={() => setEditing(undefined)} />
     </Screen>

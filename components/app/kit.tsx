@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import * as m from "motion/react-m";
 import { useCallback, useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "cn";
@@ -31,13 +32,14 @@ export function Screen({ children, footer, className }: { children: React.ReactN
   }, []);
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div
+      <m.div
+        layoutScroll
         data-scroll
-        className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pt-[calc(14px+env(safe-area-inset-top,0px))] pb-[calc(24px+env(safe-area-inset-bottom,0px))]", className)}
+        className={cn("relative flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pt-[calc(14px+env(safe-area-inset-top,0px))] pb-[calc(24px+env(safe-area-inset-bottom,0px))]", className)}
         style={footer ? { paddingBottom: under + 24, scrollPaddingBottom: under + 8 } : undefined}
       >
         {children}
-      </div>
+      </m.div>
       {footer && (
         <div ref={measure} className="absolute inset-x-0 bottom-0 z-20">
           {footer}
@@ -121,7 +123,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
             <X className="size-4" />
           </DrawerClose>
         </div>
-        <div className={cn("sheet-body min-h-0 overflow-y-auto px-[18px] text-base", footer ? "pb-3" : "pb-[calc(24px+env(safe-area-inset-bottom,0px))]")}>{children}</div>
+        <m.div layoutScroll className={cn("sheet-body min-h-0 overflow-y-auto px-[18px] text-base", footer ? "pb-3" : "pb-[calc(24px+env(safe-area-inset-bottom,0px))]")}>{children}</m.div>
         {footer && <div className="shrink-0 border-t border-line px-[18px] pt-3 pb-[calc(14px+env(safe-area-inset-bottom,0px))]">{footer}</div>}
       </DrawerContent>
     </Drawer>

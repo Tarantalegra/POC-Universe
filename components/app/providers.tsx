@@ -1,9 +1,13 @@
 "use client";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { en, type Dictionary } from "@/i18n/en";
 import { uk } from "@/i18n/uk";
+import { unlockSound } from "@/lib/sound";
 import { setState, useStore } from "@/lib/store";
 import { purgeTrash } from "@/lib/trash";
+import { Motion } from "./motion";
 
 const dictionaries: Record<"en" | "uk", Dictionary> = { en, uk };
 
@@ -74,16 +78,19 @@ export function Providers({ children }: { children: React.ReactNode }) {
     document.addEventListener("touchstart", noop, { passive: true });
     return () => document.removeEventListener("touchstart", noop);
   }, []);
+  useEffect(unlockSound, []);
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
   const value = useMemo(() => show, [show]);
   return (
     <ToastContext.Provider value={value}>
+    <Motion>
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(7rem+env(safe-area-inset-bottom,0px))] z-[100] mx-auto flex max-w-[420px] justify-center px-4">
+        <AnimatePresence>
         {toast && (
-          <div className="flex w-full items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-sm font-semibold text-app shadow-xl">
+          <m.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12, transition: { duration: 0.25 } }} className="flex w-full items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-sm font-semibold text-app shadow-xl">
             <span>{toast.text}</span>
             {toast.action && (
               <button
@@ -97,9 +104,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 {toast.action.label}
               </button>
             )}
-          </div>
+          </m.div>
         )}
+        </AnimatePresence>
       </div>
+    </Motion>
     </ToastContext.Provider>
   );
 }

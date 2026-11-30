@@ -30,14 +30,6 @@ export function Quiz() {
           </button>
         ))}
       </div>
-      <p className="mt-4 mb-2 font-bold">{t.quiz.q2}</p>
-      <div className="grid grid-cols-2 gap-2">
-        {Object.entries(t.quiz.sources).map(([v, label]) => (
-          <button key={v} type="button" aria-pressed={s.source === v} className={option(s.source === v)} onClick={() => setState({ source: v })}>
-            {label}
-          </button>
-        ))}
-      </div>
       <div className="mt-auto pt-5">
         <button type="button" className={btn.primary} onClick={finish}>{t.common.cont}</button>
       </div>

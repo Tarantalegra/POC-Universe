@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Search, Sparkles, Trash2, X } from "lucide-react";
+import { AnimatePresence } from "motion/react";
 import { cn } from "cn";
 import { AskAll } from "@/components/app/ask-all";
 import { Avatar } from "@/components/app/avatar";
@@ -68,10 +69,13 @@ export function Home() {
           <button type="button" className="p-1 text-mute" aria-label={t.home.dismiss} onClick={() => setState({ signInDismissed: true })}><X className="size-4" /></button>
         </div>
       )}
-      <ul className="mt-3 grid gap-2.5">
-        {found.map((n) => (
-          <NoteCard key={n.id} note={n} onMenu={n.isExample ? undefined : () => setMenu({ id: n.id, open: true })} />
-        ))}
+      <ul className="relative mt-3 grid gap-2.5">
+        {/* Під час пошуку список міняється одразу; видалена картка зникає плавно. */}
+        <AnimatePresence key={q} mode="popLayout" initial={false}>
+          {found.map((n) => (
+            <NoteCard key={n.id} note={n} onMenu={n.isExample ? undefined : () => setMenu({ id: n.id, open: true })} />
+          ))}
+        </AnimatePresence>
       </ul>
       {!found.length && <p className="mt-6 text-center text-sm text-mute">{t.home.empty}</p>}
       <AskAll open={asking} onClose={() => setAsking(false)} />

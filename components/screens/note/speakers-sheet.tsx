@@ -2,7 +2,10 @@
 // Усі спікери в одному місці: послухати зразок, назвати, об'єднати.
 import { useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { card, field, Sheet } from "@/components/app/kit";
+import { listItem } from "@/components/app/motion";
 import { useT, useToast } from "@/components/app/providers";
 import { fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers, speakerLines, speakerName } from "@/lib/notes";
@@ -23,6 +26,9 @@ export function SpeakersSheet({ note, open, onClose, audio, hasAudio, addAudio }
   return (
     <Sheet open={open} onClose={onClose} title={t.note.spk}>
       {addAudio && <div className="mb-3">{addAudio}</div>}
+      {/* Об'єднаний спікер зникає, решта переїжджають на його місце. */}
+      <div className="relative">
+      <AnimatePresence mode="popLayout" initial={false}>
       {speakers.map(({ id }) => {
         const lines = speakerLines(note, id, s);
         const longest = [...lines].sort((a, b) => b.text.length - a.text.length)[0];
@@ -30,7 +36,7 @@ export function SpeakersSheet({ note, open, onClose, audio, hasAudio, addAudio }
         const playing = audio.playing && sample === id;
         const name = speakerName(note, id, s, t);
         return (
-          <div key={id} className={`${card} mb-2.5 bg-app p-3`}>
+          <m.div key={id} {...listItem} className={`${card} mb-2.5 bg-app p-3`}>
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
@@ -66,7 +72,7 @@ export function SpeakersSheet({ note, open, onClose, audio, hasAudio, addAudio }
               )}
             </div>
             {merging === id && (
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
+              <m.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mt-1.5 flex flex-wrap gap-1.5">
                 {speakers.filter((o) => o.id !== id).map((o) => (
                   <button
                     key={o.id}
@@ -81,11 +87,13 @@ export function SpeakersSheet({ note, open, onClose, audio, hasAudio, addAudio }
                     {speakerName(note, o.id, s, t)}
                   </button>
                 ))}
-              </div>
+              </m.div>
             )}
-          </div>
+          </m.div>
         );
       })}
+      </AnimatePresence>
+      </div>
     </Sheet>
   );
 }

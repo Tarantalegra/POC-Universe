@@ -8,6 +8,7 @@ import { btn, card, Screen } from "@/components/app/kit";
 import { useHydrated, useT } from "@/components/app/providers";
 import { readAudio } from "@/lib/idb";
 import { discardJob, processJob } from "@/lib/pipeline";
+import { drop } from "@/lib/sound";
 import { useStore } from "@/lib/store";
 
 export function Processing() {
@@ -35,6 +36,7 @@ export function Processing() {
     processJob(jobId).then(
       (noteId) => {
         finished.current = true;
+        drop();
         router.replace(`/notes/${noteId}`);
       },
       () => setAttempt(0),

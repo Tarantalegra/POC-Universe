@@ -13,6 +13,7 @@ import { guard } from "@/config";
 import { fmtTime } from "@/lib/format";
 import { deleteAudio, keepStorage, saveChunk } from "@/lib/idb";
 import { limitView, startOfRecording } from "@/lib/limits";
+import { drop } from "@/lib/sound";
 import { getState, setState, useStore, type Job } from "@/lib/store";
 
 const waveHeights = Array.from({ length: 30 }, (_, i) => Math.round(16 + Math.abs(Math.sin(i * 1.7)) * 60));
@@ -157,6 +158,7 @@ export function RecordScreen() {
           return router.replace("/notes");
         }
         patchJob(id, { status: "ready", durationSec: duration });
+        drop();
         router.replace(after === "paywall" ? "/paywall?why=limit" : "/processing");
       };
 

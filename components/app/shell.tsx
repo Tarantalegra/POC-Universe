@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CheckSquare, ListMusic, Mic, User } from "lucide-react";
 import { cn } from "cn";
+import { drop } from "@/lib/sound";
 import { btn, Logo } from "./kit";
 import { LimitCard } from "./limit-card";
 import { useNewNote } from "./new-note";
@@ -53,7 +54,7 @@ export function TabBar() {
   const path = usePathname();
   const newNote = useNewNote();
   const tab = (href: string, label: string, Icon: typeof User) => (
-    <Link href={href} aria-current={path === href ? "page" : undefined} className={cn("grid min-h-11 content-center justify-items-center gap-0.5 text-xs font-semibold", path === href ? "text-brand" : "text-mute")}>
+    <Link href={href} onClick={() => path !== href && drop()} aria-current={path === href ? "page" : undefined} className={cn("grid min-h-11 content-center justify-items-center gap-0.5 text-xs font-semibold", path === href ? "text-brand" : "text-mute")}>
       <Icon className="size-[22px]" />
       {label}
     </Link>

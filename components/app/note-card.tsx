@@ -1,19 +1,21 @@
 "use client";
 // Картка нотатки в списку: «…», правий клік і довге натискання відкривають те саме меню.
-import { useRef } from "react";
+import { type Ref, useRef } from "react";
 import Link from "next/link";
 import { Ellipsis } from "lucide-react";
+import * as m from "motion/react-m";
 import { cn } from "cn";
 import { fmtDate, fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers } from "@/lib/notes";
 import { useStore } from "@/lib/store";
 import type { Note } from "@/lib/types";
 import { card, Tag } from "./kit";
+import { listItem } from "./motion";
 import { useT } from "./providers";
 
 const HOLD_MS = 500;
 
-export function NoteCard({ note, onMenu }: { note: Note; onMenu?: () => void }) {
+export function NoteCard({ note, onMenu, ref }: { note: Note; onMenu?: () => void; ref?: Ref<HTMLLIElement> }) {
   const t = useT();
   const s = useStore();
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
@@ -23,7 +25,9 @@ export function NoteCard({ note, onMenu }: { note: Note; onMenu?: () => void }) 
     hold.current = null;
   };
   return (
-    <li
+    <m.li
+      ref={ref}
+      {...listItem}
       className="relative"
       onContextMenu={
         onMenu &&
@@ -72,6 +76,6 @@ export function NoteCard({ note, onMenu }: { note: Note; onMenu?: () => void }) 
           <Ellipsis className="size-5" />
         </button>
       )}
-    </li>
+    </m.li>
   );
 }
