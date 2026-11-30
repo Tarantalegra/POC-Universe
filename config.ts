@@ -13,7 +13,7 @@ export const pricing = {
 };
 
 // Ще не збудовано: кнопки сховані, доки не з'явиться сама функція.
-export const features = { google: false, telegram: false };
+export const features = { google: false };
 
 export const uploadFormats = ["MP3", "M4A", "WAV", "MP4", "MOV"];
 
@@ -25,7 +25,7 @@ export const guard = {
   maxAudioMin: 120, // довший запис обрізається при розшифровці
   maxDirectBytes: 4_000_000, // менші файли йдуть прямо в /api/transcribe, більші - через Blob
   maxFileBytes: 200_000_000,
-  perHour: { transcribe: 12, notes: 30, chat: 60, upload: 12 }, // на одну IP-адресу
+  perHour: { transcribe: 12, notes: 30, chat: 60, upload: 12, telegramLink: 200, telegramSend: 20 }, // на одну IP-адресу
 };
 
 export const models = {

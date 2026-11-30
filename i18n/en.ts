@@ -89,6 +89,7 @@ export const en = {
     speaker: "Speaker {id}", editSpeaker: "Edit speaker", rename: "Name", merge: "Merge with", merged: "Speakers merged",
   },
   letter: { title: "Follow-up email", writing: "Writing…", openMail: "Open in email", write: "Write the email", again: "Write it again", failed: "Could not write it. Try again." },
+  telegram: { profile: "Telegram", send: "Send to Telegram", connect: "Connect", waiting: "Press Start in Telegram, then come back", linked: "Telegram connected", off: "Disconnect", sending: "Sending…", sent: "Sent to Telegram", failed: "Could not send. Try again.", reconnect: "Connect Telegram again" },
   ask: { title: "Ask about this conversation", placeholder: "Ask anything…", send: "Send", copy: "Copy", thinking: "Thinking…", error: "Could not answer. Try again." },
   style: {
     title: "Summary style", own: "Write your own", ownPh: "Example: short bullets, decisions first, each task with owner and date",
@@ -103,7 +104,7 @@ export const en = {
   },
   share: {
     title: "Share", copySummary: "Copy summary", copyTranscript: "Copy transcript", download: "Download Markdown",
-    telegram: "Send to Telegram", followUp: "Draft a follow-up email", more: "More options",
+    followUp: "Draft a follow-up email", more: "More options",
     copied: "Copied", saved: "Saved as .md", failed: "Could not do that in this browser",
   },
   paywall: {
@@ -121,7 +122,7 @@ export const en = {
     dictionary: "My dictionary", termPh: "A name or term, e.g. Figma", termAdd: "Add", termRemove: "Remove {term}", dictionaryHint: "Names and terms are sent to speech recognition with every recording, so they are spelled right.",
     title: "Profile", saveText: "Optional. Without signing in, notes stay in this browser.", google: "Continue with Google",
     upgrade: "Upgrade to Pro", general: "General", appLang: "App language", recLang: "Recording language", recLangValue: "Auto, per recording",
-    telegram: "Send summaries to Telegram", connect: "Connect", privacy: "Privacy", audioDeleted: "Audio is deleted from our servers after processing; a copy stays only on your device",
+    privacy: "Privacy", audioDeleted: "Audio is deleted from our servers after processing; a copy stays only on your device",
     local: "Notes stay in this browser", deleteAll: "Delete all my data",
     deleteAsk: "Delete all notes and settings from this browser?", deleteYes: "Delete", deleted: "All data deleted from this browser",
   },

@@ -42,6 +42,8 @@ export type State = {
   usedSec: number;
   doneTasks: string[];
   ownTasks: OwnTask[]; // завдання, які людина додала сама
+  telegram: { chat: number; sig: string; name: string } | null; // підключений чат
+  telegramCode: string; // код, з яким людина пішла в Telegram
   speakerNames: Record<string, string>; // "noteId:speakerId" -> ім'я
   speakerMerges: Record<string, string>; // "noteId:speakerId" -> speakerId, у який об'єднано
   whoSkipped: string[]; // "noteId:speakerId"
@@ -57,7 +59,7 @@ const KEY = "ltn_state_v1";
 const initial: State = {
   lang: "en", consent: false, quizDone: false, source: "", context: "", template: "meeting", recLang: "auto",
   profile: { name: "", avatar: "" }, terms: [],
-  firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], ownTasks: [], speakerNames: {}, speakerMerges: {},
+  firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], ownTasks: [], telegram: null, telegramCode: "", speakerNames: {}, speakerMerges: {},
   whoSkipped: [], signInDismissed: false, notes: [], trash: [], job: null, exampleStyle: "meeting:en", demo: false,
 };
 

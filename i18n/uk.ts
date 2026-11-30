@@ -89,6 +89,7 @@ export const uk: Dictionary = {
     speaker: "Спікер {id}", editSpeaker: "Змінити спікера", rename: "Ім'я", merge: "Об'єднати з", merged: "Спікерів об'єднано",
   },
   letter: { title: "Лист після зустрічі", writing: "Пишемо…", openMail: "Відкрити в пошті", write: "Написати лист", again: "Написати заново", failed: "Не вдалося написати. Спробуй ще." },
+  telegram: { profile: "Telegram", send: "Надіслати в Telegram", connect: "Підключити", waiting: "Натисни Start у Telegram і повернись", linked: "Telegram підключено", off: "Відключити", sending: "Надсилаємо…", sent: "Надіслано в Telegram", failed: "Не вдалося надіслати. Спробуй ще.", reconnect: "Підключи Telegram ще раз" },
   ask: { title: "Спитати про цю розмову", placeholder: "Спитай будь-що…", send: "Надіслати", copy: "Копіювати", thinking: "Думаю…", error: "Не вдалося відповісти. Спробуй ще." },
   style: {
     title: "Стиль підсумку", own: "Написати свій", ownPh: "Наприклад: короткі пункти, спершу рішення, кожне завдання з відповідальним і датою",
@@ -103,7 +104,7 @@ export const uk: Dictionary = {
   },
   share: {
     title: "Поділитися", copySummary: "Копіювати підсумок", copyTranscript: "Копіювати розшифровку", download: "Завантажити Markdown",
-    telegram: "Надіслати в Telegram", followUp: "Лист після зустрічі", more: "Інші варіанти",
+    followUp: "Лист після зустрічі", more: "Інші варіанти",
     copied: "Скопійовано", saved: "Збережено як .md", failed: "У цьому браузері не вийшло",
   },
   paywall: {
@@ -121,7 +122,7 @@ export const uk: Dictionary = {
     dictionary: "Мій словник", termPh: "Ім'я або термін, напр. Figma", termAdd: "Додати", termRemove: "Прибрати {term}", dictionaryHint: "Імена й терміни йдуть у розпізнавання з кожним записом, щоб писалися правильно.",
     title: "Профіль", saveText: "Необов'язково. Без входу нотатки лишаються в цьому браузері.", google: "Увійти через Google",
     upgrade: "Перейти на Pro", general: "Загальне", appLang: "Мова застосунку", recLang: "Мова запису", recLangValue: "Авто, для кожного запису",
-    telegram: "Надсилати підсумки в Telegram", connect: "Підключити", privacy: "Приватність", audioDeleted: "Аудіо видаляємо з наших серверів після обробки; копія лишається лише на твоєму пристрої",
+    privacy: "Приватність", audioDeleted: "Аудіо видаляємо з наших серверів після обробки; копія лишається лише на твоєму пристрої",
     local: "Нотатки лишаються в цьому браузері", deleteAll: "Видалити всі мої дані",
     deleteAsk: "Видалити всі нотатки й налаштування з цього браузера?", deleteYes: "Видалити", deleted: "Усі дані видалено з цього браузера",
   },

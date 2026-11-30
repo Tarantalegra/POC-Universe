@@ -5,6 +5,7 @@ import { cn } from "cn";
 import { btn, field, Pills, Sheet } from "@/components/app/kit";
 import { Markdown } from "@/components/app/markdown";
 import { useT, useToast } from "@/components/app/providers";
+import { TelegramShare } from "@/components/app/telegram";
 import { conversation, summaryMarkdown, transcriptText } from "@/lib/notes";
 import { Failure, postJson, type NotesResult } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
@@ -174,6 +175,8 @@ export function ShareSheet({ note, open, onClose, onFollowUp, onDeleteAudio }: {
   ];
   return (
     <Sheet open={open} onClose={onClose} title={t.share.title}>
+      {/* Простий текст: Telegram не показує Markdown-заголовків. */}
+      {open && <TelegramShare text={() => summaryMarkdown(note, t).replace(/^#{1,6} /gm, "").replace(/\*\*/g, "")} />}
       {rows.map(({ label, Icon, run }) => (
         <button key={label} type="button" onClick={run} className="flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-[15px]">
           <Icon className="size-5 text-brand" /> {label}

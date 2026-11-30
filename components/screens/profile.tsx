@@ -2,12 +2,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Languages, Mic, Send, Trash2 } from "lucide-react";
+import { Check, Languages, Mic, Trash2 } from "lucide-react";
 import { cn } from "cn";
 import { btn, card, Screen, TopBar } from "@/components/app/kit";
 import { LimitCard } from "@/components/app/limit-card";
 import { useT, useToast } from "@/components/app/providers";
 import { TabBar } from "@/components/app/shell";
+import { TelegramProfile } from "@/components/app/telegram";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { features } from "@/config";
 import { clearAudio } from "@/lib/idb";
@@ -51,12 +52,7 @@ export function Profile() {
         <Mic className="size-5 text-brand" /> {p.recLang}
         <span className="ml-auto text-right text-[13px] text-mute">{p.recLangValue}</span>
       </div>
-      {features.telegram && (
-        <button type="button" className={row} onClick={() => toast(t.common.later)}>
-          <Send className="size-5 text-brand" /> {p.telegram}
-          <span className="ml-auto text-[13px] text-mute">{p.connect}</span>
-        </button>
-      )}
+      <TelegramProfile />
       <h2 className={group}>{p.privacy}</h2>
       <div className={row}><Check className="size-5 shrink-0 text-brand" /> {p.audioDeleted}</div>
       <div className={row}><Check className="size-5 shrink-0 text-brand" /> {p.local}</div>
