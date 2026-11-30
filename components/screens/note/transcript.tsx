@@ -20,10 +20,10 @@ const countUpTo = (times: number[], time: number) => {
   return n;
 };
 
-const colorOf = (note: Note, id: string) => brand.speakerColors[Math.max(0, note.speakers.findIndex((s) => s.id === id)) % brand.speakerColors.length];
-const saveName = (noteId: string, id: string, name: string) => setState((s) => ({ speakerNames: { ...s.speakerNames, [`${noteId}:${id}`]: name } }));
+export const colorOf = (note: Note, id: string) => brand.speakerColors[Math.max(0, note.speakers.findIndex((s) => s.id === id)) % brand.speakerColors.length];
+export const saveName = (noteId: string, id: string, name: string) => setState((s) => ({ speakerNames: { ...s.speakerNames, [`${noteId}:${id}`]: name } }));
 
-function WhoCard({ note, audio, hasAudio }: { note: Note; audio: Audio; hasAudio: boolean }) {
+function WhoCard({ note, audio, hasAudio, addAudio }: { note: Note; audio: Audio; hasAudio: boolean; addAudio?: React.ReactNode }) {
   const t = useT();
   const s = useStore();
   const [name, setName] = useState("");
@@ -55,9 +55,10 @@ function WhoCard({ note, audio, hasAudio }: { note: Note; audio: Audio; hasAudio
           <Play className="size-4" />
         </button>
         <span className="text-[13px] text-mute">
-          {speakerName(note, id, s, t)} · {tpl(t.note.spoke, { s: seconds })}
+          {speakerName(note, id, s, t)} · {tpl(t.note.spoke, { time: fmtTime(seconds) })}
         </span>
       </div>
+      {addAudio && <div className="mt-2">{addAudio}</div>}
       {quote && <blockquote className="my-2">“{quote.text}”</blockquote>}
       <input className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder={t.note.namePh} aria-label={t.note.namePh} />
       <div className="mt-2 flex gap-2">
@@ -119,7 +120,7 @@ function SpeakerDialog({ note, id, onClose }: { note: Note; id: string; onClose:
   );
 }
 
-export function Transcript({ note, audio, hasAudio }: { note: Note; audio: Audio; hasAudio: boolean }) {
+export function Transcript({ note, audio, hasAudio, addAudio }: { note: Note; audio: Audio; hasAudio: boolean; addAudio?: React.ReactNode }) {
   const t = useT();
   const s = useStore();
   const [editing, setEditing] = useState<string | null>(null);
@@ -143,7 +144,7 @@ export function Transcript({ note, audio, hasAudio }: { note: Note; audio: Audio
   }, [active, audio.playing]);
   return (
     <>
-      <WhoCard note={note} audio={audio} hasAudio={hasAudio} />
+      <WhoCard note={note} audio={audio} hasAudio={hasAudio} addAudio={addAudio} />
       {note.attribution && <p className="mb-2.5 text-xs text-mute">{note.attribution}</p>}
       <ul ref={list} onWheel={() => (touched.current = Date.now())} onTouchMove={() => (touched.current = Date.now())}>
         {note.transcript.map((line, i) => {

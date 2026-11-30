@@ -7,31 +7,14 @@ import { cn } from "cn";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { guard, uploadFormats } from "@/config";
 import { tpl } from "@/lib/format";
-import { saveChunk } from "@/lib/idb";
+import { keepStorage, saveChunk } from "@/lib/idb";
 import { limitView, startOfRecording } from "@/lib/limits";
+import { mediaDuration } from "@/lib/media";
 import { getState, setState, useStore } from "@/lib/store";
 import { templates } from "@/lib/types";
 import { btn, field, Pills, Sheet } from "./kit";
 import { LimitCard } from "./limit-card";
 import { useT, useToast } from "./providers";
-
-// Тривалість файлу за метаданими; null, якщо браузер не може її прочитати.
-function mediaDuration(file: File): Promise<number | null> {
-  return new Promise((resolve) => {
-    const media = document.createElement("video");
-    const url = URL.createObjectURL(file);
-    const done = (value: number | null) => {
-      clearTimeout(timer);
-      URL.revokeObjectURL(url);
-      resolve(value);
-    };
-    const timer = setTimeout(() => done(null), 20_000);
-    media.preload = "metadata";
-    media.onloadedmetadata = () => done(Number.isFinite(media.duration) ? media.duration : null);
-    media.onerror = () => done(null);
-    media.src = url;
-  });
-}
 
 const NewNoteContext = createContext<(opts?: { skipQuiz?: boolean }) => void>(() => {});
 export const useNewNote = () => useContext(NewNoteContext);
@@ -55,6 +38,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
 
   // Файл кладемо в браузер і віддаємо на обробку. Довший за залишок - спершу пейвол із поясненням.
   const importFile = async (picked: File) => {
+    keepStorage();
     const seconds = await mediaDuration(picked);
     const left = limitView(getState(), Date.now()).leftSec;
     // Без ?demo=1 ліміт не блокує: обробляємо весь файл (у межах технічного максимуму).

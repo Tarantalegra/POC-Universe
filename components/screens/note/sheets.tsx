@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Copy, Download, Mail, Send, Share2, Trash2, VolumeX } from "lucide-react";
 import { cn } from "cn";
 import { btn, field, Pills, Sheet } from "@/components/app/kit";
+import { Markdown } from "@/components/app/markdown";
 import { useT, useToast } from "@/components/app/providers";
 import { conversation, summaryMarkdown, transcriptText } from "@/lib/notes";
 import { Failure, postJson, type NotesResult } from "@/lib/pipeline";
@@ -13,36 +14,27 @@ export type Message = ChatMessage;
 
 type AskProps = { note: Note; open: boolean; onClose: () => void; messages: Message[]; busy: boolean; onAsk: (q: Suggestion) => void; onSeek?: (sec: number) => void };
 
-// Таймкоди [1:23] у відповіді відкривають це місце запису.
-function withTimestamps(text: string, onSeek?: (sec: number) => void) {
-  if (!onSeek) return text;
-  return text.split(/(\b\d{1,3}:[0-5]\d\b)/g).map((part, i) =>
-    i % 2 ? (
-      <button key={i} type="button" className="font-semibold text-brand underline" onClick={() => onSeek(Number(part.split(":")[0]) * 60 + Number(part.split(":")[1]))}>
-        {part}
-      </button>
-    ) : (
-      part
-    ),
-  );
+function useCopy() {
+  const t = useT();
+  const toast = useToast();
+  return (value: string) =>
+    Promise.resolve()
+      .then(() => navigator.clipboard.writeText(value))
+      .then(() => toast(t.share.copied), () => toast(t.share.failed));
 }
 
 export function AskSheet({ note, open, onClose, messages, busy, onAsk, onSeek }: AskProps) {
   const t = useT();
-  const toast = useToast();
   const [text, setText] = useState("");
   const latest = useRef<HTMLDivElement>(null);
-  const suggestions: Suggestion[] = [...(note.suggestions ?? []), note.followUp ?? { question: t.share.followUp }];
+  const suggestions: Suggestion[] = note.suggestions ?? [];
   const lastQuestion = messages.findLastIndex((m) => m.role === "user");
-  // Показуємо останнє питання зверху, щоб відповідь (наприклад лист) читалась з початку.
+  // Показуємо останнє питання зверху, щоб довга відповідь читалась з початку.
   useEffect(() => {
     const id = setTimeout(() => latest.current?.scrollIntoView({ block: "start", behavior: "smooth" }), open ? 350 : 0);
     return () => clearTimeout(id);
   }, [open, messages.length]);
-  const copy = (value: string) =>
-    Promise.resolve()
-      .then(() => navigator.clipboard.writeText(value))
-      .then(() => toast(t.share.copied), () => toast(t.share.failed));
+  const copy = useCopy();
   return (
     <Sheet open={open} onClose={onClose} title={t.ask.title}>
       <div aria-live="polite">
@@ -53,8 +45,8 @@ export function AskSheet({ note, open, onClose, messages, busy, onAsk, onSeek }:
             </div>
           ) : (
             <div key={i} className="mb-2.5 rounded-[18px] border border-line bg-card2 px-3 py-2.5 text-[15px]">
-              <p className="whitespace-pre-line">{withTimestamps(m.text, onSeek)}</p>
-              <button type="button" className="mt-1.5 flex items-center gap-1.5 py-1 text-xs font-semibold text-mute" onClick={() => copy(m.text)}>
+              <Markdown text={m.text} onSeek={onSeek} />
+              <button type="button" className="mt-1.5 flex items-center gap-1.5 py-1 text-xs font-semibold text-mute" onClick={() => copy(m.text.replace(/\*\*/g, ""))}>
                 <Copy className="size-3.5" /> {t.ask.copy}
               </button>
             </div>
@@ -156,10 +148,7 @@ export function ShareSheet({ note, open, onClose, onFollowUp, onDelete, onDelete
   const s = useStore();
   const toast = useToast();
 
-  const copy = (text: string) =>
-    Promise.resolve()
-      .then(() => navigator.clipboard.writeText(text))
-      .then(() => toast(t.share.copied), () => toast(t.share.failed));
+  const copy = useCopy();
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([summaryMarkdown(note, t)], { type: "text/markdown;charset=utf-8" }));
@@ -190,6 +179,47 @@ export function ShareSheet({ note, open, onClose, onFollowUp, onDelete, onDelete
           <Icon className="size-5 text-brand" /> {label}
         </button>
       ))}
+    </Sheet>
+  );
+}
+
+// Перший рядок «Subject:/Тема:» стає темою листа в пошті.
+function mailLink(letter: string, title: string) {
+  const match = letter.match(/^\s*(?:subject|тема)\s*:\s*(.*)$/im);
+  const subject = match?.[1].trim() || title;
+  const body = (match ? letter.replace(match[0], "") : letter).trim().replace(/\r?\n/g, "\r\n");
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+type LetterProps = { title: string; open: boolean; onClose: () => void; letter?: string; busy: boolean; error?: string; onWrite?: () => void };
+
+export function LetterSheet({ title, open, onClose, letter, busy, error, onWrite }: LetterProps) {
+  const t = useT();
+  const copy = useCopy();
+  return (
+    <Sheet open={open} onClose={onClose} title={t.letter.title}>
+      <div aria-live="polite">
+        {busy && <p className="mb-2.5 animate-pulse text-mute">{t.letter.writing}</p>}
+        {error && !busy && <p className="mb-2.5 text-danger">{error}</p>}
+        {letter && <p className={cn("whitespace-pre-line rounded-[18px] border border-line bg-card2 px-3.5 py-3 text-[15px]", busy && "opacity-50")}>{letter}</p>}
+      </div>
+      <div className="mt-3 grid gap-2">
+        {letter && (
+          <>
+            <button type="button" className={btn.primary} onClick={() => copy(letter)}>
+              <Copy className="size-5" /> {t.ask.copy}
+            </button>
+            <a className={btn.ghost} href={mailLink(letter, title)}>
+              <Mail className="size-5" /> {t.letter.openMail}
+            </a>
+          </>
+        )}
+        {onWrite && (
+          <button type="button" disabled={busy} className="p-2.5 text-sm text-mute underline disabled:opacity-50" onClick={onWrite}>
+            {letter ? t.letter.again : t.letter.write}
+          </button>
+        )}
+      </div>
     </Sheet>
   );
 }

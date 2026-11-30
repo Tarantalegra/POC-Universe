@@ -16,7 +16,9 @@ import { Failure, postJson, reprocess } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
 import type { Note, Suggestion } from "@/lib/types";
 import { Player, useAudio } from "./player";
-import { AskSheet, type Message, ShareSheet, StyleSheet } from "./sheets";
+import { AddAudio } from "./add-audio";
+import { AskSheet, LetterSheet, type Message, ShareSheet, StyleSheet } from "./sheets";
+import { SpeakersSheet } from "./speakers-sheet";
 import { Timeline } from "./timeline";
 import { Transcript } from "./transcript";
 import { useLocalAudio } from "./use-local-audio";
@@ -42,13 +44,19 @@ function NoteView({ note }: { note: Note }) {
   const s = useStore();
   const toast = useToast();
   const [tab, setTab] = useState<Tab>("summary");
-  const [sheet, setSheet] = useState<null | "ask" | "style" | "share">(null);
+  const [sheet, setSheet] = useState<null | "ask" | "style" | "share" | "speakers" | "letter">(null);
   const router = useRouter();
   const [messages, setMessages] = useState<Message[]>(note.chat);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [audioRef, audio] = useAudio();
-  const audioSrc = useLocalAudio(note);
+  const local = useLocalAudio(note);
+  const audioSrc = local.src;
+  const addAudio = local.lost ? <AddAudio note={note} onAdded={local.reload} /> : undefined;
+  // Лист після зустрічі живе окремо від «Спитати» і зберігається в нотатці.
+  const letter = note.letter ?? note.followUp?.answer;
+  const [writing, setWriting] = useState(false);
+  const [letterError, setLetterError] = useState<string>();
 
   // Чат власної нотатки зберігаємо разом із нею.
   const add = (...next: Message[]) => {
@@ -72,9 +80,23 @@ function NoteView({ note }: { note: Note }) {
     }
   };
 
+  const writeLetter = async () => {
+    if (writing) return;
+    setWriting(true);
+    setLetterError(undefined);
+    try {
+      const out = await postJson<{ answer: string }>("/api/chat", { ...conversation(note, s, t), history: [], question: t.share.followUp, letter: true });
+      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, letter: out.answer } : n)) }));
+    } catch (e) {
+      setLetterError(e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.letter.failed);
+    } finally {
+      setWriting(false);
+    }
+  };
+
   const followUp = () => {
-    setSheet("ask");
-    void ask(note.followUp ?? { question: t.share.followUp });
+    setSheet("letter");
+    if (!letter) void writeLetter();
   };
 
   const actions = [
@@ -83,16 +105,13 @@ function NoteView({ note }: { note: Note }) {
     {
       label: t.note.spk,
       Icon: Users,
-      run: () => {
-        setState((cur) => ({ whoSkipped: cur.whoSkipped.filter((k) => !k.startsWith(`${note.id}:`)) }));
-        setTab("transcript");
-      },
+      run: () => setSheet("speakers"),
     },
     { label: t.note.followUp, Icon: Mail, run: followUp },
   ];
 
   return (
-    <Screen footer={<Player audioRef={audioRef} audio={audio} src={audioSrc} durationSec={note.durationSec} />}>
+    <Screen footer={<Player audioRef={audioRef} audio={audio} src={audioSrc} durationSec={note.durationSec} lost={addAudio} />}>
       <TopBar
         back="/notes"
         right={
@@ -177,7 +196,7 @@ function NoteView({ note }: { note: Note }) {
             {note.attribution && <p className="mt-3 text-xs text-mute">{note.attribution}</p>}
           </>
         )}
-        {tab === "transcript" && <Transcript note={note} audio={audio} hasAudio={Boolean(audioSrc)} />}
+        {tab === "transcript" && <Transcript note={note} audio={audio} hasAudio={Boolean(audioSrc)} addAudio={addAudio} />}
         {tab === "timeline" && <Timeline note={note} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />}
       </div>
 
@@ -189,6 +208,8 @@ function NoteView({ note }: { note: Note }) {
           setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, audioType: undefined } : n)) }));
           toast(t.note.audioDeleted);
         } : undefined} />
+      <SpeakersSheet note={note} open={sheet === "speakers"} onClose={() => setSheet(null)} audio={audio} hasAudio={Boolean(audioSrc)} addAudio={addAudio} />
+      <LetterSheet title={note.title} open={sheet === "letter"} onClose={() => setSheet(null)} letter={letter} busy={writing} error={letterError} onWrite={note.isExample ? undefined : writeLetter} />
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent showCloseButton={false} className="max-w-[360px]! gap-3 rounded-[24px] bg-card2 p-5">
           <DialogTitle className="text-lg font-extrabold">{t.note.delete}</DialogTitle>

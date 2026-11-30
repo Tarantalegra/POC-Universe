@@ -84,9 +84,11 @@ export const en = {
     good: "Are these notes right?", yes: "Yes", no: "No", thanks: "Thanks for the feedback",
     tasksHint: "Tasks appear only if someone actually got one in the conversation.", noTasks: "No tasks were assigned in this conversation.",
     play: "Play", position: "Position in the recording", speed: "Playback speed", volume: "Volume", mute: "Mute", unmute: "Unmute", noAudio: "No audio on this device", deleteAudio: "Delete audio", audioDeleted: "Audio deleted from this device", delete: "Delete note", deleteAsk: "Delete this note from this browser?", deleted: "Note deleted",
-    whoTitle: "Who was here?", whoCount: "{i} of {n}", spoke: "spoke {s} s", namePh: "Type a name…", notNow: "Not now",
+    whoTitle: "Who was here?", whoCount: "{i} of {n}", spoke: "spoke {time}", sample: "Play a sample",
+    audioLost: "The browser removed its copy of the audio when it ran low on space. Add the same file and the player will work again.", addAudio: "Add audio", audioAdded: "Audio added", audioOther: "This file is {file} long, the recording is {note}. It looks like a different file.", addAnyway: "Add anyway", namePh: "Type a name…", notNow: "Not now",
     speaker: "Speaker {id}", editSpeaker: "Edit speaker", rename: "Name", merge: "Merge with", merged: "Speakers merged",
   },
+  letter: { title: "Follow-up email", writing: "Writing…", openMail: "Open in email", write: "Write the email", again: "Write it again", failed: "Could not write it. Try again." },
   ask: { title: "Ask about this conversation", placeholder: "Ask anything…", send: "Send", copy: "Copy", thinking: "Thinking…", error: "Could not answer. Try again." },
   style: {
     title: "Summary style", own: "Write your own", ownPh: "Example: short bullets, decisions first, each task with owner and date",

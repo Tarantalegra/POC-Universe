@@ -29,6 +29,11 @@ async function run<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) 
 
 const range = (job: string) => IDBKeyRange.bound([job, 0], [job, Number.MAX_SAFE_INTEGER]);
 
+// Просимо браузер не стирати аудіо, коли бракує місця. Відмова нічого не змінює.
+export function keepStorage() {
+  navigator.storage?.persist?.().catch(() => {});
+}
+
 export const saveChunk = (job: string, seq: number, data: Blob) => run("readwrite", (s) => s.put({ job, seq, data }));
 
 export async function readAudio(job: string, type: string): Promise<Blob> {

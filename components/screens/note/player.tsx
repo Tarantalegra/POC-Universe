@@ -88,12 +88,13 @@ function volumeSupported() {
   return volumeCheck;
 }
 
-export function Player({ audioRef, audio, src, durationSec }: { audioRef: RefObject<HTMLAudioElement | null>; audio: Audio; src?: string; durationSec: number }) {
+export function Player({ audioRef, audio, src, durationSec, lost }: { audioRef: RefObject<HTMLAudioElement | null>; audio: Audio; src?: string; durationSec: number; lost?: React.ReactNode }) {
   const t = useT();
   const hydrated = useHydrated(); // перевірка гучності потребує браузера
   const VolumeIcon = audio.volume === 0 ? VolumeX : audio.volume < 0.5 ? Volume1 : Volume2;
   return (
     <div className="shrink-0 border-t border-line bg-card px-[18px] pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))] text-[13px] text-mute">
+      {lost ?? (
       <div className="flex items-center gap-3">
       {src && <audio ref={audioRef} src={src} preload="metadata" {...audio.events} />}
       <button
@@ -130,6 +131,7 @@ export function Player({ audioRef, audio, src, durationSec }: { audioRef: RefObj
         </>
       )}
       </div>
+      )}
       {src && hydrated && volumeSupported() && (
         <div className="mt-1.5 flex items-center justify-end gap-2">
           <button type="button" className="p-1" aria-label={audio.volume ? t.note.mute : t.note.unmute} onClick={() => audio.changeVolume(audio.volume ? 0 : 1)}>

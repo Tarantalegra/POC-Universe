@@ -1,10 +1,30 @@
 // Простий показ відповіді моделі на «свій стиль»: заголовки, списки, таблиці, **жирний**.
-// Лише текст React, без HTML із відповіді.
-const inline = (text: string) => text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
+// Лише текст React, без HTML із відповіді. З onSeek таймкоди 1:23 відкривають це місце запису.
+type Seek = (sec: number) => void;
+
+const seconds = (stamp: string) => {
+  const [m, s] = stamp.replace(/[[\]]/g, "").split(":").map(Number);
+  return m * 60 + s;
+};
+
+const stamps = (text: string, onSeek?: Seek) => {
+  if (!onSeek) return text;
+  return text.split(/(\[?\b\d{1,3}:[0-5]\d\b\]?)/g).map((part, i) =>
+    i % 2 ? (
+      <button key={i} type="button" className="font-semibold text-brand underline" onClick={() => onSeek(seconds(part))}>
+        {part}
+      </button>
+    ) : (
+      part
+    ),
+  );
+};
 
 const cells = (row: string) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
 
-export function Markdown({ text }: { text: string }) {
+export function Markdown({ text, onSeek }: { text: string; onSeek?: Seek }) {
+  const inline = (value: string) =>
+    value.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{stamps(part, onSeek)}</b> : <span key={i}>{stamps(part, onSeek)}</span>));
   const lines = text.replace(/\r/g, "").split("\n");
   const blocks: React.ReactNode[] = [];
   for (let i = 0; i < lines.length; ) {

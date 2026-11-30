@@ -11,7 +11,7 @@ import { PocNote } from "@/components/app/poc-note";
 import { useT, useToast } from "@/components/app/providers";
 import { guard } from "@/config";
 import { fmtTime } from "@/lib/format";
-import { deleteAudio, saveChunk } from "@/lib/idb";
+import { deleteAudio, keepStorage, saveChunk } from "@/lib/idb";
 import { limitView, startOfRecording } from "@/lib/limits";
 import { getState, setState, useStore, type Job } from "@/lib/store";
 
@@ -72,6 +72,7 @@ export function RecordScreen() {
         return setPhase("unsupported");
       }
 
+      keepStorage();
       const id = crypto.randomUUID();
       let seq = 0;
       let writes: Promise<unknown> = Promise.resolve();
