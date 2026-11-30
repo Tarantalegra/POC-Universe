@@ -12,9 +12,10 @@ import { useT, useToast } from "@/components/app/providers";
 import { TabBar } from "@/components/app/shell";
 import { features } from "@/config";
 import { fmtTime, tpl } from "@/lib/format";
-import { allNotes, openTaskCount, viewNote } from "@/lib/notes";
+import { allNotes, viewNote } from "@/lib/notes";
 import { discardJob } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
+import { openTaskCount } from "@/lib/tasks";
 
 export function Home() {
   const t = useT();

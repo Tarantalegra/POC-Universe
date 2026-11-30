@@ -6,6 +6,7 @@ import { guard } from "@/config";
 import { deleteAudio, readAudio } from "./idb";
 import { charge } from "./limits";
 import { getState, setState, type Job } from "./store";
+import { localDate } from "./tasks";
 import type { Line, Note } from "./types";
 
 export type PipelineError = "rate" | "too_big" | "bad_format" | "no_speech" | "server" | "config" | "offline" | "no_audio" | "upload" | "bad_request" | "forbidden";
@@ -124,7 +125,7 @@ async function process_(jobId: string): Promise<string> {
   patchJob(jobId, { step: 3 });
   const job = current();
   const language = job.language === "auto" ? job.detected || "en" : job.language;
-  const out = await postJson<NotesResult>("/api/notes", { lines: job.lines, context: job.context, style: job.template, language });
+  const out = await postJson<NotesResult>("/api/notes", { lines: job.lines, context: job.context, style: job.template, language, recordedOn: localDate(job.createdAt) });
   const speakers = [...new Set(job.lines!.map((l) => l.speaker))].sort().map((id) => ({ id, name: "" }));
   const note: Note = {
     id: job.id,
@@ -145,7 +146,8 @@ async function process_(jobId: string): Promise<string> {
     chat: [],
     suggestions: out.suggestions.map((question) => ({ question })),
   };
-  setState((s) => ({ notes: [note, ...s.notes.filter((n) => n.id !== note.id)], job: s.job?.id === jobId ? null : s.job }));
+  // Повторна обробка дає новий список завдань: старі позначки до нього не пасують.
+  setState((s) => ({ notes: [note, ...s.notes.filter((n) => n.id !== note.id)], doneTasks: s.doneTasks.filter((k) => !k.startsWith(`${note.id}:`)), job: s.job?.id === jobId ? null : s.job }));
   return note.id;
 }
 

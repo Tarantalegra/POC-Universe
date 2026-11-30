@@ -1,7 +1,7 @@
 "use client";
 // Стан у браузері (localStorage). Вхід і база - пізніший етап.
 import { useSyncExternalStore } from "react";
-import { templates, type Line, type Note, type Template } from "./types";
+import { templates, type Line, type Note, type OwnTask, type Template } from "./types";
 
 // Запис, який ще не став нотаткою.
 export type Job = {
@@ -41,6 +41,7 @@ export type State = {
   dayFirstAt: number | null;
   usedSec: number;
   doneTasks: string[];
+  ownTasks: OwnTask[]; // завдання, які людина додала сама
   speakerNames: Record<string, string>; // "noteId:speakerId" -> ім'я
   speakerMerges: Record<string, string>; // "noteId:speakerId" -> speakerId, у який об'єднано
   whoSkipped: string[]; // "noteId:speakerId"
@@ -56,7 +57,7 @@ const KEY = "ltn_state_v1";
 const initial: State = {
   lang: "en", consent: false, quizDone: false, source: "", context: "", template: "meeting", recLang: "auto",
   profile: { name: "", avatar: "" }, terms: [],
-  firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], speakerNames: {}, speakerMerges: {},
+  firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], ownTasks: [], speakerNames: {}, speakerMerges: {},
   whoSkipped: [], signInDismissed: false, notes: [], trash: [], job: null, exampleStyle: "meeting:en", demo: false,
 };
 

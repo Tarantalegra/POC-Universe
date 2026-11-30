@@ -9,8 +9,8 @@ import { useT, useToast } from "@/components/app/providers";
 import { dictionary } from "@/config";
 import { smallImage } from "@/lib/avatar";
 import { tpl } from "@/lib/format";
-import { taskKey } from "@/lib/notes";
 import { setState, useStore } from "@/lib/store";
+import { noteRows, ownRows } from "@/lib/tasks";
 import { templates } from "@/lib/types";
 
 const group = "mt-4 mb-1.5 text-xs font-bold text-mute";
@@ -56,7 +56,7 @@ export function Stats() {
   const t = useT();
   const s = useStore();
   const seconds = s.notes.reduce((sum, n) => sum + n.durationSec, 0);
-  const done = s.notes.reduce((sum, n) => sum + n.notes.actionItems.filter((_, i) => s.doneTasks.includes(taskKey(n.id, i))).length, 0);
+  const done = [...ownRows(s), ...s.notes.flatMap((n) => noteRows(n, s))].filter((r) => r.done).length;
   const hours = seconds >= 3600;
   const items = [
     { value: s.notes.length, label: t.profile.statNotes },

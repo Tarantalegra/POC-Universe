@@ -8,6 +8,7 @@ import { fmtTime } from "@/lib/format";
 import { conversation } from "@/lib/notes";
 import { Failure, postJson, type NotesResult } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
+import { keepTasks, localDate } from "@/lib/tasks";
 import type { Note } from "@/lib/types";
 
 export function Timeline({ note, onSeek }: { note: Note; onSeek?: (sec: number) => void }) {
@@ -23,9 +24,9 @@ export function Timeline({ note, onSeek }: { note: Note; onSeek?: (sec: number) 
     try {
       const style = note.style ?? note.template;
       const language = note.notesLanguage ?? note.language;
-      const out = await postJson<NotesResult>("/api/notes", { ...conversation(note, s, t), style, language });
+      const out = await postJson<NotesResult>("/api/notes", { ...conversation(note, s, t), style, language, recordedOn: localDate(Date.parse(note.createdAt)) });
       // Той самий запит дає й повний підсумок - зберігаємо все, а назву та свій блок лишаємо.
-      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, notes: { ...out.notes, custom: n.notes.custom } } : n)) }));
+      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, notes: keepTasks(n, { ...out.notes, custom: n.notes.custom }, cur.doneTasks) } : n)) }));
       toast(t.note.updated);
     } catch (e) {
       toast(e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.note.timelineFailed);

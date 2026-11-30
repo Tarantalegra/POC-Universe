@@ -1,19 +1,21 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AudioLines, Ellipsis, Mail, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { cn } from "cn";
 import { btn, card, iconBtn, Screen, Tag, TopBar } from "@/components/app/kit";
-import { useHydrated, useT, useToast } from "@/components/app/providers";
+import { useHydrated, useNow, useT, useToast } from "@/components/app/providers";
 import { NoteMenu } from "@/components/app/note-menu";
 import { Markdown } from "@/components/app/markdown";
+import { TaskEditor } from "@/components/app/task-editor";
 import { TaskItem } from "@/components/app/task-item";
 import { deleteAudio } from "@/lib/idb";
 import { fmtDate, fmtLanguage, fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers, conversation, findNote, viewNote } from "@/lib/notes";
 import { Failure, postJson, reprocess } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
+import { clearFocus, isOverdue, localDate, noteRows, peekFocus } from "@/lib/tasks";
 import type { Note, Suggestion } from "@/lib/types";
 import { Player, useAudio } from "./player";
 import { AddAudio } from "./add-audio";
@@ -43,7 +45,12 @@ function NoteView({ note }: { note: Note }) {
   const t = useT();
   const s = useStore();
   const toast = useToast();
-  const [tab, setTab] = useState<Tab>("summary");
+  // Секунда, яку відкрили із завдання: показуємо це місце в розшифровці.
+  const [focus, setFocusAt] = useState(() => peekFocus(note.id));
+  const [tab, setTab] = useState<Tab>(focus === undefined ? "summary" : "transcript");
+  const [editing, setEditing] = useState<string>();
+  const now = useNow();
+  useEffect(clearFocus, []);
   const [sheet, setSheet] = useState<null | "ask" | "style" | "share" | "speakers" | "letter" | "menu">(null);
   const router = useRouter();
   const [messages, setMessages] = useState<Message[]>(note.chat);
@@ -54,6 +61,10 @@ function NoteView({ note }: { note: Note }) {
   const addAudio = local.lost ? <AddAudio note={note} onAdded={local.reload} /> : undefined;
   // Лист після зустрічі живе окремо від «Спитати» і зберігається в нотатці.
   const letter = note.letter ?? note.followUp?.answer;
+  useEffect(() => {
+    if (focus !== undefined && audioSrc && audioRef.current) audioRef.current.currentTime = focus;
+  }, [focus, audioSrc, audioRef]);
+  const tasks = noteRows(note, s);
   const [writing, setWriting] = useState(false);
   const [letterError, setLetterError] = useState<string>();
 
@@ -181,11 +192,25 @@ function NoteView({ note }: { note: Note }) {
             <p className="text-[15px]">{note.notes.overview}</p>
             <List title={t.note.keyPoints} items={note.notes.keyPoints ?? []} />
             <List title={t.note.decisions} items={note.notes.decisions} />
-            {note.notes.actionItems.length > 0 && (
+            {tasks.length > 0 && (
               <>
                 <h2 className="mt-3.5 mb-1.5 text-base font-bold">{t.note.tasks}</h2>
-                {note.notes.actionItems.map((item, i) => (
-                  <TaskItem key={i} noteId={note.id} index={i} item={item} />
+                {tasks.map((r) => (
+                  <TaskItem
+                    key={r.key}
+                    row={r}
+                    overdue={now !== null && isOverdue(r, localDate(now))}
+                    from={r.item.at === undefined ? undefined : fmtTime(r.item.at)}
+                    onOpen={
+                      r.item.at === undefined
+                        ? undefined
+                        : () => {
+                            setFocusAt(r.item.at);
+                            setTab("transcript");
+                          }
+                    }
+                    onEdit={note.isExample ? undefined : () => setEditing(r.key)}
+                  />
                 ))}
               </>
             )}
@@ -200,7 +225,7 @@ function NoteView({ note }: { note: Note }) {
             {note.attribution && <p className="mt-3 text-xs text-mute">{note.attribution}</p>}
           </>
         )}
-        {tab === "transcript" && <Transcript note={note} audio={audio} hasAudio={Boolean(audioSrc)} addAudio={addAudio} />}
+        {tab === "transcript" && <Transcript note={note} audio={audio} hasAudio={Boolean(audioSrc)} addAudio={addAudio} focus={focus} />}
         {tab === "timeline" && <Timeline note={note} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />}
       </div>
 
@@ -214,6 +239,7 @@ function NoteView({ note }: { note: Note }) {
         } : undefined} />
       <SpeakersSheet note={note} open={sheet === "speakers"} onClose={() => setSheet(null)} audio={audio} hasAudio={Boolean(audioSrc)} addAudio={addAudio} />
       <LetterSheet title={note.title} open={sheet === "letter"} onClose={() => setSheet(null)} letter={letter} busy={writing} error={letterError} onWrite={note.isExample ? undefined : writeLetter} />
+      <TaskEditor target={tasks.find((r) => r.key === editing)} onClose={() => setEditing(undefined)} />
       <NoteMenu note={note.isExample ? undefined : note} open={sheet === "menu"} onClose={() => setSheet(null)} onDelete={() => router.replace("/notes")} />
     </Screen>
   );

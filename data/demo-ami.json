@@ -902,17 +902,20 @@
       {
         "owner": "Industrial Designer",
         "task": "Work on the actual working design of the remote.",
-        "due": ""
+        "due": "",
+        "at": 117
       },
       {
         "owner": "user interface",
         "task": "Work on technical functions and what it will actually do.",
-        "due": ""
+        "due": "",
+        "at": 117
       },
       {
         "owner": "marketing executive",
         "task": "Think about what requirements the remote has to fulfill.",
-        "due": ""
+        "due": "",
+        "at": 117
       }
     ],
     "openQuestions": [
@@ -997,17 +1000,20 @@
           {
             "owner": "Industrial Designer",
             "task": "Work on the actual working design of the remote.",
-            "due": ""
+            "due": "",
+            "at": 117
           },
           {
             "owner": "user interface",
             "task": "Work on technical functions and what it will actually do.",
-            "due": ""
+            "due": "",
+            "at": 117
           },
           {
             "owner": "marketing executive",
             "task": "Think about what requirements the remote has to fulfill.",
-            "due": ""
+            "due": "",
+            "at": 117
           }
         ],
         "openQuestions": [
@@ -1067,17 +1073,20 @@
           {
             "owner": "Industrial Designer",
             "task": "працювати над фактичним робочим дизайном",
-            "due": "у наступні 30 хвилин"
+            "due": "у наступні 30 хвилин",
+            "at": 117
           },
           {
             "owner": "user interface",
             "task": "працювати над технічними функціями та тим, що пульт буде робити",
-            "due": "у наступні 30 хвилин"
+            "due": "у наступні 30 хвилин",
+            "at": 117
           },
           {
             "owner": "marketing executive",
             "task": "думати про вимоги, які пульт повинен виконувати",
-            "due": "у наступні 30 хвилин"
+            "due": "у наступні 30 хвилин",
+            "at": 117
           }
         ],
         "openQuestions": [
@@ -1137,17 +1146,20 @@
           {
             "owner": "Industrial Designer",
             "task": "Work on the actual working design of the remote control.",
-            "due": "In 30 minutes"
+            "due": "In 30 minutes",
+            "at": 117
           },
           {
             "owner": "user interface",
             "task": "Work on technical functions and what the remote will actually do.",
-            "due": "In 30 minutes"
+            "due": "In 30 minutes",
+            "at": 117
           },
           {
             "owner": "marketing executive",
             "task": "Think about what requirements the remote has to fulfill.",
-            "due": "In 30 minutes"
+            "due": "In 30 minutes",
+            "at": 117
           }
         ],
         "openQuestions": [
@@ -1198,12 +1210,14 @@
           {
             "owner": "Промисловий дизайнер",
             "task": "працювати над фактичним робочим дизайном",
-            "due": "через 30 хвилин"
+            "due": "через 30 хвилин",
+            "at": 117
           },
           {
             "owner": "Маркетолог",
             "task": "думати про вимоги, які повинен виконувати пульт",
-            "due": "через 30 хвилин"
+            "due": "через 30 хвилин",
+            "at": 117
           }
         ],
         "openQuestions": [
@@ -1254,12 +1268,14 @@
           {
             "owner": "Industrial Designer",
             "task": "Work on the actual working design",
-            "due": "In 30 minutes"
+            "due": "In 30 minutes",
+            "at": 117
           },
           {
             "owner": "Marketing Executive",
             "task": "Think about what requirements the remote has to fulfill",
-            "due": "In 30 minutes"
+            "due": "In 30 minutes",
+            "at": 117
           }
         ],
         "openQuestions": [
@@ -1309,17 +1325,20 @@
           {
             "owner": "Промисловий дизайнер",
             "task": "Працювати над робочим дизайном пульта",
-            "due": "Через 30 хвилин"
+            "due": "Через 30 хвилин",
+            "at": 117
           },
           {
             "owner": "Спеціаліст з інтерфейсу",
             "task": "Працювати над технічними функціями пульта",
-            "due": "Через 30 хвилин"
+            "due": "Через 30 хвилин",
+            "at": 117
           },
           {
             "owner": "Маркетинговий виконавець",
             "task": "Думати про вимоги, які має виконувати пульт",
-            "due": "Через 30 хвилин"
+            "due": "Через 30 хвилин",
+            "at": 117
           }
         ],
         "openQuestions": [

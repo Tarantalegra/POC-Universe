@@ -41,9 +41,6 @@ export function viewNote(note: Note, s: State): Note {
   return { ...note, ...(language === "uk" ? note.askUk : undefined), title: variant.title, notes: variant.notes, style: style as Note["style"], notesLanguage: language };
 }
 
-export const openTaskCount = (s: State) =>
-  taskNotes(s).reduce((sum, n) => sum + n.notes.actionItems.filter((_, i) => !s.doneTasks.includes(taskKey(n.id, i))).length, 0);
-
 // Розмова для запитів до моделі: з об'єднаними спікерами та іменами, які дала людина.
 export const conversation = (note: Note, s: State, t: Dictionary) => ({
   lines: note.transcript.map((l) => ({ ...l, speaker: resolveSpeaker(note, l.speaker, s) })),
@@ -63,8 +60,8 @@ export function summaryMarkdown(note: Note, t: Dictionary): string {
   if (note.notes.custom) parts.splice(1, 0, note.notes.custom);
   if (note.notes.keyPoints?.length) parts.push(`## ${t.note.keyPoints}\n${list(note.notes.keyPoints)}`);
   if (note.notes.decisions.length) parts.push(`## ${t.note.decisions}\n${list(note.notes.decisions)}`);
-  if (note.notes.actionItems.length)
-    parts.push(`## ${t.note.tasks}\n${list(note.notes.actionItems.map((a) => [a.task, capitalize(a.owner), a.due].filter(Boolean).join(" - ")))}`);
+  const tasks = note.notes.actionItems.filter((a) => !a.removed);
+  if (tasks.length) parts.push(`## ${t.note.tasks}\n${list(tasks.map((a) => [a.task, capitalize(a.owner), a.due || a.dueDate].filter(Boolean).join(" - ")))}`);
   if (note.notes.timeline?.length) parts.push(`## ${t.note.timeline}\n${list(note.notes.timeline.map((m) => `${fmtTime(m.at)} ${m.title}${m.detail ? ` - ${m.detail}` : ""}`))}`);
   if (note.notes.openQuestions.length) parts.push(`## ${t.note.openQuestions}\n${list(note.notes.openQuestions)}`);
   if (note.attribution) parts.push(`_${note.attribution}_`);

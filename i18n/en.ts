@@ -34,7 +34,7 @@ export const en = {
     title: "Prototype: no limits here", paywall: "See Pro",
     body: "You can record and upload without limits (up to {max} min at a time). In the product the free plan will work as shown: {now} min now and {later} more after {h} hours; longer recordings are Pro.",
   },
-  tasks: { title: "Tasks", meta: "{n} open · from all your notes", open: "Open", done: "Done", all: "All", empty: "No tasks here", from: "From “{t}”" },
+  tasks: { title: "Tasks", meta: "{n} open · from all your notes", open: "Open", overdue: "Overdue", done: "Done", mine: "Mine", needName: "Add your name in Profile to see which tasks are yours.", empty: "No tasks here", from: "From “{t}”", add: "Add a task", edit: "Edit task", text: "Task", owner: "Who", date: "Due date", remove: "Delete task", removed: "Task deleted" },
   newNote: {
     title: "New note", context: "Context (optional, makes notes more accurate)",
     placeholder: "Example: weekly product sync. Participants: Anna (PM), Tom (design). Terms: Figma, Q1 roadmap.",

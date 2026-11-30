@@ -120,7 +120,7 @@ function SpeakerDialog({ note, id, onClose }: { note: Note; id: string; onClose:
   );
 }
 
-export function Transcript({ note, audio, hasAudio, addAudio }: { note: Note; audio: Audio; hasAudio: boolean; addAudio?: React.ReactNode }) {
+export function Transcript({ note, audio, hasAudio, addAudio, focus }: { note: Note; audio: Audio; hasAudio: boolean; addAudio?: React.ReactNode; focus?: number }) {
   const t = useT();
   const s = useStore();
   const [editing, setEditing] = useState<string | null>(null);
@@ -136,6 +136,12 @@ export function Transcript({ note, audio, hasAudio, addAudio }: { note: Note; au
   // Поки не почали слухати, текст не сіріє.
   const time = hasAudio && (audio.playing || audio.time > 0) ? audio.time + 0.05 : -1;
   const active = time < 0 ? -1 : words.findLastIndex((x) => x.times[0] <= time);
+  const focused = focus === undefined ? -1 : Math.max(0, note.transcript.findLastIndex((l) => l.start <= focus + 0.5));
+  useEffect(() => {
+    if (focused < 0) return;
+    touched.current = Date.now();
+    list.current?.children[focused]?.scrollIntoView({ block: "center" });
+  }, [focused]);
 
   // Під час відтворення тримаємо поточну репліку на екрані, доки людина сама не гортає.
   useEffect(() => {
@@ -150,7 +156,7 @@ export function Transcript({ note, audio, hasAudio, addAudio }: { note: Note; au
         {note.transcript.map((line, i) => {
           const id = resolveSpeaker(note, line.speaker, s);
           return (
-            <li key={i} className="mb-3 flex gap-2.5 text-[15px]">
+            <li key={i} className={cn("mb-3 flex gap-2.5 text-[15px]", i === focused && "rounded-lg ring-2 ring-brand ring-offset-4 ring-offset-app")}>
               <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold text-app")} style={{ background: colorOf(note, id) }}>
                 {speakerName(note, id, s, t) === tpl(t.note.speaker, { id }) ? id : speakerName(note, id, s, t).slice(0, 1).toUpperCase()}
               </span>

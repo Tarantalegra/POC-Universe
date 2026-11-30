@@ -1,43 +1,66 @@
 "use client";
 import { useState } from "react";
-import { Pills, Screen, TopBar } from "@/components/app/kit";
-import { useT } from "@/components/app/providers";
+import { useRouter } from "next/navigation";
+import { Plus } from "lucide-react";
+import { cn } from "cn";
+import { btn, Pills, Screen, TopBar } from "@/components/app/kit";
+import { useNow, useT } from "@/components/app/providers";
 import { TabBar } from "@/components/app/shell";
+import { TaskEditor } from "@/components/app/task-editor";
 import { TaskItem } from "@/components/app/task-item";
-import { tpl } from "@/lib/format";
-import { openTaskCount, taskKey, taskNotes } from "@/lib/notes";
+import { fmtTime, tpl } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { isMine, isOverdue, localDate, openTaskCount, setFocus, taskRows, type TaskRow } from "@/lib/tasks";
 
-type Filter = "open" | "done" | "all";
+type Filter = "open" | "overdue" | "done";
 
 export function Tasks() {
   const t = useT();
   const s = useStore();
+  const router = useRouter();
+  const now = useNow();
   const [filter, setFilter] = useState<Filter>("open");
-  const groups = taskNotes(s)
-    .map((note) => ({
-      note,
-      items: note.notes.actionItems
-        .map((item, index) => ({ item, index }))
-        .filter(({ index }) => filter === "all" || s.doneTasks.includes(taskKey(note.id, index)) === (filter === "done")),
-    }))
-    .filter((g) => g.items.length);
+  const [mine, setMine] = useState(false);
+  const [editing, setEditing] = useState<string | null>();
+  const today = now === null ? "" : localDate(now);
+  const all = taskRows(s);
+  const rows = all
+    .filter((r) => (filter === "done" ? r.done : filter === "overdue" ? isOverdue(r, today) : !r.done))
+    .filter((r) => !mine || isMine(r, s, t))
+    // Спершу найближчий строк, завдання без дати - в кінці.
+    .sort((a, b) => (a.item.dueDate ?? "9999").localeCompare(b.item.dueDate ?? "9999") || (b.note?.createdAt ?? "9999").localeCompare(a.note?.createdAt ?? "9999"));
+  const editRow = editing ? all.find((r) => r.key === editing) : undefined;
+  const open = (r: TaskRow) => {
+    if (!r.note) return setEditing(r.key);
+    if (r.item.at !== undefined) setFocus(r.note.id, r.item.at);
+    router.push(`/notes/${r.note.id}`);
+  };
   return (
     <Screen footer={<TabBar />}>
       <TopBar back="/notes" title={t.tasks.title} right={null} />
       <p className="mb-2.5 text-[13px] text-mute">{tpl(t.tasks.meta, { n: openTaskCount(s) })}</p>
-      <div className="mb-3">
-        <Pills value={filter} onChange={setFilter} options={(["open", "done", "all"] as const).map((v) => ({ value: v, label: t.tasks[v] }))} />
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
+        <Pills value={filter} onChange={setFilter} options={(["open", "overdue", "done"] as const).map((v) => ({ value: v, label: t.tasks[v] }))} />
+        <button type="button" aria-pressed={mine} onClick={() => setMine(!mine)} className={cn("rounded-full border px-3.5 py-2 text-sm font-semibold", mine ? "border-brand bg-brand text-on-brand" : "border-line bg-card")}>
+          {t.tasks.mine}
+        </button>
       </div>
-      {groups.map(({ note, items }) => (
-        <section key={note.id} className="mb-3">
-          {items.map(({ item, index }) => (
-            <TaskItem key={index} noteId={note.id} index={index} item={item} />
-          ))}
-          <p className="text-xs text-mute">{tpl(t.tasks.from, { t: note.title })}</p>
-        </section>
+      {mine && !s.profile.name.trim() && <p className="mb-2 text-xs text-mute">{t.tasks.needName}</p>}
+      <button type="button" className={cn(btn.ghost, "mb-3 min-h-11 shrink-0 text-sm")} onClick={() => setEditing(null)}>
+        <Plus className="size-4" /> {t.tasks.add}
+      </button>
+      {rows.map((r) => (
+        <TaskItem
+          key={r.key}
+          row={r}
+          overdue={isOverdue(r, today)}
+          from={r.note ? `${tpl(t.tasks.from, { t: r.note.title })}${r.item.at === undefined ? "" : ` · ${fmtTime(r.item.at)}`}` : undefined}
+          onOpen={() => open(r)}
+          onEdit={r.note?.isExample ? undefined : () => setEditing(r.key)}
+        />
       ))}
-      {!groups.length && <p className="mt-6 text-center text-sm text-mute">{t.tasks.empty}</p>}
+      {!rows.length && <p className="mt-6 text-center text-sm text-mute">{t.tasks.empty}</p>}
+      <TaskEditor target={editing === null ? null : editRow} onClose={() => setEditing(undefined)} />
     </Screen>
   );
 }

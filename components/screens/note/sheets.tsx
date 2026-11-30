@@ -8,6 +8,7 @@ import { useT, useToast } from "@/components/app/providers";
 import { conversation, summaryMarkdown, transcriptText } from "@/lib/notes";
 import { Failure, postJson, type NotesResult } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
+import { keepTasks, localDate } from "@/lib/tasks";
 import { templates, type ChatMessage, type Note, type Suggestion, type Template } from "@/lib/types";
 
 export type Message = ChatMessage;
@@ -116,8 +117,8 @@ export function StyleSheet({ note, open, onClose, onDone }: StyleProps) {
     setBusy(true);
     try {
       const language = lang === "recorded" ? note.language : lang;
-      const out = await postJson<NotesResult>("/api/notes", { ...conversation(note, s, t), style, custom, language });
-      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, title: n.renamed ? n.title : out.title, notes: out.notes, style, notesLanguage: language, suggestions: out.suggestions.map((question) => ({ question })), followUp: undefined } : n)) }));
+      const out = await postJson<NotesResult>("/api/notes", { ...conversation(note, s, t), style, custom, language, recordedOn: localDate(Date.parse(note.createdAt)) });
+      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, title: n.renamed ? n.title : out.title, notes: keepTasks(n, out.notes, cur.doneTasks), style, notesLanguage: language, suggestions: out.suggestions.map((question) => ({ question })), followUp: undefined } : n)) }));
       done();
     } catch (e) {
       toast(e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.style.failed);
