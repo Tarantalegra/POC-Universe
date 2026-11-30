@@ -3,13 +3,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { Search, Trash2, User, X } from "lucide-react";
 import { cn } from "cn";
-import { card, iconBtn, Logo, Screen, Tag } from "@/components/app/kit";
+import { card, iconBtn, Logo, Screen } from "@/components/app/kit";
 import { LimitCard } from "@/components/app/limit-card";
+import { NoteCard } from "@/components/app/note-card";
+import { NoteMenu } from "@/components/app/note-menu";
 import { useT, useToast } from "@/components/app/providers";
 import { TabBar } from "@/components/app/shell";
 import { features } from "@/config";
-import { fmtDate, fmtTime, tpl } from "@/lib/format";
-import { activeSpeakers, allNotes, openTaskCount, viewNote } from "@/lib/notes";
+import { fmtTime, tpl } from "@/lib/format";
+import { allNotes, openTaskCount, viewNote } from "@/lib/notes";
 import { discardJob } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
 
@@ -18,6 +20,8 @@ export function Home() {
   const s = useStore();
   const toast = useToast();
   const [query, setQuery] = useState("");
+  // id лишається й після закриття, щоб меню не порожніло під час анімації.
+  const [menu, setMenu] = useState({ id: "", open: false });
   const q = query.trim().toLowerCase();
   const found = allNotes(s).map((n) => viewNote(n, s)).filter((n) => !q || [n.title, n.notes.overview, ...n.transcript.map((l) => l.text)].some((x) => x.toLowerCase().includes(q)));
   return (
@@ -58,23 +62,11 @@ export function Home() {
       )}
       <ul className="mt-3 grid gap-2.5">
         {found.map((n) => (
-          <li key={n.id}>
-            <Link href={`/notes/${n.id}`} className={cn(card, "flex items-center gap-3 p-3")}>
-              <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-card2 text-[22px]">{n.emoji}</span>
-              <span className="grid">
-                <b className="text-[15px]">
-                  {n.title}
-                  {n.isExample && <Tag className="ml-1.5 align-[2px]">{t.home.example}</Tag>}
-                </b>
-                <span className="text-[13px] text-mute">
-                  {fmtDate(n.createdAt, s.lang)} · {fmtTime(n.durationSec)} · {tpl(t.home.speakers, { n: activeSpeakers(n, s).length })}
-                </span>
-              </span>
-            </Link>
-          </li>
+          <NoteCard key={n.id} note={n} onMenu={n.isExample ? undefined : () => setMenu({ id: n.id, open: true })} />
         ))}
       </ul>
       {!found.length && <p className="mt-6 text-center text-sm text-mute">{t.home.empty}</p>}
+      <NoteMenu note={s.notes.find((n) => n.id === menu.id)} open={menu.open} onClose={() => setMenu((m) => ({ ...m, open: false }))} />
     </Screen>
   );
 }

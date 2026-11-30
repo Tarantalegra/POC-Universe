@@ -44,6 +44,7 @@ export type State = {
   whoSkipped: string[]; // "noteId:speakerId"
   signInDismissed: boolean;
   notes: Note[]; // власні нотатки, нові зверху
+  trash: { note: Note; index: number; until: number }[]; // видалені, доки діє «Скасувати»
   job: Job | null;
   exampleStyle: string; // «стиль:мова» прикладу
   demo: boolean; // ліміти й кнопки для відео: ?demo=1 до закриття вкладки, ?demo=0 вимикає
@@ -53,7 +54,7 @@ const KEY = "ltn_state_v1";
 const initial: State = {
   lang: "en", consent: false, quizDone: false, source: "", context: "", template: "meeting", recLang: "auto",
   firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], speakerNames: {}, speakerMerges: {},
-  whoSkipped: [], signInDismissed: false, notes: [], job: null, exampleStyle: "meeting:en", demo: false,
+  whoSkipped: [], signInDismissed: false, notes: [], trash: [], job: null, exampleStyle: "meeting:en", demo: false,
 };
 
 let state: State | null = null;

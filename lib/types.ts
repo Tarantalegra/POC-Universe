@@ -25,6 +25,7 @@ export type Note = {
   notes: { overview: string; timeline?: Moment[]; custom?: string; keyPoints?: string[]; decisions: string[]; actionItems: ActionItem[]; openQuestions: string[] };
   chat: ChatMessage[];
   letter?: string; // лист після зустрічі
+  renamed?: boolean; // назву дала людина: «Переписати» її не змінює
   // Запис оброблено не весь: повна тривалість у секундах (0 - невідома).
   cutFrom?: number;
   audioType?: string; // є локальна копія аудіо в IndexedDB під id нотатки

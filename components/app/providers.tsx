@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { en, type Dictionary } from "@/i18n/en";
 import { uk } from "@/i18n/uk";
 import { setState, useStore } from "@/lib/store";
+import { purgeTrash } from "@/lib/trash";
 
 const dictionaries: Record<"en" | "uk", Dictionary> = { en, uk };
 
@@ -43,18 +44,25 @@ export function useNow(): number | null {
 const never = () => () => {};
 export const useHydrated = () => useSyncExternalStore(never, () => true, () => false);
 
-const ToastContext = createContext<(text: string) => void>(() => {});
+type ToastAction = { label: string; run: () => void; ms: number };
+const ToastContext = createContext<(text: string, action?: ToastAction) => void>(() => {});
 export const useToast = () => useContext(ToastContext);
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const { lang } = useStore();
-  const [toast, setToast] = useState("");
+  const { lang, trash } = useStore();
+  const [toast, setToast] = useState<{ text: string; action?: ToastAction } | null>(null);
   const hide = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const show = useCallback((text: string) => {
-    setToast(text);
+  const show = useCallback((text: string, action?: ToastAction) => {
+    setToast({ text, action });
     clearTimeout(hide.current);
-    hide.current = setTimeout(() => setToast(""), 2800);
+    hide.current = setTimeout(() => setToast(null), action?.ms ?? 2800);
   }, []);
+  // Видалене остаточно прибираємо, коли мине час на «Скасувати» (або під час наступного відкриття).
+  useEffect(() => {
+    if (!trash.length) return;
+    const id = setTimeout(() => purgeTrash(Date.now()), Math.max(0, Math.min(...trash.map((x) => x.until)) - Date.now()) + 50);
+    return () => clearTimeout(id);
+  }, [trash]);
   useEffect(() => {
     // ?demo=1 вмикає ліміти й кнопки для запису відео, ?demo=0 вимикає.
     const demo = new URLSearchParams(window.location.search).get("demo");
@@ -68,7 +76,23 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[100] mx-auto flex max-w-[420px] justify-center px-4">
-        {toast && <div className="w-full rounded-2xl bg-ink px-4 py-3 text-sm font-semibold text-app shadow-xl">{toast}</div>}
+        {toast && (
+          <div className="flex w-full items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-sm font-semibold text-app shadow-xl">
+            <span>{toast.text}</span>
+            {toast.action && (
+              <button
+                type="button"
+                className="pointer-events-auto -my-2 shrink-0 py-2 font-extrabold underline"
+                onClick={() => {
+                  toast.action?.run();
+                  setToast(null);
+                }}
+              >
+                {toast.action.label}
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </ToastContext.Provider>
   );

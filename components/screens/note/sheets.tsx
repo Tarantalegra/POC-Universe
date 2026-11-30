@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Copy, Download, Mail, Send, Share2, Trash2, VolumeX } from "lucide-react";
+import { Copy, Download, Mail, Send, Share2, VolumeX } from "lucide-react";
 import { cn } from "cn";
 import { btn, field, Pills, Sheet } from "@/components/app/kit";
 import { Markdown } from "@/components/app/markdown";
@@ -117,7 +117,7 @@ export function StyleSheet({ note, open, onClose, onDone }: StyleProps) {
     try {
       const language = lang === "recorded" ? note.language : lang;
       const out = await postJson<NotesResult>("/api/notes", { ...conversation(note, s, t), style, custom, language });
-      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, title: out.title, notes: out.notes, style, notesLanguage: language, suggestions: out.suggestions.map((question) => ({ question })), followUp: undefined } : n)) }));
+      setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, title: n.renamed ? n.title : out.title, notes: out.notes, style, notesLanguage: language, suggestions: out.suggestions.map((question) => ({ question })), followUp: undefined } : n)) }));
       done();
     } catch (e) {
       toast(e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.style.failed);
@@ -143,7 +143,7 @@ export function StyleSheet({ note, open, onClose, onDone }: StyleProps) {
   );
 }
 
-export function ShareSheet({ note, open, onClose, onFollowUp, onDelete, onDeleteAudio }: { note: Note; open: boolean; onClose: () => void; onFollowUp: () => void; onDelete: () => void; onDeleteAudio?: () => void }) {
+export function ShareSheet({ note, open, onClose, onFollowUp, onDeleteAudio }: { note: Note; open: boolean; onClose: () => void; onFollowUp: () => void; onDeleteAudio?: () => void }) {
   const t = useT();
   const s = useStore();
   const toast = useToast();
@@ -170,7 +170,6 @@ export function ShareSheet({ note, open, onClose, onFollowUp, onDelete, onDelete
     { label: t.share.followUp, Icon: Mail, run: onFollowUp },
     { label: t.share.more, Icon: Share2, run: more },
     ...(onDeleteAudio ? [{ label: t.note.deleteAudio, Icon: VolumeX, run: onDeleteAudio }] : []),
-    ...(note.isExample ? [] : [{ label: t.note.delete, Icon: Trash2, run: onDelete }]),
   ];
   return (
     <Sheet open={open} onClose={onClose} title={t.share.title}>

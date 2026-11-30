@@ -2,11 +2,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AudioLines, Mail, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
+import { AudioLines, Ellipsis, Mail, Share, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
 import { cn } from "cn";
 import { btn, card, iconBtn, Screen, Tag, TopBar } from "@/components/app/kit";
 import { useHydrated, useT, useToast } from "@/components/app/providers";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { NoteMenu } from "@/components/app/note-menu";
 import { Markdown } from "@/components/app/markdown";
 import { TaskItem } from "@/components/app/task-item";
 import { deleteAudio } from "@/lib/idb";
@@ -44,11 +44,10 @@ function NoteView({ note }: { note: Note }) {
   const s = useStore();
   const toast = useToast();
   const [tab, setTab] = useState<Tab>("summary");
-  const [sheet, setSheet] = useState<null | "ask" | "style" | "share" | "speakers" | "letter">(null);
+  const [sheet, setSheet] = useState<null | "ask" | "style" | "share" | "speakers" | "letter" | "menu">(null);
   const router = useRouter();
   const [messages, setMessages] = useState<Message[]>(note.chat);
   const [busy, setBusy] = useState(false);
-  const [confirm, setConfirm] = useState(false);
   const [audioRef, audio] = useAudio();
   const local = useLocalAudio(note);
   const audioSrc = local.src;
@@ -120,6 +119,11 @@ function NoteView({ note }: { note: Note }) {
             <button type="button" className={iconBtn} aria-label={t.share.title} onClick={() => setSheet("share")}>
               <Share className="size-5" />
             </button>
+            {!note.isExample && (
+              <button type="button" className={iconBtn} aria-label={t.note.more} onClick={() => setSheet("menu")}>
+                <Ellipsis className="size-5" />
+              </button>
+            )}
           </>
         }
       />
@@ -202,7 +206,7 @@ function NoteView({ note }: { note: Note }) {
 
       <AskSheet note={note} open={sheet === "ask"} onClose={() => setSheet(null)} messages={messages} busy={busy} onAsk={ask} onSeek={audioSrc ? (sec) => audio.playFrom(sec) : undefined} />
       <StyleSheet note={note} open={sheet === "style"} onClose={() => setSheet(null)} onDone={() => setTab("summary")} />
-      <ShareSheet note={note} open={sheet === "share"} onClose={() => setSheet(null)} onFollowUp={followUp} onDelete={() => { setSheet(null); setConfirm(true); }} onDeleteAudio={audioSrc && !note.isExample ? () => {
+      <ShareSheet note={note} open={sheet === "share"} onClose={() => setSheet(null)} onFollowUp={followUp} onDeleteAudio={audioSrc && !note.isExample ? () => {
           setSheet(null);
           deleteAudio(note.id).catch(() => {});
           setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, audioType: undefined } : n)) }));
@@ -210,25 +214,7 @@ function NoteView({ note }: { note: Note }) {
         } : undefined} />
       <SpeakersSheet note={note} open={sheet === "speakers"} onClose={() => setSheet(null)} audio={audio} hasAudio={Boolean(audioSrc)} addAudio={addAudio} />
       <LetterSheet title={note.title} open={sheet === "letter"} onClose={() => setSheet(null)} letter={letter} busy={writing} error={letterError} onWrite={note.isExample ? undefined : writeLetter} />
-      <Dialog open={confirm} onOpenChange={setConfirm}>
-        <DialogContent showCloseButton={false} className="max-w-[360px]! gap-3 rounded-[24px] bg-card2 p-5">
-          <DialogTitle className="text-lg font-extrabold">{t.note.delete}</DialogTitle>
-          <DialogDescription>{t.note.deleteAsk}</DialogDescription>
-          <button
-            type="button"
-            className={cn(btn.primary, "bg-danger")}
-            onClick={() => {
-              router.replace("/notes");
-              deleteAudio(note.id).catch(() => {});
-              setState((cur) => ({ notes: cur.notes.filter((n) => n.id !== note.id) }));
-              toast(t.note.deleted);
-            }}
-          >
-            {t.profile.deleteYes}
-          </button>
-          <button type="button" className="text-sm text-mute underline" onClick={() => setConfirm(false)}>{t.common.cancel}</button>
-        </DialogContent>
-      </Dialog>
+      <NoteMenu note={note.isExample ? undefined : note} open={sheet === "menu"} onClose={() => setSheet(null)} onDelete={() => router.replace("/notes")} />
     </Screen>
   );
 }

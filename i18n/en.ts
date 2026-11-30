@@ -83,7 +83,7 @@ export const en = {
     overview: "Overview", keyPoints: "Key points", decisions: "Decisions", openQuestions: "Open questions",
     good: "Are these notes right?", yes: "Yes", no: "No", thanks: "Thanks for the feedback",
     tasksHint: "Tasks appear only if someone actually got one in the conversation.", noTasks: "No tasks were assigned in this conversation.",
-    play: "Play", position: "Position in the recording", speed: "Playback speed", volume: "Volume", mute: "Mute", unmute: "Unmute", noAudio: "No audio on this device", deleteAudio: "Delete audio", audioDeleted: "Audio deleted from this device", delete: "Delete note", deleteAsk: "Delete this note from this browser?", deleted: "Note deleted",
+    play: "Play", position: "Position in the recording", speed: "Playback speed", volume: "Volume", mute: "Mute", unmute: "Unmute", noAudio: "No audio on this device", deleteAudio: "Delete audio", audioDeleted: "Audio deleted from this device", delete: "Delete", deleted: "Note deleted", undo: "Undo", more: "More", renameNote: "Rename", noteName: "Note name",
     whoTitle: "Who was here?", whoCount: "{i} of {n}", spoke: "spoke {time}", sample: "Play a sample",
     audioLost: "The browser removed its copy of the audio when it ran low on space. Add the same file and the player will work again.", addAudio: "Add audio", audioAdded: "Audio added", audioOther: "This file is {file} long, the recording is {note}. It looks like a different file.", addAnyway: "Add anyway", namePh: "Type a name…", notNow: "Not now",
     speaker: "Speaker {id}", editSpeaker: "Edit speaker", rename: "Name", merge: "Merge with", merged: "Speakers merged",
