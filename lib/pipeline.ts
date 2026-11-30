@@ -45,6 +45,7 @@ async function send(job: Job): Promise<string> {
     form.set("file", audio, job.fileName || "recording");
     form.set("language", job.language);
     form.set("context", job.context);
+    form.set("terms", JSON.stringify(getState().terms));
     form.set("maxSec", String(job.capSec ?? 0));
     return (await api<{ id: string }>("/api/transcribe", { method: "POST", body: form })).id;
   }
@@ -60,7 +61,7 @@ async function send(job: Job): Promise<string> {
   } catch {
     throw new Failure(navigator.onLine ? "upload" : "offline");
   }
-  return (await postJson<{ id: string }>("/api/transcribe", { pathname, language: job.language, context: job.context, maxSec: job.capSec ?? 0 })).id;
+  return (await postJson<{ id: string }>("/api/transcribe", { pathname, language: job.language, context: job.context, terms: getState().terms, maxSec: job.capSec ?? 0 })).id;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

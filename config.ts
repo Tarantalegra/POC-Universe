@@ -17,6 +17,9 @@ export const features = { google: false, telegram: false };
 
 export const uploadFormats = ["MP3", "M4A", "WAV", "MP4", "MOV"];
 
+// Словник із профілю: імена й терміни для розпізнавання.
+export const dictionary = { maxTerms: 80, maxLength: 60 };
+
 // Захист публічного демо (сервер і браузер).
 export const guard = {
   maxAudioMin: 120, // довший запис обрізається при розшифровці

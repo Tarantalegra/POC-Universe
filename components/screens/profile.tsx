@@ -11,6 +11,7 @@ import { TabBar } from "@/components/app/shell";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { features } from "@/config";
 import { clearAudio } from "@/lib/idb";
+import { About, Preferences, Stats } from "./profile-about";
 import { resetState, setState, useStore } from "@/lib/store";
 
 const row = "flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-[15px]";
@@ -26,6 +27,8 @@ export function Profile() {
   return (
     <Screen footer={<TabBar />}>
       <TopBar back="/notes" title={p.title} right={null} />
+      <About />
+      <Stats />
       {features.google && (
         <div className={cn(card, "border-brand px-3.5 py-3 text-sm")}>
           <b>{t.home.saveTitle}</b>
@@ -35,8 +38,10 @@ export function Profile() {
           </button>
         </div>
       )}
-      <LimitCard className="my-2" />
-      <Link href="/paywall" className={cn(btn.primary, "shrink-0")}>{p.upgrade}</Link>
+      {/* На комп'ютері картка ліміту вже є в бічній панелі. */}
+      <LimitCard className="my-2 md:hidden" />
+      <Link href="/paywall" className={cn(btn.primary, "shrink-0 md:mt-2")}>{p.upgrade}</Link>
+      <Preferences />
       <h2 className={group}>{p.general}</h2>
       <button type="button" className={row} onClick={() => setState({ lang: s.lang === "en" ? "uk" : "en" })}>
         <Languages className="size-5 text-brand" /> {p.appLang}

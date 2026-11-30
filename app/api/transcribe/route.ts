@@ -2,6 +2,7 @@
 import { del, get } from "@vercel/blob";
 import { guard } from "@/config";
 import { startTranscript, uploadAudio } from "@/lib/server/aai";
+import { readTerms } from "@/lib/server/input";
 import { check, fail, text } from "@/lib/server/guard";
 
 export const maxDuration = 300;
@@ -14,6 +15,7 @@ export async function POST(request: Request) {
     let language: string;
     let context: string;
     let maxSec: number;
+    let terms: string[];
     if (request.headers.get("content-type")?.startsWith("application/json")) {
       const body = await request.json();
       const pathname = text(body.pathname, 300);
@@ -21,6 +23,7 @@ export async function POST(request: Request) {
       language = text(body.language, 8);
       context = text(body.context, 2000);
       maxSec = Number(body.maxSec) || 0;
+      terms = readTerms(body.terms);
       try {
         const file = await get(pathname, { access: "private", useCache: false });
         if (!file?.stream) return fail("bad_request", 400);
@@ -37,9 +40,10 @@ export async function POST(request: Request) {
       language = text(form.get("language"), 8);
       context = text(form.get("context"), 2000);
       maxSec = Number(form.get("maxSec")) || 0;
+      terms = readTerms(form.get("terms"));
       url = await uploadAudio(await file.arrayBuffer());
     }
-    return Response.json({ id: await startTranscript(url, language, context, maxSec) });
+    return Response.json({ id: await startTranscript(url, language, context, maxSec, terms) });
   } catch (e) {
     const code = e instanceof Error ? e.message : "";
     if (code === "config") return fail("config", 500);

@@ -115,6 +115,10 @@ export const en = {
     start: "Start my {d} free days", demo: "Demo: no payment is taken. Sample prices.", paid: "Demo: no payment is taken in this prototype",
   },
   profile: {
+    name: "Your name", namePh: "How to call you", photo: "Upload a photo", photoShort: "Photo", photoRemove: "Remove", photoFailed: "Could not read this image",
+    statNotes: "notes", statHours: "hours recorded", statMinutes: "minutes recorded", statTasks: "tasks done",
+    style: "Default note style", styleHint: "What you record most. A new note starts with it.",
+    dictionary: "My dictionary", termPh: "A name or term, e.g. Figma", termAdd: "Add", termRemove: "Remove {term}", dictionaryHint: "Names and terms are sent to speech recognition with every recording, so they are spelled right.",
     title: "Profile", saveText: "Optional. Without signing in, notes stay in this browser.", google: "Continue with Google",
     upgrade: "Upgrade to Pro", general: "General", appLang: "App language", recLang: "Recording language", recLangValue: "Auto, per recording",
     telegram: "Send summaries to Telegram", connect: "Connect", privacy: "Privacy", audioDeleted: "Audio is deleted from our servers after processing; a copy stays only on your device",

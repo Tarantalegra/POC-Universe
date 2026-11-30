@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Search, Trash2, User, X } from "lucide-react";
+import { Search, Trash2, X } from "lucide-react";
 import { cn } from "cn";
+import { Avatar } from "@/components/app/avatar";
 import { card, iconBtn, Logo, Screen } from "@/components/app/kit";
 import { LimitCard } from "@/components/app/limit-card";
 import { NoteCard } from "@/components/app/note-card";
@@ -30,7 +31,7 @@ export function Home() {
         <Logo label={t.home.title} />
         <div className="flex items-center gap-2">
           <Link href="/paywall" className="rounded-full bg-brand px-2.5 py-1.5 text-xs font-extrabold text-on-brand">{t.home.pro}</Link>
-          <Link href="/profile" className={iconBtn} aria-label={t.nav.profile}><User className="size-5" /></Link>
+          <Link href="/profile" className={cn(iconBtn, "overflow-hidden")} aria-label={t.nav.profile}><Avatar className="size-full" /></Link>
         </div>
       </div>
       <h1 className="mt-4 mb-3 hidden text-2xl font-extrabold md:block">{t.home.title}</h1>

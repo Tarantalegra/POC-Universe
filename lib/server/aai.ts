@@ -33,10 +33,11 @@ export function keyterms(context: string): string[] {
     .slice(0, 100);
 }
 
-export async function startTranscript(audioUrl: string, language: string, context: string, maxSec: number): Promise<string> {
+export async function startTranscript(audioUrl: string, language: string, context: string, maxSec: number, own: string[] = []): Promise<string> {
   // Обробляємо не довше, ніж дозволяє ліміт людини і загальна межа демо.
   const cap = Math.min(guard.maxAudioMin * 60, maxSec > 0 ? Math.ceil(maxSec) : Infinity);
-  const terms = keyterms(context);
+  // Спершу словник людини, потім імена з контексту.
+  const terms = [...new Set([...own, ...keyterms(context)])].slice(0, 100);
   const data = await call("/transcript", {
     method: "POST",
     headers: { "content-type": "application/json" },

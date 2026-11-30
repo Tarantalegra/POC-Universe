@@ -1,4 +1,5 @@
 // Перевірка даних, що прийшли з браузера.
+import { dictionary } from "@/config";
 import type { Line } from "@/lib/types";
 import { text } from "./guard";
 
@@ -14,6 +15,20 @@ export function readLines(value: unknown): Line[] {
     if (line.text) lines.push(line);
   }
   return lines;
+}
+
+// Словник приходить списком або тим самим списком рядком JSON (з форми).
+export function readTerms(value: unknown): string[] {
+  let list = value;
+  if (typeof value === "string") {
+    try {
+      list = JSON.parse(value);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(list)) return [];
+  return list.slice(0, dictionary.maxTerms).map((x) => text(x, dictionary.maxLength).trim()).filter((x) => x && x.split(/\s+/).length <= 6);
 }
 
 export function readNames(value: unknown): Record<string, string> {

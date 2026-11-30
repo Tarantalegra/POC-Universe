@@ -35,6 +35,8 @@ export type State = {
   context: string;
   template: Template;
   recLang: "auto" | "en" | "uk";
+  profile: { name: string; avatar: string }; // avatar - маленька картинка data:, лише в цьому браузері
+  terms: string[]; // словник для кожного запису
   firstEverAt: number | null;
   dayFirstAt: number | null;
   usedSec: number;
@@ -53,6 +55,7 @@ export type State = {
 const KEY = "ltn_state_v1";
 const initial: State = {
   lang: "en", consent: false, quizDone: false, source: "", context: "", template: "meeting", recLang: "auto",
+  profile: { name: "", avatar: "" }, terms: [],
   firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], speakerNames: {}, speakerMerges: {},
   whoSkipped: [], signInDismissed: false, notes: [], trash: [], job: null, exampleStyle: "meeting:en", demo: false,
 };
