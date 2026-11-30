@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as m from "motion/react-m";
@@ -66,15 +67,7 @@ export function TopBar({ back, title, right }: { back?: string; title?: string; 
 }
 
 export function LogoMark({ className }: { className?: string }) {
-  return (
-    <span className={cn("grid size-8 shrink-0 place-items-center rounded-[10px] bg-brand", className)}>
-      <svg viewBox="0 0 16 16" className="size-1/2 fill-on-brand" aria-hidden="true">
-        {brand.logoBars.map(([x, y, w, h]) => (
-          <rect key={x} x={x} y={y} width={w} height={h} rx={w / 2} />
-        ))}
-      </svg>
-    </span>
-  );
+  return <Image {...brand.logo.mark} alt="" unoptimized priority className={cn("size-9 shrink-0", className)} />;
 }
 
 export function Logo({ label = brand.name }: { label?: string }) {
@@ -84,6 +77,11 @@ export function Logo({ label = brand.name }: { label?: string }) {
       {label}
     </div>
   );
+}
+
+// Повна емблема: знак і назва.
+export function LogoFull({ className }: { className?: string }) {
+  return <Image {...brand.logo.full} alt={brand.name} unoptimized priority className={cn("mx-auto h-auto w-[250px] shrink-0", className)} />;
 }
 
 export function Pills<T extends string>({ value, options, onChange, label, className }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label?: string; className?: string }) {

@@ -9,6 +9,7 @@ import { useHydrated, useNow, useT, useToast } from "@/components/app/providers"
 import { NoteMenu } from "@/components/app/note-menu";
 import { CountUp } from "@/components/app/count-up";
 import { Markdown } from "@/components/app/markdown";
+import { NoteIcon } from "@/components/app/note-icon";
 import { TaskEditor } from "@/components/app/task-editor";
 import { TaskItem } from "@/components/app/task-item";
 import { deleteAudio } from "@/lib/idb";
@@ -35,14 +36,14 @@ type Tab = (typeof tabs)[number];
 function List({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null;
   return (
-    <>
-      <h2 className="mt-3.5 mb-1.5 text-base font-bold">{title}</h2>
+    <section className="panel mt-2.5 px-3.5 py-3">
+      <h2 className="mb-1.5 text-base font-bold">{title}</h2>
       <ul className="list-disc space-y-1.5 pl-5 text-[1.0625rem]">
         {items.map((x) => (
           <li key={x}>{x}</li>
         ))}
       </ul>
-    </>
+    </section>
   );
 }
 
@@ -157,8 +158,10 @@ function NoteView({ note }: { note: Note }) {
           </>
         }
       />
+      <div className="panel mb-3 shrink-0 px-3.5 pt-3">
       <h1 className="mb-1.5 text-[1.5625rem] font-extrabold leading-tight tracking-tight text-balance">
-        <span aria-hidden="true">{note.emoji}</span> {note.title}
+        <NoteIcon type={note.template} className="mr-2.5 inline-block size-11 align-middle" />
+        {note.title}
       </h1>
       <p className="mb-2.5 text-[0.8125rem] text-mute">
         <CountUp value={note.durationSec} format={fmtTime} /> · {fmtDate(note.createdAt, s.lang)} · <b className="text-brand"><CountUp value={activeSpeakers(note, s).length} format={(n) => tpl(t.note.speakers, { n })} /></b> · {fmtLanguage(note.notesLanguage ?? note.language, s.lang)}
@@ -180,6 +183,7 @@ function NoteView({ note }: { note: Note }) {
             {label}
           </button>
         ))}
+      </div>
       </div>
       {note.cutFrom !== undefined && (
         <div className="mb-3 shrink-0 rounded-card border border-danger px-3 py-2.5 text-sm" role="status">
@@ -204,13 +208,15 @@ function NoteView({ note }: { note: Note }) {
                 <Markdown text={note.notes.custom} />
               </div>
             )}
-            <h2 className="mb-1.5 text-base font-bold">{t.note.overview}</h2>
-            <p className="text-[1.0625rem]">{note.notes.overview}</p>
+            <section className="panel px-3.5 py-3">
+              <h2 className="mb-1.5 text-base font-bold">{t.note.overview}</h2>
+              <p className="text-[1.0625rem]">{note.notes.overview}</p>
+            </section>
             <List title={t.note.keyPoints} items={note.notes.keyPoints ?? []} />
             <List title={t.note.decisions} items={note.notes.decisions} />
             {tasks.length > 0 && (
-              <>
-                <h2 className="mt-3.5 mb-1.5 text-base font-bold">{t.note.tasks}</h2>
+              <section className="panel mt-2.5 px-2.5 pt-3 pb-0.5">
+                <h2 className="mb-2 px-1 text-base font-bold">{t.note.tasks}</h2>
                 {tasks.map((r) => (
                   <TaskItem
                     key={r.key}
@@ -228,7 +234,7 @@ function NoteView({ note }: { note: Note }) {
                     onEdit={note.isExample ? undefined : () => setEditing(r.key)}
                   />
                 ))}
-              </>
+              </section>
             )}
             <List title={t.note.openQuestions} items={note.notes.openQuestions} />
             <div className={cn(card, "mt-4 flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm")}>
@@ -238,11 +244,11 @@ function NoteView({ note }: { note: Note }) {
                 <button type="button" className="grid size-11 place-items-center" aria-label={t.note.no} onClick={() => toast(t.note.thanks)}><ThumbsDown className="size-5" /></button>
               </span>
             </div>
-            {note.attribution && <p className="mt-3 text-xs text-mute">{note.attribution}</p>}
+            {note.attribution && <p className="panel mt-3 px-3.5 py-2.5 text-xs text-mute">{note.attribution}</p>}
           </>
         )}
         {tab === "transcript" && textEdit && (
-          <div className="mb-3 flex items-center justify-between gap-2 text-xs text-mute">
+          <div className="panel mb-3 flex items-center justify-between gap-2 px-3.5 py-2 text-xs text-mute">
             <span>{t.note.editLines}</span>
             <button type="button" className={cn(btn.ghost, "min-h-10 w-auto text-sm")} onClick={() => setTextEdit(false)}>{t.note.editDone}</button>
           </div>

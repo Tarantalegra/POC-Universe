@@ -65,7 +65,7 @@ export function Processing() {
 
   return (
     <Screen>
-      <h1 className="mt-4 text-[1.8125rem] font-extrabold leading-[1.08] tracking-tight">{failed ? t.processing.failed : t.processing.title}</h1>
+      <h1 className="panel mt-4 px-4 py-3.5 text-[1.8125rem] font-extrabold leading-[1.08] tracking-tight">{failed ? t.processing.failed : t.processing.title}</h1>
       {failed ? (
         <>
           <div className={cn(card, "mt-6 flex gap-3 p-4 text-base")} role="alert">
@@ -99,7 +99,7 @@ export function Processing() {
               );
             })}
           </ol>
-          <p className="text-center text-xs text-mute">{t.processing.leave}</p>
+          <p className="panel px-3 py-2 text-center text-xs text-mute">{t.processing.leave}</p>
         </>
       )}
     </Screen>

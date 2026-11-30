@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "cn";
-import { btn, Logo, Screen } from "@/components/app/kit";
+import { btn, LogoFull, Screen } from "@/components/app/kit";
 import { LangOptions } from "@/components/app/lang-options";
 import { useNewNote } from "@/components/app/new-note";
 import { useHydrated, useT } from "@/components/app/providers";
@@ -30,10 +30,8 @@ function LanguagePick() {
   const phone = navigator.language.toLowerCase().startsWith("uk") ? "uk" : "en";
   return (
     <Screen className="justify-center gap-6">
-      <div className="flex justify-center">
-        <Logo />
-      </div>
-      <h1 className="text-center text-2xl font-extrabold">
+      <LogoFull className="w-[290px]" />
+      <h1 className="panel px-4 py-3 text-center text-2xl font-extrabold">
         <span lang="en" className="block">{en.langPick.title}</span>
         <span lang="uk" className="mt-1 block text-lg text-mute">{uk.langPick.title}</span>
       </h1>
@@ -46,10 +44,8 @@ function SourcePick() {
   const t = useT();
   return (
     <Screen className="justify-center gap-5">
-      <div className="flex justify-center">
-        <Logo />
-      </div>
-      <h1 className="text-center text-2xl font-extrabold">{t.quiz.q2}</h1>
+      <LogoFull className="w-[290px]" />
+      <h1 className="panel px-4 py-3 text-center text-2xl font-extrabold">{t.quiz.q2}</h1>
       <div className="grid grid-cols-2 gap-2.5">
         {Object.entries(t.quiz.sources).map(([value, label]) => (
           <button key={value} type="button" className="min-h-16 rounded-card border-[1.5px] border-line bg-card2 px-3 py-3 text-left text-base font-semibold" onClick={() => setState({ source: value, sourceAsked: true })}>
@@ -81,19 +77,21 @@ export function Welcome() {
   if (firstRun && !s.sourceAsked && !s.source) return <SourcePick />;
   return (
     <Screen>
-      <Logo />
-      <div className="relative -mx-[18px] my-1 h-[210px] shrink-0 overflow-hidden" aria-hidden="true">
+      <LogoFull className="w-[240px]" />
+      <div className="relative -mx-[18px] my-1 h-[180px] shrink-0 overflow-hidden" aria-hidden="true">
         <svg className="welcome-bars absolute inset-0 size-full fill-brand" viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice">
           {bars.map((b) => (
             <rect key={b.x} x={b.x} y={105 - b.h / 2} width="5" height={b.h} rx="2.5" opacity={b.o} />
           ))}
         </svg>
-        <Pill className="top-6 left-5 -rotate-6">{t.welcome.pill1}</Pill>
-        <Pill className="top-[86px] right-4 rotate-5">{t.welcome.pill2}</Pill>
-        <Pill className="top-[148px] left-11 -rotate-3">{t.welcome.pill3}</Pill>
+        <Pill className="top-4 left-5 -rotate-6">{t.welcome.pill1}</Pill>
+        <Pill className="top-[74px] right-4 rotate-5">{t.welcome.pill2}</Pill>
+        <Pill className="top-[128px] left-11 -rotate-3">{t.welcome.pill3}</Pill>
       </div>
-      <h1 className="mt-1.5 mb-2.5 text-[1.8125rem] font-extrabold leading-[1.08] tracking-tight">{t.welcome.title}</h1>
-      <p className="mb-4 text-mute">{t.welcome.lead}</p>
+      <div className="panel mb-4 px-4 py-3.5">
+      <h1 className="mb-2 text-[1.8125rem] font-extrabold leading-[1.08] tracking-tight">{t.welcome.title}</h1>
+      <p className="text-mute">{t.welcome.lead}</p>
+      </div>
       <div className="mt-auto grid gap-2.5">
         <button type="button" className={btn.primary} onClick={() => newNote()}>{t.welcome.record}</button>
         <Link href="/notes/demo" className="grid min-h-11 place-items-center justify-self-center px-3 text-sm font-semibold text-mute underline underline-offset-4">{t.welcome.tryExample}</Link>

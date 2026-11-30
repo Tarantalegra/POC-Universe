@@ -41,14 +41,14 @@ export function Tasks() {
   return (
     <Screen footer={<TabBar />}>
       <TopBar title={t.tasks.title} />
-      <p className="mb-2.5 text-[0.8125rem] text-mute">{tpl(t.tasks.meta, { n: openTaskCount(s) })}</p>
+      <p className="panel mb-2.5 self-start px-3 py-1.5 text-[0.8125rem] text-mute">{tpl(t.tasks.meta, { n: openTaskCount(s) })}</p>
       <div className="no-bar -mx-[18px] mb-1 flex shrink-0 items-center gap-1.5 overflow-x-auto px-[18px] py-1">
         <Pills className="shrink-0 flex-nowrap" value={filter} onChange={setFilter} options={(["open", "overdue", "done"] as const).map((v) => ({ value: v, label: t.tasks[v] }))} />
         <button type="button" aria-pressed={mine} onClick={() => setMine(!mine)} className={cn("min-h-11 shrink-0 rounded-full border px-3.5 text-sm font-semibold transition-colors", mine ? "border-brand bg-brand text-on-brand" : "border-line bg-card")}>
           {t.tasks.mine}
         </button>
       </div>
-      {mine && !s.profile.name.trim() && <p className="mb-2 text-xs text-mute">{t.tasks.needName}</p>}
+      {mine && !s.profile.name.trim() && <p className="panel mb-2 px-3 py-2 text-xs text-mute">{t.tasks.needName}</p>}
       <button type="button" className={cn(btn.ghost, "mb-3 min-h-11 shrink-0 text-sm")} onClick={() => setEditing(null)}>
         <Plus className="size-4" /> {t.tasks.add}
       </button>
@@ -66,7 +66,7 @@ export function Tasks() {
           </m.div>
         ))}
       </AnimatePresence>
-      {!rows.length && <p className="mt-6 text-center text-sm text-mute">{t.tasks.empty}</p>}
+      {!rows.length && <p className="panel mt-3 p-4 text-center text-sm text-mute">{t.tasks.empty}</p>}
       <TaskEditor target={editing === null ? null : editRow} onClose={() => setEditing(undefined)} />
     </Screen>
   );

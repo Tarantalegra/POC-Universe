@@ -49,7 +49,7 @@ export function Paywall() {
       <div className="flex justify-end">
         <button type="button" onClick={close} className={iconBtn} aria-label={t.common.close}><X className="size-5" /></button>
       </div>
-      <div className="text-center">
+      <div className="panel my-2 px-3.5 pt-3 text-center">
         <Tag>{why === "limit" ? p.whyLimit : p.why}</Tag>
         <h1 className="mt-2 mb-3 text-[1.6875rem] font-extrabold leading-[1.1] tracking-tight">{p.title}</h1>
       </div>
@@ -70,7 +70,7 @@ export function Paywall() {
           )}
         </div>
       )}
-      <ol className="mb-3">
+      <ol className="panel mb-3 px-3.5 pt-3.5 pb-0.5">
         {timeline.map(([title, sub], i) => (
           <li key={title} className="relative flex gap-2.5 pb-3 text-sm">
             {i < timeline.length - 1 && <i className="absolute top-8 bottom-0 left-4 w-0.5 bg-brand-dim" />}
@@ -98,7 +98,8 @@ export function Paywall() {
           <span className="whitespace-nowrap text-base font-extrabold">{x.price}</span>
         </button>
       ))}
-      <table className="my-2 w-full text-left text-sm">
+      <div className="panel mb-2 shrink-0 px-3.5 py-2">
+      <table className="w-full text-left text-sm">
         <thead className="text-xs text-mute">
           <tr>
             <th />
@@ -116,11 +117,12 @@ export function Paywall() {
           ))}
         </tbody>
       </table>
+      </div>
       <div className="mt-auto pt-2">
         <button type="button" className={btn.primary} onClick={() => toast(p.paid)}>
           {plan === "yearly" ? tpl(p.start, { d }) : t.common.cont}
         </button>
-        <p className="mt-2.5 text-center text-xs text-mute">{p.demo}</p>
+        <p className="panel mt-2.5 px-3 py-1.5 text-center text-xs text-mute">{p.demo}</p>
       </div>
     </Screen>
   );

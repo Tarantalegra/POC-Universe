@@ -20,9 +20,11 @@ export function Quiz() {
   return (
     <Screen>
       <TopBar back="/" right={<button type="button" className="min-h-11 px-2 text-sm text-mute underline" onClick={finish}>{t.common.skip}</button>} />
+      <div className="panel mb-2.5 px-4 pt-3.5">
       <h2 className="mb-2.5 text-[1.8125rem] font-extrabold leading-[1.08] tracking-tight">{t.quiz.title}</h2>
       <p className="text-mute">{t.quiz.lead}</p>
-      <p className="mt-4 mb-2 font-bold">{t.quiz.q1}</p>
+      <p className="mt-4 mb-3 font-bold">{t.quiz.q1}</p>
+      </div>
       <div className="grid grid-cols-2 gap-2">
         {(["meeting", "lecture", "interview", "call"] as const).map((v) => (
           <button key={v} type="button" aria-pressed={s.template === v} className={option(s.template === v)} onClick={() => setState({ template: v })}>

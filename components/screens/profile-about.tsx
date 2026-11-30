@@ -14,7 +14,7 @@ import { setState, useStore } from "@/lib/store";
 import { noteRows, ownRows } from "@/lib/tasks";
 import { templates } from "@/lib/types";
 
-const group = "mt-4 mb-1.5 text-xs font-bold text-mute";
+const group = "pt-3 pb-2 text-xs font-bold text-mute";
 
 export function About() {
   const t = useT();
@@ -89,9 +89,12 @@ export function Preferences() {
   };
   return (
     <>
+      <section className="panel mt-4 shrink-0 px-3.5 pb-3">
       <h2 className={group}>{p.style}</h2>
       <Pills label={p.style} value={s.template} onChange={(template) => setState({ template })} options={templates.map((v) => ({ value: v, label: t.templates[v] }))} />
       <p className="mt-1.5 text-xs text-mute">{p.styleHint}</p>
+      </section>
+      <section className="panel mt-2.5 shrink-0 px-3.5 pb-3">
       <h2 className={group}>{p.dictionary}</h2>
       <form
         className="flex gap-2"
@@ -117,6 +120,7 @@ export function Preferences() {
         </ul>
       )}
       <p className="mt-1.5 text-xs text-mute">{p.dictionaryHint}</p>
+      </section>
     </>
   );
 }

@@ -39,7 +39,7 @@
   --color-destructive: var(--b-danger);
 
   --font-sans: var(--font-body-face), system-ui, sans-serif;
-  --font-heading: var(--font-heading-face), var(--font-body-face), sans-serif;
+  --font-heading: var(--font-body-face), sans-serif;
 
   --radius-lg: var(--b-radius-base);
   --radius-card: var(--b-radius-card);
@@ -57,6 +57,7 @@
   }
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
+    letter-spacing: -0.01em;
   }
   button {
     cursor: pointer;
@@ -101,7 +102,7 @@ main::after { content: ""; position: absolute; z-index: 15; inset: 0 0 auto; hei
 /* Напівпрозорі плаваючі шари: вміст прокручується під ними. */
 .glass { background: color-mix(in srgb, var(--b-card) 74%, transparent); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); }
 /* М'який край замість лінії там, де вміст заходить під прилиплі вкладки. */
-.edge { background: linear-gradient(color-mix(in srgb, var(--b-app) 94%, transparent) 70%, transparent); }
+.edge { background: linear-gradient(color-mix(in srgb, var(--b-app) 72%, transparent) 70%, transparent); }
 @media (prefers-reduced-transparency: reduce) {
   .glass { background: var(--b-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .edge { background: var(--b-app); }
@@ -110,8 +111,20 @@ main::after { content: ""; position: absolute; z-index: 15; inset: 0 0 auto; hei
   :root { --b-mute: var(--b-mute-strong) !important; --b-line: var(--b-line-strong) !important; }
   .glass { background: var(--b-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .edge { background: var(--b-app); }
-  main::before { display: none; }
+  main::before, .space { display: none; }
 }
+
+/* Космічний фон під усім вмістом; донизу темнішає, щоб текст читався. */
+.space { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--b-space-opacity); background: linear-gradient(transparent 45%, color-mix(in srgb, var(--b-app) 55%, transparent)), var(--b-space) center top / cover no-repeat; }
+
+/* Планети-значки: відблиск пробігає по кулі, зірочка спалахує. */
+.planet-glint { animation: planet-glint 5s ease-in-out infinite; }
+@keyframes planet-glint { 0% { transform: translateX(0) skewX(-18deg); } 35%, 100% { transform: translateX(96px) skewX(-18deg); } }
+.planet-twinkle { transform-box: fill-box; transform-origin: center; animation: planet-twinkle 3.6s ease-in-out infinite; }
+@keyframes planet-twinkle { 0%, 55%, 100% { opacity: 0.25; transform: scale(0.45); } 75% { opacity: 1; transform: scale(1.1) rotate(35deg); } }
+
+/* Темна підкладка під текст, що інакше лежав би прямо на фоні. */
+.panel { background: color-mix(in srgb, var(--b-card) 90%, transparent); border: 1px solid var(--b-line); border-radius: var(--b-radius-card); }
 
 /* Золоте сяйво вгорі екрана повільно пливе. */
 main { isolation: isolate; }
@@ -200,7 +213,7 @@ button:active > .orb { scale: 0.86; }
   .tab-line, .swipe-panel, .check::after { transition: none !important; }
   [aria-pressed="true"] { animation: none; }
   [data-scroll] > *, [data-scroll] li, .sheet-body > *, .tab-in, .pop { animation: fade 450ms ease-out backwards; }
-  main::before, .glow-btn::after, .check:checked, .check:checked::before, .halo::before, .halo::after, .welcome-bars rect, .fly, .animate-pulse, .animate-spin { animation: none !important; }
+  main::before, .glow-btn::after, .check:checked, .check:checked::before, .halo::before, .halo::after, .welcome-bars rect, .fly, .animate-pulse, .animate-spin, .planet-glint, .planet-twinkle { animation: none !important; }
   .glow-btn::after, .shimmer::after { display: none; }
   [data-slot="drawer-popup"]:not([data-swiping]) { transition-property: opacity !important; transition-duration: 350ms !important; transition-timing-function: ease-out !important; }
   [data-slot="drawer-popup"][data-starting-style], [data-slot="drawer-popup"][data-ending-style] { opacity: 0 !important; }

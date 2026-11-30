@@ -72,12 +72,12 @@ export function Home() {
       <ul className="relative mt-3 grid gap-2.5">
         {/* Під час пошуку список міняється одразу; видалена картка зникає плавно. */}
         <AnimatePresence key={q} mode="popLayout" initial={false}>
-          {found.map((n) => (
-            <NoteCard key={n.id} note={n} onMenu={n.isExample ? undefined : () => setMenu({ id: n.id, open: true })} />
+          {found.map((n, i) => (
+            <NoteCard key={n.id} note={n} order={i} onMenu={n.isExample ? undefined : () => setMenu({ id: n.id, open: true })} />
           ))}
         </AnimatePresence>
       </ul>
-      {!found.length && <p className="mt-6 text-center text-sm text-mute">{t.home.empty}</p>}
+      {!found.length && <p className="panel mt-3 p-4 text-center text-sm text-mute">{t.home.empty}</p>}
       <AskAll open={asking} onClose={() => setAsking(false)} />
       <NoteMenu note={s.notes.find((n) => n.id === menu.id)} open={menu.open} onClose={() => setMenu((m) => ({ ...m, open: false }))} />
     </Screen>

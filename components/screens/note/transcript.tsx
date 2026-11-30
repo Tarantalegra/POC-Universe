@@ -176,12 +176,12 @@ export function Transcript({ note, audio, hasAudio, addAudio, focus, textEdit }:
   return (
     <>
       <WhoCard note={note} audio={audio} hasAudio={hasAudio} addAudio={addAudio} />
-      {note.attribution && <p className="mb-2.5 text-xs text-mute">{note.attribution}</p>}
-      <ul ref={list} onWheel={() => (touched.current = Date.now())} onTouchMove={() => (touched.current = Date.now())}>
+      {note.attribution && <p className="panel mb-2.5 px-3.5 py-2.5 text-xs text-mute">{note.attribution}</p>}
+      <ul ref={list} className="panel px-3.5 pt-3.5 pb-0.5" onWheel={() => (touched.current = Date.now())} onTouchMove={() => (touched.current = Date.now())}>
         {note.transcript.map((row, i) => {
           const id = resolveSpeaker(note, row.speaker, s);
           return (
-            <li key={i} className={cn("mb-3 flex scroll-mt-20 gap-2.5 text-[1.0625rem]", i === focused && "rounded-lg ring-2 ring-brand ring-offset-4 ring-offset-app")}>
+            <li key={i} className={cn("mb-3 flex scroll-mt-20 gap-2.5 text-[1.0625rem]", i === focused && "rounded-lg ring-2 ring-brand ring-offset-4 ring-offset-card")}>
               <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold text-app")} style={{ background: colorOf(note, id) }}>
                 {speakerName(note, id, s, t) === tpl(t.note.speaker, { id }) ? id : speakerName(note, id, s, t).slice(0, 1).toUpperCase()}
               </span>

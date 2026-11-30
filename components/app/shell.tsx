@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { CheckSquare, ListMusic, Mic, User } from "lucide-react";
 import { cn } from "cn";
 import { drop } from "@/lib/sound";
-import { btn, Logo } from "./kit";
+import { btn, LogoFull } from "./kit";
 import { LimitCard } from "./limit-card";
 import { useNewNote } from "./new-note";
 import { useT } from "./providers";
@@ -26,7 +26,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {!focused.includes(path) && (
         <aside className="hidden w-64 shrink-0 flex-col gap-2 py-8 md:flex">
           <Link href="/notes" className="mb-4">
-            <Logo />
+            <LogoFull className="w-[220px]" />
           </Link>
           {links.map(({ href, label, Icon }) => (
             <Link
@@ -44,7 +44,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <LimitCard className="mt-auto" />
         </aside>
       )}
-      <main className="relative flex h-dvh w-full max-w-[460px] flex-col overflow-hidden bg-app md:border-x md:border-line">{children}</main>
+      <main className="relative flex h-dvh w-full max-w-[460px] flex-col overflow-clip bg-app md:border-x md:border-line">
+        <div aria-hidden="true" className="space" />
+        {children}
+      </main>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 // Питання по всіх нотатках: відповідь і посилання на нотатки, з яких вона.
+import { NoteIcon } from "./note-icon";
 import { useState } from "react";
 import Link from "next/link";
 import { AskSheet, type Message } from "@/components/screens/note/sheets";
@@ -49,7 +50,7 @@ export function AskAll({ open, onClose }: { open: boolean; onClose: () => void }
       <div className="mt-2 flex flex-wrap gap-1.5">
         {found.map((n) => (
           <Link key={n.id} href={`/notes/${n.id}`} className="rounded-full bg-brand-dim px-2.5 py-1 text-xs font-semibold text-brand-soft">
-            {n.emoji} {n.title}
+            <NoteIcon type={n.template} className="size-5" /> {n.title}
           </Link>
         ))}
       </div>

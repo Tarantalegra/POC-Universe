@@ -40,7 +40,7 @@ export function Timeline({ note, audio, onSeek }: { note: Note; audio: Audio; on
 
   if (!items.length)
     return (
-      <div className="grid gap-3">
+      <div className="panel grid gap-3 p-3.5">
         <p className="text-sm text-mute">{t.note.timelineEmpty}</p>
         {!note.isExample && (
           <button type="button" disabled={busy} className={cn(btn.primary, "disabled:opacity-60")} onClick={build}>

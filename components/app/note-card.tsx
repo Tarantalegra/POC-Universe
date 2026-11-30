@@ -12,11 +12,12 @@ import { useStore } from "@/lib/store";
 import type { Note } from "@/lib/types";
 import { card, Tag } from "./kit";
 import { listItem } from "./motion";
+import { NoteIcon } from "./note-icon";
 import { useT } from "./providers";
 
 const HOLD_MS = 500;
 
-export function NoteCard({ note, onMenu, ref }: { note: Note; onMenu?: () => void; ref?: Ref<HTMLLIElement> }) {
+export function NoteCard({ note, order, onMenu, ref }: { note: Note; order?: number; onMenu?: () => void; ref?: Ref<HTMLLIElement> }) {
   const t = useT();
   const s = useStore();
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
@@ -61,7 +62,7 @@ export function NoteCard({ note, onMenu, ref }: { note: Note; onMenu?: () => voi
         onPointerCancel={stop}
         onClick={(e) => (held.current ? e.preventDefault() : drop())}
       >
-        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-card2 text-[1.375rem]">{note.emoji}</span>
+        <NoteIcon type={note.template} order={order} className="size-12" />
         <span className="grid min-w-0">
           <b className="text-base break-words">
             {note.title}

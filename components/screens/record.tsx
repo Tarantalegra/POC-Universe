@@ -266,11 +266,13 @@ export function RecordScreen() {
           <b className="text-brand">{t.record.context}:</b> {context}
         </p>
       )}
-      <p className="mt-5 mb-1 text-center font-heading text-6xl font-extrabold tracking-tight tabular-nums" role="timer">{fmtTime(elapsed)}</p>
+      <div className="panel mt-3 py-3">
+      <p className="mb-1 text-center font-heading text-6xl font-extrabold tracking-tight tabular-nums" role="timer">{fmtTime(elapsed)}</p>
       <p className="text-center text-mute">
         {t.record.left}: <b className="tabular-nums text-brand">{left === null ? "–" : fmtTime(left)}</b>
       </p>
-      <div className="relative my-3 flex h-32 shrink-0 items-center justify-center gap-1" aria-hidden="true">
+      </div>
+      <div className="relative -mx-[18px] my-3 flex h-32 shrink-0 items-center justify-center gap-1 overflow-x-clip" aria-hidden="true">
         <div ref={orb} className="voice" />
         {waveHeights.map((h, i) => (
           <i key={i} ref={(el) => { bars.current[i] = el; }} className="relative w-[5px] rounded-full bg-brand shadow-[0_0_10px_var(--b-brand-glow)]" style={{ height: Math.round(h * 1.5), transform: "scaleY(.1)" }} />
@@ -302,7 +304,7 @@ export function RecordScreen() {
         </button>
         </span>
       </div>
-      <p className="mt-2.5 text-center text-xs text-mute">{t.record.stop}</p>
+      <p className="panel mt-2.5 self-center px-3 py-1 text-center text-xs text-mute">{t.record.stop}</p>
     </Screen>
   );
 }

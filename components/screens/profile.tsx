@@ -18,7 +18,8 @@ import { drop } from "@/lib/sound";
 import { resetState, setState, useStore } from "@/lib/store";
 
 const row = "flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-base";
-const group = "mt-4 mb-1 text-xs font-bold text-mute";
+const group = "pt-3 pb-1 text-xs font-bold text-mute";
+const panel = "panel mt-4 shrink-0 px-3.5 [&>:last-child]:border-b-0";
 
 export function Profile() {
   const t = useT();
@@ -46,6 +47,7 @@ export function Profile() {
       <LimitCard className="my-2 md:hidden" />
       <Link href="/paywall" className={cn(btn.primary, "shrink-0 md:mt-2")}>{p.upgrade}</Link>
       <Preferences />
+      <section className={panel}>
       <h2 className={group}>{p.general}</h2>
       <button type="button" className={row} aria-haspopup="dialog" onClick={() => setPicking(true)}>
         <Languages className="size-5 text-brand" /> {p.appLang}
@@ -71,12 +73,15 @@ export function Profile() {
         <span className="ml-auto text-right text-[0.8125rem] text-mute">{p.recLangValue}</span>
       </div>
       <TelegramProfile />
+      </section>
+      <section className={panel}>
       <h2 className={group}>{p.privacy}</h2>
       <div className={row}><Check className="size-5 shrink-0 text-brand" /> {p.audioDeleted}</div>
       <div className={row}><Check className="size-5 shrink-0 text-brand" /> {p.local}</div>
       <button type="button" className={cn(row, "text-danger")} onClick={() => setConfirm(true)}>
         <Trash2 className="size-5" /> {p.deleteAll}
       </button>
+      </section>
       <Sheet open={picking} onClose={() => setPicking(false)} title={p.appLang}>
         <LangOptions
           value={s.lang}
