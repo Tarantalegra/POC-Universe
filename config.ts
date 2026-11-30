@@ -15,7 +15,14 @@ export const pricing = {
 // Ще не збудовано: кнопки сховані, доки не з'явиться сама функція.
 export const features = { google: false };
 
-export const uploadFormats = ["MP3", "M4A", "WAV", "MP4", "MOV"];
+// Формати, які приймає розшифровка (список AssemblyAI, 30.11; 3GP у ньому нема, але відео там перелічені не всі).
+// Тип потрібен, коли телефон віддає файл без нього або з незвичним (голосові з Telegram, диктофони).
+export const uploadTypes: Record<string, string> = {
+  "3ga": "audio/3gpp", "8svx": "audio/8svx", aac: "audio/aac", ac3: "audio/ac3", aif: "audio/aiff", aiff: "audio/aiff", alac: "audio/alac", amr: "audio/amr", ape: "audio/ape", au: "audio/basic", dss: "audio/dss", flac: "audio/flac", m4a: "audio/mp4", m4b: "audio/mp4", m4p: "audio/mp4", m4r: "audio/mp4", mp2: "audio/mpeg", mp3: "audio/mpeg", mpga: "audio/mpeg", ogg: "audio/ogg", oga: "audio/ogg", mogg: "audio/ogg", opus: "audio/ogg", qcp: "audio/qcelp", tta: "audio/tta", voc: "audio/voc", wav: "audio/wav", wma: "audio/x-ms-wma", wv: "audio/wavpack",
+  "3gp": "video/3gpp", flv: "video/x-flv", m2ts: "video/mp2t", m4v: "video/mp4", mov: "video/quicktime", mp4: "video/mp4", mts: "video/mp2t", mxf: "video/mxf", ts: "video/mp2t", webm: "video/webm",
+};
+// Найуживаніші - для підказки біля кнопки.
+export const uploadFormats = ["MP3", "M4A", "WAV", "OGG", "OPUS", "AMR", "MP4", "MOV", "WEBM"];
 
 // Словник із профілю: імена й терміни для розпізнавання.
 export const dictionary = { maxTerms: 80, maxLength: 60 };

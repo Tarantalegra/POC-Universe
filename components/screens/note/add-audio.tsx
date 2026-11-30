@@ -6,7 +6,7 @@ import { useT, useToast } from "@/components/app/providers";
 import { guard, uploadFormats } from "@/config";
 import { fmtTime, tpl } from "@/lib/format";
 import { deleteAudio, keepStorage, saveChunk } from "@/lib/idb";
-import { mediaDuration } from "@/lib/media";
+import { mediaDuration, mediaType } from "@/lib/media";
 import { setState } from "@/lib/store";
 import type { Note } from "@/lib/types";
 
@@ -27,14 +27,13 @@ export function AddAudio({ note, onAdded }: { note: Note; onAdded: () => void })
       toast(t.newNote.noStorage);
       return;
     }
-    setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, audioType: file.type || "audio/mpeg" } : n)) }));
+    setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, audioType: mediaType(file) ?? "audio/mpeg" } : n)) }));
     onAdded();
     toast(t.note.audioAdded);
   };
 
   const pick = async (file: File) => {
-    const extension = file.name.split(".").pop()?.toUpperCase() ?? "";
-    if (!/^(audio|video)\//.test(file.type) && !uploadFormats.includes(extension)) return toast(t.newNote.badFormat);
+    if (!mediaType(file)) return toast(tpl(t.newNote.badFormat, { list: uploadFormats.join(", ") }));
     if (file.size > guard.maxFileBytes) return toast(tpl(t.newNote.tooBig, { mb: guard.maxFileBytes / 1_000_000 }));
     const seconds = await mediaDuration(file);
     // cutFrom - повна тривалість обрізаного запису; 0 означає, що вона невідома.
@@ -55,7 +54,6 @@ export function AddAudio({ note, onAdded }: { note: Note; onAdded: () => void })
           <Upload className="size-4" /> {t.note.addAudio}
           <input
             type="file"
-            accept="audio/*,video/*"
             className="sr-only"
             onChange={(e) => {
               const file = e.target.files?.[0];

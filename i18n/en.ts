@@ -42,7 +42,7 @@ export const en = {
     chipTopic: "Topic", chipPeople: "Participants", chipTerms: "Names & terms",
     style: "Style", language: "Language", record: "Record", upload: "Upload file",
     cut: "Only the first {max} min will be processed",
-    pending: "Finish or delete the previous recording first", badFormat: "This file type is not supported", tooBig: "The file is too large (up to {mb} MB)", noStorage: "This browser cannot save the recording",
+    pending: "Finish or delete the previous recording first", badFormat: "This file is not supported. Try {list}", more: "and more", tooBig: "The file is too large (up to {mb} MB)", noStorage: "This browser cannot save the recording",
   },
   consent: {
     title: "Before your first recording",

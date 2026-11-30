@@ -176,7 +176,7 @@ export function processJob(jobId: string): Promise<string> {
 export function reprocess(note: Note) {
   if (getState().job || !note.audioType) return false;
   const type = note.audioType;
-  const extension = type.includes("mp4") ? "m4a" : type.includes("webm") ? "webm" : type.includes("ogg") ? "ogg" : type.includes("wav") ? "wav" : "mp3";
+  const extension = type.includes("amr") ? "amr" : type.includes("mp4") ? "m4a" : type.includes("webm") ? "webm" : type.includes("ogg") ? "ogg" : type.includes("wav") ? "wav" : "mp3";
   setState({
     job: {
       id: note.id, source: "file", status: "ready", createdAt: Date.parse(note.createdAt), durationSec: note.cutFrom ?? 0, fullSec: note.cutFrom ?? 0,

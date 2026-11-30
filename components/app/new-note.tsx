@@ -9,7 +9,7 @@ import { guard, uploadFormats } from "@/config";
 import { tpl } from "@/lib/format";
 import { keepStorage, saveChunk } from "@/lib/idb";
 import { limitView, startOfRecording } from "@/lib/limits";
-import { mediaDuration } from "@/lib/media";
+import { mediaDuration, mediaType } from "@/lib/media";
 import { getState, setState, useStore } from "@/lib/store";
 import { templates } from "@/lib/types";
 import { btn, field, Pills, Sheet } from "./kit";
@@ -56,7 +56,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
       ...(overLimit ? {} : startOfRecording(cur, Date.now())),
       job: {
         id, source: "file", status: "ready", createdAt: Date.now(), durationSec: Math.round(seconds ?? 0),
-        mime: picked.type || "audio/mpeg", fileName: picked.name, context: cur.context.trim(), template: cur.template, language: cur.recLang,
+        mime: mediaType(picked) ?? "audio/mpeg", fileName: picked.name, context: cur.context.trim(), template: cur.template, language: cur.recLang,
         capSec: enforced ? (overLimit ? left : left + 2) : undefined, overLimit, fullSec: Math.round(seconds ?? 0),
       },
       context: "",
@@ -103,14 +103,12 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
                 <Upload className="size-5 shrink-0" /> {t.newNote.upload}
                 <input
                   type="file"
-                  accept="audio/*,video/*"
                   className="sr-only"
                   onChange={(e) => {
                     const picked = e.target.files?.[0];
                     e.target.value = "";
                     if (!picked) return;
-                    const extension = picked.name.split(".").pop()?.toUpperCase() ?? "";
-                    if (!/^(audio|video)\//.test(picked.type) && !uploadFormats.includes(extension)) return toast(t.newNote.badFormat);
+                    if (!mediaType(picked)) return toast(tpl(t.newNote.badFormat, { list: uploadFormats.join(", ") }));
                     if (picked.size > guard.maxFileBytes) return toast(tpl(t.newNote.tooBig, { mb: guard.maxFileBytes / 1_000_000 }));
                     file.current = picked;
                     start("upload");
@@ -118,7 +116,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
                 />
               </label>
             </div>
-            <p className="mt-2 text-center text-xs text-mute">{uploadFormats.join(", ")}</p>
+            <p className="mt-2 text-center text-xs text-mute">{uploadFormats.join(", ")} {t.newNote.more}</p>
           </>
         }
       >
