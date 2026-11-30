@@ -32,6 +32,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link
               key={href}
               href={href}
+              onClick={() => path !== href && drop()}
               className={cn("flex items-center gap-3 rounded-lg border px-3.5 py-2.5 font-semibold", path.startsWith(href) ? "border-brand text-brand" : "border-line bg-card")}
             >
               <Icon className="size-5" /> {label}

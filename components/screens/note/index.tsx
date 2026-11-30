@@ -15,6 +15,7 @@ import { deleteAudio } from "@/lib/idb";
 import { fmtDate, fmtLanguage, fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers, conversation, findNote, viewNote } from "@/lib/notes";
 import { postJson, reprocess, limitMessage } from "@/lib/pipeline";
+import { drop } from "@/lib/sound";
 import { setState, useStore } from "@/lib/store";
 import { clearFocus, isOverdue, localDate, noteRows, peekFocus } from "@/lib/tasks";
 import type { Note, Suggestion } from "@/lib/types";
@@ -55,6 +56,7 @@ function NoteView({ note }: { note: Note }) {
   const area = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const setTab = (next: Tab) => {
+    if (next !== tab) drop();
     setView((v) => (v.tab === next ? v : { tab: next, direction: tabs.indexOf(next) > tabs.indexOf(v.tab) ? 1 : -1 }));
     // Якщо вкладки вже прилипли, нову починаємо з початку.
     const mark = top.current;

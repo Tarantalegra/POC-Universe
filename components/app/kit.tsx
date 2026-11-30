@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as m from "motion/react-m";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "cn";
 import { brand } from "@/brand";
+import { drop } from "@/lib/sound";
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { X } from "lucide-react";
 import { useT } from "./providers";
@@ -93,7 +94,10 @@ export function Pills<T extends string>({ value, options, onChange, label, class
           key={o.value}
           type="button"
           aria-pressed={value === o.value}
-          onClick={() => onChange(o.value)}
+          onClick={() => {
+            if (value !== o.value) drop();
+            onChange(o.value);
+          }}
           className={cn(
             "min-h-11 shrink-0 rounded-full border px-3.5 text-sm font-semibold transition-colors",
             value === o.value ? "border-brand bg-brand text-on-brand" : "border-line bg-card",
@@ -114,6 +118,9 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
   const t = useT();
   // На комп'ютері аркуш стоїть над колонкою застосунку, а не посеред екрана (бічна панель 256 + відступ 24).
   const withSidebar = usePathname() !== "/";
+  useEffect(() => {
+    if (open) drop();
+  }, [open]);
   return (
     <Drawer open={open} onOpenChange={(o) => !o && onClose()} showSwipeHandle>
       <DrawerContent className={cn("mx-auto w-full max-w-[460px] rounded-t-sheet! border-line bg-card", withSidebar && "md:left-[280px]!", !open && "pointer-events-none! **:pointer-events-none!")}>

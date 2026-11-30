@@ -1,12 +1,18 @@
 "use client";
-// М'який звук краплі, синтезований у браузері: без файлів і завантажень.
+// Звук двох крапель із файлу public/drop.mp3.
 import { getState } from "./store";
 
 type AudioSession = { type: string };
 const session = () => (navigator as Navigator & { audioSession?: AudioSession }).audioSession;
 const playing = () => [...document.querySelectorAll("audio")].some((a) => !a.paused);
 
+// У файлі тиша на початку й наприкінці та тихий запис: беремо середину й підсилюємо.
+const FROM = 0.15;
+const LENGTH = 0.4;
+const GAIN = 3;
+
 let context: AudioContext | null = null;
+let buffer: Promise<AudioBuffer | null> | null = null;
 let last = 0;
 
 function open() {
@@ -15,12 +21,22 @@ function open() {
   return context;
 }
 
+// Файл читаємо один раз; якщо не вийшло, наступного разу пробуємо знову.
+function load() {
+  buffer ??= fetch("/drop.mp3")
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error())))
+    .then((data) => open().decodeAudioData(data))
+    .catch(() => (buffer = null));
+  return buffer;
+}
+
 // iPhone дозволяє звук лише після дотику: готуємо його на першому ж.
 export function unlockSound() {
   const unlock = () => {
     if (!getState().sounds) return;
     try {
       open();
+      load();
     } catch {}
   };
   document.addEventListener("pointerup", unlock, { passive: true });
@@ -38,20 +54,17 @@ export function drop() {
     if (audio && !playing()) {
       audio.type = "ambient";
       // Мікрофону потрібен звичайний режим, тому одразу повертаємо його.
-      setTimeout(() => (audio.type = "auto"), 400);
+      setTimeout(() => (audio.type = "auto"), 600);
     }
-    const start = ctx.currentTime + 0.01;
-    const tone = ctx.createOscillator();
-    const volume = ctx.createGain();
-    // Висота швидко йде вгору, гучність гасне - так «крапає».
-    tone.frequency.setValueAtTime(520, start);
-    tone.frequency.exponentialRampToValueAtTime(1180, start + 0.09);
-    volume.gain.setValueAtTime(0.0001, start);
-    volume.gain.exponentialRampToValueAtTime(0.12, start + 0.012);
-    volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
-    tone.connect(volume).connect(ctx.destination);
-    tone.start(start);
-    tone.stop(start + 0.22);
+    load().then((sound) => {
+      if (!sound) return;
+      const source = ctx.createBufferSource();
+      const volume = ctx.createGain();
+      source.buffer = sound;
+      volume.gain.value = GAIN;
+      source.connect(volume).connect(ctx.destination);
+      source.start(0, FROM, LENGTH);
+    });
   } catch {
     // немає Web Audio - просто тихо
   }

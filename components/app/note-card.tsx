@@ -7,6 +7,7 @@ import * as m from "motion/react-m";
 import { cn } from "cn";
 import { fmtDate, fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers } from "@/lib/notes";
+import { drop } from "@/lib/sound";
 import { useStore } from "@/lib/store";
 import type { Note } from "@/lib/types";
 import { card, Tag } from "./kit";
@@ -58,7 +59,7 @@ export function NoteCard({ note, onMenu, ref }: { note: Note; onMenu?: () => voi
         onPointerMove={(e) => hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > 10 && stop()}
         onPointerUp={stop}
         onPointerCancel={stop}
-        onClick={(e) => held.current && e.preventDefault()}
+        onClick={(e) => (held.current ? e.preventDefault() : drop())}
       >
         <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-card2 text-[1.375rem]">{note.emoji}</span>
         <span className="grid min-w-0">
