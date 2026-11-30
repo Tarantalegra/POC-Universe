@@ -5,6 +5,10 @@ import { takeModelRequest } from "./usage";
 type Attempt = { model: string; timeoutSec: number; thinking?: string };
 type Options = { schema?: object; temperature?: number; chain?: Attempt[] };
 
+// Моделі, чия добова квота вичерпана: до кінця доби не питаємо. Квота Gemini оновлюється опівночі за тихоокеанським часом.
+const exhausted = new Map<string, string>();
+const quotaDay = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+
 export async function generate(prompt: string, { schema, temperature = 0.2, chain = models.notes }: Options = {}): Promise<string> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("config");
@@ -16,7 +20,12 @@ export async function generate(prompt: string, { schema, temperature = 0.2, chai
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: { ...config, ...(thinking ? { thinkingConfig: { thinkingLevel: thinking } } : {}) },
     });
+    if (exhausted.get(model) === quotaDay()) {
+      overloaded = true;
+      continue;
+    }
     if (!(await takeModelRequest())) throw new Error("busy");
+    const started = Date.now();
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
@@ -27,9 +36,12 @@ export async function generate(prompt: string, { schema, temperature = 0.2, chai
         signal: AbortSignal.timeout((timeoutSec + Math.min(40, Math.round(prompt.length / 2000))) * 1000),
       });
       if (!res.ok) {
-        console.error("gemini", model, res.status);
+        // 429 із «PerDay» - добова квота; звичайний 429 - забагато запитів за хвилину.
+        const daily = res.status === 429 && (await res.text().catch(() => "")).includes("PerDay");
+        if (daily) exhausted.set(model, quotaDay());
+        console.error("gemini", model, res.status, daily ? "daily quota" : "", `${Date.now() - started}ms`);
         overloaded ||= res.status === 402 || res.status === 429 || res.status >= 500;
-        if (res.status === 429) await new Promise((r) => setTimeout(r, 1500));
+        if (res.status === 429 && !daily) await new Promise((r) => setTimeout(r, 1500));
         continue;
       }
       const data = await res.json();
@@ -39,7 +51,7 @@ export async function generate(prompt: string, { schema, temperature = 0.2, chai
         .join("");
       if (!text.trim()) continue;
       if (schema) JSON.parse(text);
-      console.log("gemini ok", model);
+      console.log("gemini ok", model, `${Date.now() - started}ms`);
       return text;
     } catch (e) {
       console.error("gemini", model, e instanceof Error ? e.name : "error");

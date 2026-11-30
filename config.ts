@@ -35,13 +35,13 @@ export const guard = {
 
 // Безкоштовний рівень Gemini (30.11, AI Studio проєкту): flash-lite 500 запитів на добу, 3.8-flash - 20.
 // 30.11 3.8-flash тричі поспіль не відповів (двічі понад 120 с, раз 503), тому вона лише запасна.
-// gemini-3.5-flash прибрано: рахується як 3.6-flash з лімітом 20 на добу, вичерпаним.
+// gemini-3.5-flash (рахується як 3.6-flash, 20 запитів на добу) - перша лише для нотаток, поки квота є.
 const lite = { model: "gemini-3.5-flash-lite", thinking: "medium" }; // без thinking губить задачі
 const big = { model: "gemini-3.8-flash" };
 
 export const models = {
   stt: ["assemblyai-stt-3-7", "universal-2"],
   // Спроби по черзі з лімітом часу; разом із надбавкою за довжину вкладаються в 300 с функції.
-  notes: [{ ...lite, timeoutSec: 45 }, { ...big, timeoutSec: 45 }, { ...lite, timeoutSec: 60 }],
+  notes: [{ model: "gemini-3.5-flash", timeoutSec: 30 }, { ...lite, timeoutSec: 35 }, { ...big, timeoutSec: 25 }, { ...lite, timeoutSec: 40 }],
   chat: [{ ...lite, timeoutSec: 30 }, { ...big, timeoutSec: 40 }, { ...lite, timeoutSec: 45 }],
 };
