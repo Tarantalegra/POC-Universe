@@ -6,10 +6,10 @@ type AudioSession = { type: string };
 const session = () => (navigator as Navigator & { audioSession?: AudioSession }).audioSession;
 const playing = () => [...document.querySelectorAll("audio")].some((a) => !a.paused);
 
-// У файлі тиша на початку й наприкінці та тихий запис: беремо середину й підсилюємо.
+// У файлі тиша на початку й наприкінці: граємо лише середину.
 const FROM = 0.15;
 const LENGTH = 0.4;
-const GAIN = 3;
+const GAIN = 0.7; // ледь чутно, фоном
 
 let context: AudioContext | null = null;
 let buffer: Promise<AudioBuffer | null> | null = null;
