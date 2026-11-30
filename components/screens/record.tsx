@@ -260,7 +260,7 @@ export function RecordScreen() {
         <Tag>{t.record.chunks}</Tag>
       </div>
       {context && (
-        <p className="rounded-lg bg-brand-dim px-3 py-2 text-[13px] text-brand-soft">
+        <p className="rounded-lg bg-brand-dim px-3 py-2 text-[0.8125rem] text-brand-soft">
           <b className="text-brand">{t.record.context}:</b> {context}
         </p>
       )}

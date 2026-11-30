@@ -43,10 +43,10 @@ export function AskSheet({ open, onClose, messages, busy, onAsk, onSeek, suggest
         {messages.map((m, i) =>
           m.role === "user" ? (
             <div key={i} ref={i === lastQuestion ? latest : undefined}>
-              <p className="mb-2.5 ml-10 whitespace-pre-line rounded-[18px] border border-brand bg-brand px-3 py-2.5 text-[15px] text-on-brand">{m.text}</p>
+              <p className="mb-2.5 ml-10 whitespace-pre-line rounded-[18px] border border-brand bg-brand px-3 py-2.5 text-[1.0625rem] text-on-brand">{m.text}</p>
             </div>
           ) : (
-            <div key={i} className="mb-2.5 rounded-[18px] border border-line bg-card2 px-3 py-2.5 text-[15px]">
+            <div key={i} className="mb-2.5 rounded-[18px] border border-line bg-card2 px-3 py-2.5 text-[1.0625rem]">
               <Markdown text={m.text.replace(/ ?\[#\d+(?:\s*,\s*#?\d+)*\]/g, "")} onSeek={onSeek} />
               {extra?.(m)}
               <button type="button" className="mt-1.5 flex items-center gap-1.5 py-1 text-xs font-semibold text-mute" onClick={() => copy(m.text.replace(/\*\*| ?\[#\d+(?:\s*,\s*#?\d+)*\]/g, ""))}>
@@ -55,11 +55,11 @@ export function AskSheet({ open, onClose, messages, busy, onAsk, onSeek, suggest
             </div>
           ),
         )}
-        {busy && <p className="shimmer mb-2.5 animate-pulse rounded-[18px] border border-line bg-card2 px-3 py-2.5 text-[15px] text-mute">{t.ask.thinking}</p>}
+        {busy && <p className="shimmer mb-2.5 animate-pulse rounded-[18px] border border-line bg-card2 px-3 py-2.5 text-[1.0625rem] text-mute">{t.ask.thinking}</p>}
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {suggestions.map((q) => (
-          <button key={q.question} type="button" disabled={busy && !q.answer} onClick={() => onAsk(q)} className="min-h-11 rounded-full bg-brand-dim px-3 py-1.5 text-left text-[13px] font-semibold text-brand-soft disabled:opacity-50">
+          <button key={q.question} type="button" disabled={busy && !q.answer} onClick={() => onAsk(q)} className="min-h-11 rounded-full bg-brand-dim px-3 py-1.5 text-left text-[0.8125rem] font-semibold text-brand-soft disabled:opacity-50">
             {q.question}
           </button>
         ))}
@@ -132,14 +132,14 @@ export function StyleSheet({ note, open, onClose, onDone }: StyleProps) {
   return (
     <Sheet open={open} onClose={onClose} title={t.style.title}>
       {available.map((k) => (
-        <button key={k} type="button" aria-pressed={style === k} onClick={() => setStyle(k)} className={cn("mb-2 w-full rounded-lg border-[1.5px] bg-app px-3.5 py-3 text-left text-[15px] font-semibold", style === k ? "border-brand" : "border-line")}>
+        <button key={k} type="button" aria-pressed={style === k} onClick={() => setStyle(k)} className={cn("mb-2 w-full rounded-lg border-[1.5px] bg-app px-3.5 py-3 text-left text-base font-semibold", style === k ? "border-brand" : "border-line")}>
           {t.templates[k]}
           <span className="block text-xs font-normal text-mute">{t.style.about[k]}</span>
         </button>
       ))}
-      <label className="mt-3 mb-1.5 block text-[13px] font-semibold text-mute" htmlFor="own-style">{t.style.own}</label>
+      <label className="mt-3 mb-1.5 block text-[0.8125rem] font-semibold text-mute" htmlFor="own-style">{t.style.own}</label>
       <textarea id="own-style" rows={3} maxLength={500} disabled={example} value={custom} onChange={(e) => setCustom(e.target.value)} className={cn(field, "resize-none disabled:opacity-60")} placeholder={example ? t.style.exampleOnly : t.style.ownPh} />
-      <span className="mt-3 mb-1.5 block text-[13px] font-semibold text-mute">{t.style.language}</span>
+      <span className="mt-3 mb-1.5 block text-[0.8125rem] font-semibold text-mute">{t.style.language}</span>
       <Pills value={lang} onChange={setLang} options={languages} />
       <button type="button" disabled={busy} className={cn(btn.primary, "mt-3.5 disabled:opacity-60", busy && "shimmer")} onClick={rewrite}>{busy ? t.style.rewriting : t.style.rewrite}</button>
     </Sheet>
@@ -183,7 +183,7 @@ export function ShareSheet({ note, open, onClose, onFollowUp, onDeleteAudio }: {
       {/* Простий текст: Telegram не показує Markdown-заголовків. */}
       {open && <TelegramShare text={() => summaryMarkdown(note, t).replace(/^#{1,6} /gm, "").replace(/\*\*/g, "")} />}
       {rows.map(({ label, Icon, run }) => (
-        <button key={label} type="button" onClick={run} className="flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-[15px]">
+        <button key={label} type="button" onClick={run} className="flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-base">
           <Icon className="size-5 text-brand" /> {label}
         </button>
       ))}
@@ -209,7 +209,7 @@ export function LetterSheet({ title, open, onClose, letter, busy, error, onWrite
       <div aria-live="polite">
         {busy && <p className="shimmer mb-2.5 animate-pulse rounded-lg py-2 text-mute">{t.letter.writing}</p>}
         {error && !busy && <p className="mb-2.5 text-danger">{error}</p>}
-        {letter && <p className={cn("whitespace-pre-line rounded-[18px] border border-line bg-card2 px-3.5 py-3 text-[15px]", busy && "opacity-50")}>{letter}</p>}
+        {letter && <p className={cn("whitespace-pre-line rounded-[18px] border border-line bg-card2 px-3.5 py-3 text-[1.0625rem]", busy && "opacity-50")}>{letter}</p>}
       </div>
       <div className="mt-3 grid gap-2">
         {letter && (

@@ -122,7 +122,7 @@ export function Player({ audioRef, audio, src, durationSec, lost }: { audioRef: 
   const second = useAudioTime(audio, Math.floor);
   const VolumeIcon = audio.volume === 0 ? VolumeX : audio.volume < 0.5 ? Volume1 : Volume2;
   return (
-    <div className="shrink-0 border-t border-line bg-card px-[18px] pt-1.5 pb-[calc(8px+env(safe-area-inset-bottom,0px))] text-[13px] text-mute">
+    <div className="glass shrink-0 border-t border-line px-[18px] pt-1.5 pb-[calc(8px+env(safe-area-inset-bottom,0px))] text-[0.8125rem] text-mute">
       {lost ?? (
       <div className="flex items-center gap-3">
       {src && <audio ref={audioRef} src={src} preload="metadata" {...audio.events} />}
@@ -148,6 +148,7 @@ export function Player({ audioRef, audio, src, durationSec, lost }: { audioRef: 
             value={Math.min(second, durationSec)}
             onChange={(e) => audio.seek(Number(e.target.value))}
             aria-label={t.note.position}
+            aria-valuetext={fmtTime(second)}
             className="h-11 min-w-0 flex-1 accent-brand"
           />
           <span className="tabular-nums">{fmtTime(durationSec)}</span>

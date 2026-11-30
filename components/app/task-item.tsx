@@ -13,7 +13,7 @@ export function TaskItem({ row, from, overdue, onOpen, onEdit }: { row: TaskRow;
   const meta = [ownerLabel(row, s, t), dueLabel(row.item, s.lang)];
   const body = (
     <>
-      <b className={cn("text-[15px] font-semibold break-words", row.done && "text-mute line-through")}>{row.item.task}</b>
+      <b className={cn("text-base font-semibold break-words", row.done && "text-mute line-through")}>{row.item.task}</b>
       {meta.some(Boolean) && (
         <span className="text-mute">
           {meta[0]}

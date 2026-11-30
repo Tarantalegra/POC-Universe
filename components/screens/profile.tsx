@@ -15,7 +15,7 @@ import { clearAudio } from "@/lib/idb";
 import { About, Preferences, Stats } from "./profile-about";
 import { resetState, setState, useStore } from "@/lib/store";
 
-const row = "flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-[15px]";
+const row = "flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-base";
 const group = "mt-4 mb-1 text-xs font-bold text-mute";
 
 export function Profile() {
@@ -46,11 +46,11 @@ export function Profile() {
       <h2 className={group}>{p.general}</h2>
       <button type="button" className={row} onClick={() => setState({ lang: s.lang === "en" ? "uk" : "en" })}>
         <Languages className="size-5 text-brand" /> {p.appLang}
-        <span className="ml-auto text-[13px] text-mute">{t.lang[s.lang]}</span>
+        <span className="ml-auto text-[0.8125rem] text-mute">{t.lang[s.lang]}</span>
       </button>
       <div className={row}>
         <Mic className="size-5 text-brand" /> {p.recLang}
-        <span className="ml-auto text-right text-[13px] text-mute">{p.recLangValue}</span>
+        <span className="ml-auto text-right text-[0.8125rem] text-mute">{p.recLangValue}</span>
       </div>
       <TelegramProfile />
       <h2 className={group}>{p.privacy}</h2>

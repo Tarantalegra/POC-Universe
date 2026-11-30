@@ -16,7 +16,7 @@ export function LimitCard({ className, compact }: { className?: string; compact?
   const v = limitView(s, now ?? 0);
   const mins = fmtAmount(v.leftSec, t.common.min);
   const next = v.next;
-  const head = <b className="text-[15px]">{tpl(t.limit.freeNow, { m: mins })}</b>;
+  const head = <b className="text-base">{tpl(t.limit.freeNow, { m: mins })}</b>;
   const later = (
       <span className="text-mute">
         {compact ? "" : " · "}

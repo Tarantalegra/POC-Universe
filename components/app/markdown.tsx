@@ -40,7 +40,7 @@ export function Markdown({ text, onSeek }: { text: string; onSeek?: Seek }) {
       const [head, ...body] = rows;
       blocks.push(
         <div key={i} className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
+          <table className="w-full border-collapse text-left text-base">
             <thead>
               <tr>{head?.map((c, k) => <th key={k} className="border border-line bg-card2 px-2 py-1.5 align-top">{inline(c)}</th>)}</tr>
             </thead>
@@ -69,5 +69,5 @@ export function Markdown({ text, onSeek }: { text: string; onSeek?: Seek }) {
       i++;
     }
   }
-  return <div className="space-y-2 text-[15px]">{blocks}</div>;
+  return <div className="space-y-2 text-[1.0625rem]">{blocks}</div>;
 }

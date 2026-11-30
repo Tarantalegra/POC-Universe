@@ -16,5 +16,11 @@ export function CountUp({ value, format = String }: { value: number; format?: (n
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [value]);
-  return <span className="tabular-nums">{format(shown ?? value)}</span>;
+  // Диктор читає лише кінцеве число.
+  return (
+    <>
+      <span className="tabular-nums" aria-hidden="true">{format(shown ?? value)}</span>
+      <span className="sr-only">{format(value)}</span>
+    </>
+  );
 }

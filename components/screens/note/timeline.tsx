@@ -64,8 +64,8 @@ export function Timeline({ note, audio, onSeek }: { note: Note; audio: Audio; on
             {fmtTime(item.at)}
           </button>
           <div>
-            <b className="block text-[15px] font-semibold leading-snug">{item.title}</b>
-            {item.detail && <p className="mt-0.5 text-sm text-mute">{item.detail}</p>}
+            <b className="block text-[1.0625rem] font-semibold leading-snug">{item.title}</b>
+            {item.detail && <p className="mt-0.5 text-base text-mute">{item.detail}</p>}
           </div>
         </li>
       ))}

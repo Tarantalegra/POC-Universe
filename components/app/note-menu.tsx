@@ -8,7 +8,7 @@ import type { Note } from "@/lib/types";
 import { btn, field, Sheet } from "./kit";
 import { useT, useToast } from "./providers";
 
-const row = "flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-[15px]";
+const row = "flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-base";
 
 export function NoteMenu({ note, open, onClose, onDelete, onEdit }: { note?: Note; open: boolean; onClose: () => void; onDelete?: () => void; onEdit?: () => void }) {
   const t = useT();

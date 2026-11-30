@@ -56,13 +56,13 @@ export function NoteCard({ note, onMenu }: { note: Note; onMenu?: () => void }) 
         onPointerCancel={stop}
         onClick={(e) => held.current && e.preventDefault()}
       >
-        <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-card2 text-[22px]">{note.emoji}</span>
+        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-card2 text-[1.375rem]">{note.emoji}</span>
         <span className="grid min-w-0">
-          <b className="text-[15px] break-words">
+          <b className="text-base break-words">
             {note.title}
             {note.isExample && <Tag className="ml-1.5 align-[2px]">{t.home.example}</Tag>}
           </b>
-          <span className="text-[13px] text-mute">
+          <span className="text-[0.8125rem] text-mute">
             {fmtDate(note.createdAt, s.lang)} · {fmtTime(note.durationSec)} · {tpl(t.home.speakers, { n: activeSpeakers(note, s).length })}
           </span>
         </span>

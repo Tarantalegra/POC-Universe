@@ -38,7 +38,7 @@ export function Tasks() {
   return (
     <Screen footer={<TabBar />}>
       <TopBar title={t.tasks.title} />
-      <p className="mb-2.5 text-[13px] text-mute">{tpl(t.tasks.meta, { n: openTaskCount(s) })}</p>
+      <p className="mb-2.5 text-[0.8125rem] text-mute">{tpl(t.tasks.meta, { n: openTaskCount(s) })}</p>
       <div className="no-bar -mx-[18px] mb-1 flex shrink-0 items-center gap-1.5 overflow-x-auto px-[18px] py-1">
         <Pills className="shrink-0 flex-nowrap" value={filter} onChange={setFilter} options={(["open", "overdue", "done"] as const).map((v) => ({ value: v, label: t.tasks[v] }))} />
         <button type="button" aria-pressed={mine} onClick={() => setMine(!mine)} className={cn("min-h-11 shrink-0 rounded-full border px-3.5 text-sm font-semibold transition-colors", mine ? "border-brand bg-brand text-on-brand" : "border-line bg-card")}>

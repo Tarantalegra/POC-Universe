@@ -57,7 +57,7 @@ function useLinking() {
   }, [code, telegram, toast, t]);
 }
 
-const row = "flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-[15px]";
+const row = "flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-base";
 
 // Рядок «Підключити»: звичайне посилання, щоб телефон одразу відкрив Telegram.
 function Connect({ bot, label }: { bot: string; label: string }) {
@@ -69,7 +69,7 @@ function Connect({ bot, label }: { bot: string; label: string }) {
   return (
     <a className={row} href={`https://t.me/${bot}?start=${code}`} target="_blank" rel="noreferrer" onClick={() => setState({ telegramCode: code })}>
       <Send className="size-5 shrink-0 text-brand" /> {label}
-      <span className="ml-auto text-right text-[13px] text-mute">{telegramCode ? t.telegram.waiting : t.telegram.connect}</span>
+      <span className="ml-auto text-right text-[0.8125rem] text-mute">{telegramCode ? t.telegram.waiting : t.telegram.connect}</span>
     </a>
   );
 }
@@ -86,9 +86,9 @@ export function TelegramProfile() {
       <Send className="size-5 shrink-0 text-brand" />
       <span className="grid">
         {t.telegram.profile}
-        <span className="text-[13px] text-mute">{s.telegram.name}</span>
+        <span className="text-[0.8125rem] text-mute">{s.telegram.name}</span>
       </span>
-      <button type="button" className="ml-auto py-1 text-[13px] text-mute underline" onClick={() => setState({ telegram: null, telegramCode: "" })}>{t.telegram.off}</button>
+      <button type="button" className="ml-auto py-1 text-[0.8125rem] text-mute underline" onClick={() => setState({ telegram: null, telegramCode: "" })}>{t.telegram.off}</button>
     </div>
   );
 }

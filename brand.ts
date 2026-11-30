@@ -31,6 +31,9 @@ export const brand = {
     overlay: "rgba(0,0,0,.6)",
     google: "#4285f4",
     white: "#ffffff",
+    // Для системного режиму «підвищений контраст».
+    "mute-strong": "#cfcabf",
+    "line-strong": "#77747f",
   },
   speakerColors: ["#f5c542", "#ff8a5c", "#7fd1ae", "#b9a4ff", "#6cc4ff", "#ff9ec4"],
   radius: { base: "16px", card: "18px", sheet: "28px" },

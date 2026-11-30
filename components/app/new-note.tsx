@@ -84,7 +84,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
   };
 
   const chip = (label: string) => setState((cur) => ({ context: `${cur.context.trim() ? `${cur.context.trim()} ` : ""}${label}: ` }));
-  const label = "mt-3.5 mb-1.5 block text-[13px] font-semibold text-mute";
+  const label = "mt-3.5 mb-1.5 block text-[0.8125rem] font-semibold text-mute";
 
   return (
     <NewNoteContext.Provider value={open}>
@@ -127,7 +127,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
         <textarea id="ctx" rows={3} className={cn(field, "resize-none")} placeholder={t.newNote.placeholder} value={s.context} onChange={(e) => setState({ context: e.target.value })} />
         <div className="mt-2 flex flex-wrap gap-1.5">
           {[t.newNote.chipTopic, t.newNote.chipPeople, t.newNote.chipTerms].map((c) => (
-            <button key={c} type="button" onClick={() => chip(c)} className="min-h-11 rounded-full bg-brand-dim px-3 text-[13px] font-semibold text-brand-soft">
+            <button key={c} type="button" onClick={() => chip(c)} className="min-h-11 rounded-full bg-brand-dim px-3 text-[0.8125rem] font-semibold text-brand-soft">
               + {c}
             </button>
           ))}
@@ -145,7 +145,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
 
       <Dialog open={pending !== null} onOpenChange={(o) => !o && setPending(null)}>
         <DialogContent showCloseButton={false} className="max-w-[360px]! gap-3 rounded-[24px] bg-card2 p-5">
-          <DialogTitle className="text-[21px] font-extrabold leading-tight">{t.consent.title}</DialogTitle>
+          <DialogTitle className="text-[1.3125rem] font-extrabold leading-tight">{t.consent.title}</DialogTitle>
           <DialogDescription>{t.consent.p1}</DialogDescription>
           <p className="text-sm text-mute">{pending === "upload" ? t.consent.p2 : `${t.consent.p2} ${t.consent.mic}`}</p>
           <label className="flex items-start gap-2.5 text-sm">

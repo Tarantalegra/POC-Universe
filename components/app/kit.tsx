@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useCallback, useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "cn";
 import { brand } from "@/brand";
@@ -19,14 +20,30 @@ export const field = "w-full rounded-lg border border-line bg-app px-3 py-2.5 te
 export const iconBtn = "grid size-11 shrink-0 place-items-center rounded-full border border-line bg-card text-ink";
 
 // Екран: прокручуваний вміст і, за потреби, прибита знизу панель.
+// Панель лежить поверх вмісту, тому прокрутка лишає під нею місце на її висоту.
 export function Screen({ children, footer, className }: { children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
+  const [under, setUnder] = useState(0);
+  const measure = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const watch = new ResizeObserver(() => setUnder(el.offsetHeight));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
   return (
-    <>
-      <div data-scroll className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pt-[calc(14px+env(safe-area-inset-top,0px))] pb-[calc(24px+env(safe-area-inset-bottom,0px))]", footer && "pb-6", className)}>
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div
+        data-scroll
+        className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pt-[calc(14px+env(safe-area-inset-top,0px))] pb-[calc(24px+env(safe-area-inset-bottom,0px))]", className)}
+        style={footer ? { paddingBottom: under + 24, scrollPaddingBottom: under + 8 } : undefined}
+      >
         {children}
       </div>
-      {footer}
-    </>
+      {footer && (
+        <div ref={measure} className="absolute inset-x-0 bottom-0 z-20">
+          {footer}
+        </div>
+      )}
+    </div>
   );
 }
 

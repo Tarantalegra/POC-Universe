@@ -63,10 +63,10 @@ export function Processing() {
 
   return (
     <Screen>
-      <h1 className="mt-4 text-[29px] font-extrabold leading-[1.08] tracking-tight">{failed ? t.processing.failed : t.processing.title}</h1>
+      <h1 className="mt-4 text-[1.8125rem] font-extrabold leading-[1.08] tracking-tight">{failed ? t.processing.failed : t.processing.title}</h1>
       {failed ? (
         <>
-          <div className={cn(card, "mt-6 flex gap-3 p-4 text-[15px]")} role="alert">
+          <div className={cn(card, "mt-6 flex gap-3 p-4 text-base")} role="alert">
             <TriangleAlert className="size-6 shrink-0 text-brand" />
             <p>{errors[job.error ?? "server"] ?? t.processing.errors.server}</p>
           </div>
@@ -87,7 +87,7 @@ export function Processing() {
             {t.processing.steps.map((label, i) => {
               const state = !job || i < step ? "done" : i === step ? "now" : "next";
               return (
-                <li key={label} aria-current={state === "now" ? "step" : undefined} className={cn("flex min-h-11 items-center gap-3 rounded-lg px-2 text-[15px] transition-colors", state === "now" && "shimmer bg-brand-dim", state === "next" && "text-mute")}>
+                <li key={label} aria-current={state === "now" ? "step" : undefined} className={cn("flex min-h-11 items-center gap-3 rounded-lg px-2 text-base transition-colors", state === "now" && "shimmer bg-brand-dim", state === "next" && "text-mute")}>
                   <span className={cn("grid size-6 shrink-0 place-items-center rounded-full", state === "done" ? "pop bg-brand text-on-brand" : state === "next" && "border border-line")} aria-hidden="true">
                     {state === "done" && <Check className="size-4" strokeWidth={3} />}
                     {state === "now" && <LoaderCircle className="size-6 animate-spin text-brand" />}

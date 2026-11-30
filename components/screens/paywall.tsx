@@ -51,7 +51,7 @@ export function Paywall() {
       </div>
       <div className="text-center">
         <Tag>{why === "limit" ? p.whyLimit : p.why}</Tag>
-        <h1 className="mt-2 mb-3 text-[27px] font-extrabold leading-[1.1] tracking-tight">{p.title}</h1>
+        <h1 className="mt-2 mb-3 text-[1.6875rem] font-extrabold leading-[1.1] tracking-tight">{p.title}</h1>
       </div>
       {longFile && (
         <div className="mb-3 rounded-card border border-brand bg-brand-dim p-3 text-center text-sm">
@@ -74,7 +74,7 @@ export function Paywall() {
         {timeline.map(([title, sub], i) => (
           <li key={title} className="relative flex gap-2.5 pb-3 text-sm">
             {i < timeline.length - 1 && <i className="absolute top-8 bottom-0 left-4 w-0.5 bg-brand-dim" />}
-            <span className="grid size-8.5 shrink-0 place-items-center rounded-full bg-brand-dim text-[13px] font-extrabold text-brand">{i + 1}</span>
+            <span className="grid size-8.5 shrink-0 place-items-center rounded-full bg-brand-dim text-[0.8125rem] font-extrabold text-brand">{i + 1}</span>
             <div>
               <b className="block">{title}</b>
               <span className="text-mute">{sub}</span>
@@ -90,12 +90,12 @@ export function Paywall() {
           onClick={() => setPlan(x.id)}
           className={cn("relative mb-2.5 flex w-full items-center justify-between gap-2.5 rounded-card border-[1.5px] p-3.5 text-left", plan === x.id ? "border-brand bg-brand-dim" : "border-line bg-card")}
         >
-          {x.id === "yearly" && <span className="absolute -top-2.5 right-3.5 rounded-full bg-brand px-2 py-0.5 text-[11px] font-extrabold text-on-brand">{p.best}</span>}
+          {x.id === "yearly" && <span className="absolute -top-2.5 right-3.5 rounded-full bg-brand px-2 py-0.5 text-xs font-extrabold text-on-brand">{p.best}</span>}
           <span>
             <b className="block">{x.name}</b>
-            <span className="text-[13px] text-mute">{x.sub}</span>
+            <span className="text-[0.8125rem] text-mute">{x.sub}</span>
           </span>
-          <span className="whitespace-nowrap text-[15px] font-extrabold">{x.price}</span>
+          <span className="whitespace-nowrap text-base font-extrabold">{x.price}</span>
         </button>
       ))}
       <table className="my-2 w-full text-left text-sm">

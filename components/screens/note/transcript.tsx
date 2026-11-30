@@ -54,16 +54,16 @@ function WhoCard({ note, audio, hasAudio, addAudio }: { note: Note; audio: Audio
         <button type="button" disabled={!hasAudio || !quote} onClick={() => quote && audio.playFrom(quote.start, quote.end + 1)} title={hasAudio ? t.note.play : t.note.noAudio} aria-label={t.note.play} className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-on-brand disabled:opacity-50">
           <Play className="size-4" />
         </button>
-        <span className="text-[13px] text-mute">
+        <span className="text-[0.8125rem] text-mute">
           {speakerName(note, id, s, t)} · {tpl(t.note.spoke, { time: fmtTime(seconds) })}
         </span>
       </div>
       {addAudio && <div className="mt-2">{addAudio}</div>}
-      {quote && <blockquote className="my-2">“{quote.text}”</blockquote>}
+      {quote && <blockquote className="my-2 text-base">“{quote.text}”</blockquote>}
       <input className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder={t.note.namePh} aria-label={t.note.namePh} />
       <div className="mt-2 flex gap-2">
-        <button type="submit" className="min-h-11 flex-1 rounded-xl border border-brand bg-card p-2 text-[13px] font-semibold text-brand">{t.common.save}</button>
-        <button type="button" className="min-h-11 flex-1 rounded-xl border border-line bg-card p-2 text-[13px] font-semibold" onClick={() => setState((cur) => ({ whoSkipped: [...cur.whoSkipped, `${note.id}:${id}`] }))}>
+        <button type="submit" className="min-h-11 flex-1 rounded-xl border border-brand bg-card p-2 text-[0.8125rem] font-semibold text-brand">{t.common.save}</button>
+        <button type="button" className="min-h-11 flex-1 rounded-xl border border-line bg-card p-2 text-[0.8125rem] font-semibold" onClick={() => setState((cur) => ({ whoSkipped: [...cur.whoSkipped, `${note.id}:${id}`] }))}>
           {t.note.notNow}
         </button>
       </div>
@@ -86,7 +86,7 @@ function LineEditor({ note, index, onDone }: { note: Note; index: number; onDone
         onDone();
       }}
     >
-      <textarea autoFocus aria-label={t.note.lineText} className={`${field} field-sizing-content min-h-16 text-[15px]`} value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea autoFocus aria-label={t.note.lineText} className={`${field} field-sizing-content min-h-16 text-[1.0625rem]`} value={text} onChange={(e) => setText(e.target.value)} />
       <div className="flex gap-3 text-sm">
         <button type="submit" className="py-1 font-bold text-brand">{t.common.save}</button>
         <button type="button" className="py-1 text-mute" onClick={onDone}>{t.common.cancel}</button>
@@ -113,13 +113,13 @@ function SpeakerDialog({ note, id, onClose }: { note: Note; id: string; onClose:
             onClose();
           }}
         >
-          <label htmlFor="speaker-name" className="text-[13px] font-semibold text-mute">{t.note.rename}</label>
+          <label htmlFor="speaker-name" className="text-[0.8125rem] font-semibold text-mute">{t.note.rename}</label>
           <input id="speaker-name" className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder={speakerName(note, id, s, t)} />
           <button type="submit" className={btn.primary}>{t.common.save}</button>
         </form>
         {others.length > 0 && (
           <>
-            <span className="text-[13px] font-semibold text-mute">{t.note.merge}</span>
+            <span className="text-[0.8125rem] font-semibold text-mute">{t.note.merge}</span>
             <div className="flex flex-wrap gap-1.5">
               {others.map((o) => (
                 <button
@@ -181,12 +181,12 @@ export function Transcript({ note, audio, hasAudio, addAudio, focus, textEdit }:
         {note.transcript.map((row, i) => {
           const id = resolveSpeaker(note, row.speaker, s);
           return (
-            <li key={i} className={cn("mb-3 flex scroll-mt-20 gap-2.5 text-[15px]", i === focused && "rounded-lg ring-2 ring-brand ring-offset-4 ring-offset-app")}>
+            <li key={i} className={cn("mb-3 flex scroll-mt-20 gap-2.5 text-[1.0625rem]", i === focused && "rounded-lg ring-2 ring-brand ring-offset-4 ring-offset-app")}>
               <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold text-app")} style={{ background: colorOf(note, id) }}>
                 {speakerName(note, id, s, t) === tpl(t.note.speaker, { id }) ? id : speakerName(note, id, s, t).slice(0, 1).toUpperCase()}
               </span>
               <div className="flex-1">
-                <button type="button" className="text-[13px] font-bold" onClick={() => setEditing(id)} title={t.note.editSpeaker}>
+                <button type="button" className="text-[0.8125rem] font-bold" onClick={() => setEditing(id)} title={t.note.editSpeaker}>
                   {speakerName(note, id, s, t)}
                 </button>
                 <button
@@ -194,7 +194,7 @@ export function Transcript({ note, audio, hasAudio, addAudio, focus, textEdit }:
                   disabled={!hasAudio}
                   onClick={() => audio.playFrom(row.start)}
                   aria-label={`${t.note.play} ${fmtTime(row.start)}`}
-                  className="ml-1.5 text-[13px] tabular-nums text-mute underline-offset-2 enabled:underline"
+                  className="ml-1.5 text-[0.8125rem] tabular-nums text-mute underline-offset-2 enabled:underline"
                 >
                   {fmtTime(row.start)}
                 </button>

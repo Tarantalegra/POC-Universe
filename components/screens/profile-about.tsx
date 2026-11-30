@@ -40,12 +40,12 @@ export function About() {
           />
         </label>
         {s.profile.avatar ? (
-          <button type="button" className="text-[11px] text-mute underline" onClick={() => setProfile({ avatar: "" })}>{p.photoRemove}</button>
+          <button type="button" className="text-xs text-mute underline" onClick={() => setProfile({ avatar: "" })}>{p.photoRemove}</button>
         ) : (
-          <span className="text-[11px] text-mute" aria-hidden="true">{p.photoShort}</span>
+          <span className="text-xs text-mute" aria-hidden="true">{p.photoShort}</span>
         )}
       </div>
-      <label className="grid min-w-0 flex-1 gap-1 text-[13px] font-semibold text-mute">
+      <label className="grid min-w-0 flex-1 gap-1 text-[0.8125rem] font-semibold text-mute">
         {p.name}
         <input className={field} maxLength={40} autoComplete="given-name" value={s.profile.name} placeholder={p.namePh} onChange={(e) => setProfile({ name: e.target.value })} />
       </label>
@@ -109,7 +109,7 @@ export function Preferences() {
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {s.terms.map((x) => (
             <li key={x}>
-              <button type="button" aria-label={tpl(p.termRemove, { term: x })} className="flex items-center gap-1 rounded-full bg-brand-dim px-3 py-1.5 text-[13px] font-semibold text-brand-soft" onClick={() => setState((cur) => ({ terms: cur.terms.filter((v) => v !== x) }))}>
+              <button type="button" aria-label={tpl(p.termRemove, { term: x })} className="flex items-center gap-1 rounded-full bg-brand-dim px-3 py-1.5 text-[0.8125rem] font-semibold text-brand-soft" onClick={() => setState((cur) => ({ terms: cur.terms.filter((v) => v !== x) }))}>
                 {x} <X className="size-3.5" />
               </button>
             </li>

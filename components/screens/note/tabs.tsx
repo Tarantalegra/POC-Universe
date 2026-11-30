@@ -9,8 +9,8 @@ export function Tabs<T extends string>({ value, options, onChange }: TabsProps<T
   const index = options.findIndex((o) => o.value === value);
   return (
     // Лишаються зверху під час прокрутки.
-    <div role="tablist" className="sticky top-[calc(-14px-env(safe-area-inset-top,0px))] z-10 -mx-[18px] -mt-[calc(14px+env(safe-area-inset-top,0px))] mb-3.5 shrink-0 bg-app px-[18px] pt-[calc(14px+env(safe-area-inset-top,0px))]">
-      <div className="relative mb-0.5 flex rounded-full border border-line bg-card p-1">
+    <div role="tablist" className="edge sticky -top-2 z-10 -mx-[18px] mb-1.5 shrink-0 px-[18px] pt-1.5 pb-2">
+      <div className="glass relative flex rounded-full border border-line p-1">
         {options.map((o, i) => (
           <button
             key={o.value}
@@ -44,7 +44,7 @@ type PanelProps = { area: RefObject<HTMLDivElement | null>; id: string; labelled
 export function SwipePanel({ area, id, labelledBy, direction, index, count, onIndex, locked, children }: PanelProps) {
   const swipe = !locked;
   const panel = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; y: number; t: number; on: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; on: boolean; base: number; trail: { x: number; t: number }[] } | null>(null);
   const moved = useRef(false);
 
   const place = (dx: number) => {
@@ -73,22 +73,32 @@ export function SwipePanel({ area, id, labelledBy, direction, index, count, onIn
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return void (drag.current = null);
       if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       d.on = moved.current = true;
+      // Вхід вкладки ще триває - підхоплюємо її там, де вона зараз.
+      const el = e.currentTarget;
+      d.base = new DOMMatrix(getComputedStyle(el).transform).m41;
+      el.getAnimations().forEach((a) => a.cancel());
       e.currentTarget.setPointerCapture(e.pointerId);
       area.current?.setAttribute("data-dragging", "");
       window.getSelection()?.removeAllRanges();
     }
-    // За крайньою вкладкою тягнеться туго.
+    d.trail = [...d.trail.filter((p) => e.timeStamp - p.t < 100), { x: e.clientX, t: e.timeStamp }];
+    // За крайньою вкладкою опір зростає що далі, то більше.
     const edge = (dx > 0 && index === 0) || (dx < 0 && index === count - 1);
-    place(edge ? dx * 0.2 : dx);
+    const width = e.currentTarget.offsetWidth;
+    place(d.base + (edge ? (dx * width * 0.55) / (width + 0.55 * Math.abs(dx)) : dx));
   };
   const up = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d?.on) return void (drag.current = null);
     const dx = e.clientX - d.x;
-    const fast = Math.abs(dx) / Math.max(1, e.timeStamp - d.t) > 0.45;
+    // Куди «долетів» би палець за інерцією (швидкість за останні 100 мс).
+    const first = d.trail.find((p) => e.timeStamp - p.t < 100);
+    const speed = first ? (e.clientX - first.x) / Math.max(16, e.timeStamp - first.t) : 0;
+    const landing = dx + speed * 200;
     const next = index + (dx < 0 ? 1 : -1);
     settle();
-    if ((fast || Math.abs(dx) > e.currentTarget.offsetWidth * 0.25) && next >= 0 && next < count) onIndex(next);
+    const far = Math.sign(landing) === Math.sign(dx) && Math.abs(landing) > e.currentTarget.offsetWidth * 0.35;
+    if (far && next >= 0 && next < count) onIndex(next);
   };
 
   return (
@@ -104,7 +114,9 @@ export function SwipePanel({ area, id, labelledBy, direction, index, count, onIn
         onPointerDown={(e) => {
           moved.current = false;
           if (!swipe || (e.target as HTMLElement).closest("input, textarea")) return;
-          drag.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, on: false };
+          // Біля краю екрана свайп належить системі («назад»).
+          if (e.pointerType === "touch" && (e.clientX < 24 || e.clientX > window.innerWidth - 24)) return;
+          drag.current = { x: e.clientX, y: e.clientY, on: false, base: 0, trail: [{ x: e.clientX, t: e.timeStamp }] };
         }}
         onPointerMove={move}
         onPointerUp={up}

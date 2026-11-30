@@ -40,7 +40,7 @@ export function SummaryEditor({ note, onDone }: { note: Note; onDone: () => void
       {fields.map((k) => (
         <label key={k} className="grid gap-1 text-base font-bold">
           {label[k]}
-          <textarea aria-label={label[k]} className={`${field} field-sizing-content min-h-20 text-[15px] font-normal`} value={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} />
+          <textarea aria-label={label[k]} className={`${field} field-sizing-content min-h-20 text-base font-normal`} value={draft[k]} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} />
         </label>
       ))}
       <button type="submit" className={btn.primary}>{t.common.save}</button>

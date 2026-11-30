@@ -84,13 +84,34 @@ input, textarea { caret-color: var(--b-brand); }
 :root {
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --smooth: cubic-bezier(0.33, 0.85, 0.25, 1); /* переходи: м'яке гальмування без відскоку */
-  --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1);
+  --spring: linear(0, 0.055, 0.174, 0.31, 0.443, 0.56, 0.658, 0.738, 0.802, 0.851, 0.889, 0.918, 0.94, 0.956, 0.968, 0.977, 0.984, 0.989, 0.992, 0.995, 0.997, 0.998, 0.999, 1, 1); /* критично загасана: без перебору */
 }
 @layer base {
+  button, a, summary, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   button, a { transition: scale 350ms var(--spring); }
-  button:not(:disabled):active, a:active { scale: 0.9; }
+  /* Відгук одразу на дотик, відпускання - плавне. */
+  button:not(:disabled):active, a:active { scale: 0.94; transition-duration: 80ms; }
 }
 button { transition-timing-function: var(--spring); }
+
+/* Безпечні зони iPhone: боки в горизонтальному положенні й смуга під годинником. */
+main { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
+main::after { content: ""; position: absolute; z-index: 15; inset: 0 0 auto; height: calc(env(safe-area-inset-top, 0px) + 12px); background: linear-gradient(var(--b-app) 55%, transparent); opacity: 0.92; pointer-events: none; }
+
+/* Напівпрозорі плаваючі шари: вміст прокручується під ними. */
+.glass { background: color-mix(in srgb, var(--b-card) 74%, transparent); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); }
+/* М'який край замість лінії там, де вміст заходить під прилиплі вкладки. */
+.edge { background: linear-gradient(color-mix(in srgb, var(--b-app) 94%, transparent) 70%, transparent); }
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--b-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .edge { background: var(--b-app); }
+}
+@media (prefers-contrast: more) {
+  :root { --b-mute: var(--b-mute-strong) !important; --b-line: var(--b-line-strong) !important; }
+  .glass { background: var(--b-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .edge { background: var(--b-app); }
+  main::before { display: none; }
+}
 
 /* Золоте сяйво вгорі екрана повільно пливе. */
 main { isolation: isolate; }

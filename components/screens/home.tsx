@@ -34,19 +34,19 @@ export function Home() {
       <div className="mb-3 flex shrink-0 items-center justify-between gap-2 md:hidden">
         <Logo label={t.home.title} />
         <div className="flex items-center gap-2">
-          <Link href="/paywall" className="rounded-full bg-brand px-2.5 py-1.5 text-xs font-extrabold text-on-brand">{t.home.pro}</Link>
+          <Link href="/paywall" className="grid min-h-11 min-w-11 place-items-center rounded-full bg-brand px-2.5 text-xs font-extrabold text-on-brand">{t.home.pro}</Link>
           <Link href="/profile" className={cn(iconBtn, "overflow-hidden")} aria-label={t.nav.profile}><Avatar className="size-full" /></Link>
         </div>
       </div>
       <h1 className="mt-4 mb-3 hidden text-2xl font-extrabold md:block">{t.home.title}</h1>
-      <label className={cn(card, "mb-2.5 flex items-center gap-2 px-3 py-2.5 text-mute focus-within:border-brand")}>
+      <label className={cn(card, "mb-2.5 flex min-h-11 shrink-0 items-center gap-2 px-3 text-mute focus-within:border-brand")}>
         <Search className="size-4 shrink-0" />
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.home.search} aria-label={t.home.search} className="w-full bg-transparent text-base text-ink outline-none placeholder:text-mute" />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.home.search} aria-label={t.home.search} className="h-11 w-full bg-transparent text-base text-ink outline-none placeholder:text-mute" />
       </label>
       <div className="flex gap-1.5">
-        <span className="rounded-full border border-brand bg-brand px-3.5 py-2 text-sm font-semibold text-on-brand">{t.home.all}</span>
-        <Link href="/tasks" className="rounded-full border border-line bg-card px-3.5 py-2 text-sm font-semibold">{tpl(t.home.tasks, { n: openTaskCount(s) })}</Link>
-        <button type="button" onClick={() => setAsking(true)} className="ml-auto flex items-center gap-1.5 rounded-full border border-brand bg-brand-dim px-3.5 py-2 text-sm font-semibold text-brand">
+        <span className="grid min-h-11 place-items-center rounded-full border border-brand bg-brand px-3.5 text-sm font-semibold text-on-brand">{t.home.all}</span>
+        <Link href="/tasks" className="grid min-h-11 place-items-center rounded-full border border-line bg-card px-3.5 text-sm font-semibold">{tpl(t.home.tasks, { n: openTaskCount(s) })}</Link>
+        <button type="button" onClick={() => setAsking(true)} className="ml-auto flex min-h-11 items-center gap-1.5 rounded-full border border-brand bg-brand-dim px-3.5 text-sm font-semibold text-brand">
           <Sparkles className="size-4" /> {t.home.askAll}
         </button>
       </div>

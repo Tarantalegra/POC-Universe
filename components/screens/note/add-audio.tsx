@@ -44,7 +44,7 @@ export function AddAudio({ note, onAdded }: { note: Note; onAdded: () => void })
   };
 
   return (
-    <div className="grid gap-2 text-[13px]" role="status">
+    <div className="grid gap-2 text-[0.8125rem]" role="status">
       <p>{t.note.audioLost}</p>
       {other && <p className="text-danger">{tpl(t.note.audioOther, { file: fmtTime(other.seconds), note: fmtTime(note.cutFrom || note.durationSec) })}</p>}
       <div className="flex flex-wrap gap-2">

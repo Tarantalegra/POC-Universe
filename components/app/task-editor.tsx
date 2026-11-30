@@ -8,7 +8,7 @@ import { UNDO_MS } from "@/lib/trash";
 import { btn, field, Sheet } from "./kit";
 import { useT, useToast } from "./providers";
 
-const label = "grid gap-1 text-[13px] font-semibold text-mute";
+const label = "grid gap-1 text-[0.8125rem] font-semibold text-mute";
 
 function Form({ row, onClose }: { row: TaskRow | null; onClose: () => void }) {
   const t = useT();

@@ -36,7 +36,7 @@ function List({ title, items }: { title: string; items: string[] }) {
   return (
     <>
       <h2 className="mt-3.5 mb-1.5 text-base font-bold">{title}</h2>
-      <ul className="list-disc space-y-1.5 pl-5 text-[15px]">
+      <ul className="list-disc space-y-1.5 pl-5 text-[1.0625rem]">
         {items.map((x) => (
           <li key={x}>{x}</li>
         ))}
@@ -155,14 +155,14 @@ function NoteView({ note }: { note: Note }) {
           </>
         }
       />
-      <h1 className="mb-1.5 text-[25px] font-extrabold leading-tight tracking-tight text-balance">
-        {note.emoji} {note.title}
+      <h1 className="mb-1.5 text-[1.5625rem] font-extrabold leading-tight tracking-tight text-balance">
+        <span aria-hidden="true">{note.emoji}</span> {note.title}
       </h1>
-      <p className="mb-2.5 text-[13px] text-mute">
+      <p className="mb-2.5 text-[0.8125rem] text-mute">
         <CountUp value={note.durationSec} format={fmtTime} /> · {fmtDate(note.createdAt, s.lang)} · <b className="text-brand"><CountUp value={activeSpeakers(note, s).length} format={(n) => tpl(t.note.speakers, { n })} /></b> · {fmtLanguage(note.notesLanguage ?? note.language, s.lang)}
       </p>
       {note.context && (
-        <details className="mb-3 shrink-0 rounded-lg bg-brand-dim px-3 text-[13px] text-brand-soft">
+        <details className="mb-3 shrink-0 rounded-lg bg-brand-dim px-3 text-[0.8125rem] text-brand-soft">
           <summary className="cursor-pointer truncate py-3">
             <b className="text-brand">{t.note.context}:</b> {note.context}
           </summary>
@@ -203,7 +203,7 @@ function NoteView({ note }: { note: Note }) {
               </div>
             )}
             <h2 className="mb-1.5 text-base font-bold">{t.note.overview}</h2>
-            <p className="text-[15px]">{note.notes.overview}</p>
+            <p className="text-[1.0625rem]">{note.notes.overview}</p>
             <List title={t.note.keyPoints} items={note.notes.keyPoints ?? []} />
             <List title={t.note.decisions} items={note.notes.decisions} />
             {tasks.length > 0 && (

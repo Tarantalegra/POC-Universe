@@ -53,14 +53,17 @@ export function TabBar() {
   const path = usePathname();
   const newNote = useNewNote();
   const tab = (href: string, label: string, Icon: typeof User) => (
-    <Link href={href} className={cn("grid justify-items-center gap-0.5 text-xs font-semibold", path === href ? "text-brand" : "text-mute")}>
+    <Link href={href} aria-current={path === href ? "page" : undefined} className={cn("grid min-h-11 content-center justify-items-center gap-0.5 text-xs font-semibold", path === href ? "text-brand" : "text-mute")}>
       <Icon className="size-[22px]" />
       {label}
     </Link>
   );
   return (
-    <nav className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-end gap-2.5 border-t border-line px-8 pt-2.5 pb-[calc(12px+env(safe-area-inset-bottom,0px))] md:hidden">
-      {tab("/notes", t.nav.notes, ListMusic)}
+    <nav className="glass grid shrink-0 grid-cols-[1fr_auto_1fr] items-end gap-2.5 border-t border-line px-4 pt-2.5 pb-[calc(12px+env(safe-area-inset-bottom,0px))] md:hidden">
+      <div className="grid grid-cols-2">
+        {tab("/notes", t.nav.notes, ListMusic)}
+        {tab("/tasks", t.nav.tasks, CheckSquare)}
+      </div>
       <span className="halo relative grid -translate-y-2.5" data-on="true">
       <button
         type="button"

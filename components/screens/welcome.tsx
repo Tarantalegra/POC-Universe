@@ -53,7 +53,7 @@ export function Welcome() {
         <Pill className="top-[86px] right-4 rotate-5">{t.welcome.pill2}</Pill>
         <Pill className="top-[148px] left-11 -rotate-3">{t.welcome.pill3}</Pill>
       </div>
-      <h1 className="mt-1.5 mb-2.5 text-[29px] font-extrabold leading-[1.08] tracking-tight">{t.welcome.title}</h1>
+      <h1 className="mt-1.5 mb-2.5 text-[1.8125rem] font-extrabold leading-[1.08] tracking-tight">{t.welcome.title}</h1>
       <p className="mb-4 text-mute">{t.welcome.lead}</p>
       <div className="mt-auto grid gap-2.5">
         <Link href="/notes/demo" className={btn.primary}>{t.welcome.tryExample}</Link>

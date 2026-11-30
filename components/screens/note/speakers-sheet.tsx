@@ -57,7 +57,7 @@ export function SpeakersSheet({ note, open, onClose, audio, hasAudio, addAudio }
                 onBlur={(e) => saveName(note.id, id, e.target.value.trim())}
               />
             </div>
-            <div className="mt-2 flex items-center justify-between gap-2 text-[13px] text-mute">
+            <div className="mt-2 flex items-center justify-between gap-2 text-[0.8125rem] text-mute">
               <span className="tabular-nums">{tpl(t.note.spoke, { time: fmtTime(seconds) })}</span>
               {speakers.length > 1 && (
                 <button type="button" aria-expanded={merging === id} className="py-1.5 font-semibold text-brand" onClick={() => setMerging(merging === id ? null : id)}>
