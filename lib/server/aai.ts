@@ -13,6 +13,9 @@ async function call(path: string, init: RequestInit & { duplex?: "half" } = {}) 
   const res = await fetch(API + path, { ...init, headers: { authorization: key(), ...init.headers }, cache: "no-store" });
   if (!res.ok) {
     console.error("assemblyai", path.split("/")[1], res.status);
+    // Закінчились кредити, забагато запитів або сервіс лежить - «спробуй пізніше».
+    const message = await res.text().catch(() => "");
+    if (res.status === 402 || res.status === 429 || res.status >= 500 || /balance|credit|payment/i.test(message)) throw new Error("busy");
     throw new Error(res.status === 400 ? "bad_request" : "server");
   }
   return res.json();

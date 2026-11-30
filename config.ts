@@ -20,6 +20,11 @@ export const uploadFormats = ["MP3", "M4A", "WAV", "MP4", "MOV"];
 // Словник із профілю: імена й терміни для розпізнавання.
 export const dictionary = { maxTerms: 80, maxLength: 60 };
 
+// Добова межа на весь сайт, щоб перевірки не з'їли квоти й кредити. Доба - за UTC.
+// Числа можна змінити змінними DAILY_TRANSCRIBE_SEC і DAILY_GEMINI_REQUESTS без правки коду.
+// savesPerDay: лічильник пишеться в Blob, а на безкоштовному плані записів на місяць мало.
+export const daily = { transcribeSec: 36_000, geminiRequests: 300, savesPerDay: 30 };
+
 // Захист публічного демо (сервер і браузер).
 export const guard = {
   maxAudioMin: 120, // довший запис обрізається при розшифровці

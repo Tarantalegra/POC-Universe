@@ -1,4 +1,4 @@
-import { check, fail, text } from "@/lib/server/guard";
+import { check, fail, text, serviceFail } from "@/lib/server/guard";
 import { generate } from "@/lib/server/gemini";
 import { readLines, readNames } from "@/lib/server/input";
 import { chatPrompt, transcriptBlock } from "@/lib/server/prompts";
@@ -28,6 +28,6 @@ export async function POST(request: Request) {
     const answer = await generate(chatPrompt({ transcript: transcriptBlock(lines, readNames(body.names)), context: text(body.context, 2000), history, question }));
     return Response.json({ answer: cleanTimestamps(answer.trim(), body.letter === true) });
   } catch (e) {
-    return fail(e instanceof Error && e.message === "config" ? "config" : "server", 502);
+    return serviceFail(e);
   }
 }

@@ -9,7 +9,7 @@ import { getState, setState, type Job } from "./store";
 import { localDate } from "./tasks";
 import type { Line, Note } from "./types";
 
-export type PipelineError = "rate" | "too_big" | "bad_format" | "no_speech" | "server" | "config" | "offline" | "no_audio" | "upload" | "bad_request" | "forbidden";
+export type PipelineError = "rate" | "too_big" | "bad_format" | "no_speech" | "server" | "config" | "offline" | "no_audio" | "upload" | "bad_request" | "forbidden" | "busy";
 
 export class Failure extends Error {
   constructor(public code: PipelineError) {
@@ -28,6 +28,9 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   if (!res.ok) throw new Failure((data?.error as PipelineError) ?? (res.status === 413 ? "too_big" : "server"));
   return data as T;
 }
+
+// Повідомлення про межу чи перевантаження; для решти помилок кожне місце має свій текст.
+export const limitMessage = (e: unknown, errors: { rate: string; busy: string }) => (e instanceof Failure && (e.code === "rate" || e.code === "busy") ? errors[e.code] : undefined);
 
 export const postJson = <T,>(url: string, body: unknown) => api<T>(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
@@ -77,7 +80,7 @@ async function transcribe(id: string): Promise<{ lines: Line[]; durationSec: num
       misses = 0;
     } catch (e) {
       // короткий обрив мережі не ламає обробку
-      if (!(e instanceof Failure) || (e.code !== "offline" && e.code !== "server") || ++misses > 5) throw e;
+      if (!(e instanceof Failure) || (e.code !== "offline" && e.code !== "server" && e.code !== "busy") || ++misses > 5) throw e;
     }
     await wait(i < 100 ? 3000 : 6000);
   }
@@ -105,7 +108,7 @@ async function process_(jobId: string): Promise<string> {
       result = await transcribe(transcriptId);
     } catch (e) {
       // Якщо розшифровку вже видалено або вона впала, наступна спроба почне із завантаження.
-      if (e instanceof Failure && e.code !== "offline") patchJob(jobId, { transcriptId: undefined });
+      if (e instanceof Failure && e.code !== "offline" && e.code !== "busy") patchJob(jobId, { transcriptId: undefined });
       throw e;
     }
     const { capSec, fullSec, source } = current();

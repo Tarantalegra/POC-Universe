@@ -1,4 +1,4 @@
-import { check, fail, text } from "@/lib/server/guard";
+import { check, fail, text, serviceFail } from "@/lib/server/guard";
 import { generate } from "@/lib/server/gemini";
 import { readLines, readNames } from "@/lib/server/input";
 import { languageName, notesPrompt, notesSchema, styles } from "@/lib/server/prompts";
@@ -96,6 +96,6 @@ export async function POST(request: Request) {
       suggestions: strings(out.suggestions).slice(0, 3),
     });
   } catch (e) {
-    return fail(e instanceof Error && e.message === "config" ? "config" : "server", 502);
+    return serviceFail(e);
   }
 }

@@ -2,7 +2,7 @@
 // Підключення Telegram і надсилання підсумку. Якщо бота не налаштовано, нічого не показуємо.
 import { useEffect, useState } from "react";
 import { Send } from "lucide-react";
-import { api, postJson, Failure } from "@/lib/pipeline";
+import { api, postJson, Failure, limitMessage } from "@/lib/pipeline";
 import { getState, setState, useStore } from "@/lib/store";
 import { useT, useToast } from "./providers";
 
@@ -113,7 +113,7 @@ export function TelegramShare({ text }: { text: () => string }) {
       if (e instanceof Failure && e.code === "forbidden") {
         setState({ telegram: null });
         toast(t.telegram.reconnect);
-      } else toast(e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.telegram.failed);
+      } else toast(limitMessage(e, t.processing.errors) ?? t.telegram.failed);
     } finally {
       setBusy(false);
     }

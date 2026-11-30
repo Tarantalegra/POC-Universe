@@ -8,7 +8,7 @@ import { useT, useToast } from "@/components/app/providers";
 import { TelegramShare } from "@/components/app/telegram";
 import { docx, download as save, fileName, noteBlocks, printPdf } from "@/lib/export";
 import { conversation, summaryMarkdown, transcriptText } from "@/lib/notes";
-import { Failure, postJson, type NotesResult } from "@/lib/pipeline";
+import { postJson, type NotesResult, limitMessage } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
 import { keepTasks, localDate } from "@/lib/tasks";
 import { templates, type ChatMessage, type Note, type Suggestion, type Template } from "@/lib/types";
@@ -123,7 +123,7 @@ export function StyleSheet({ note, open, onClose, onDone }: StyleProps) {
       setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, title: n.renamed ? n.title : out.title, notes: keepTasks(n, out.notes, cur.doneTasks), style, notesLanguage: language, suggestions: out.suggestions.map((question) => ({ question })), followUp: undefined } : n)) }));
       done();
     } catch (e) {
-      toast(e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.style.failed);
+      toast(limitMessage(e, t.processing.errors) ?? t.style.failed);
     } finally {
       setBusy(false);
     }

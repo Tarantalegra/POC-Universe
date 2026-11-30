@@ -1,5 +1,6 @@
 // Gemini generateContent із запасними моделями (3.8-flash уже віддавав 503).
 import { models } from "@/config";
+import { takeModelRequest } from "./usage";
 
 type Options = { schema?: object; temperature?: number };
 
@@ -7,11 +8,14 @@ export async function generate(prompt: string, { schema, temperature = 0.2 }: Op
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("config");
   const config = { temperature, ...(schema ? { responseMimeType: "application/json", responseSchema: schema } : {}) };
+  // Квота, оплата чи перевантаження сервісу - це «спробуй пізніше», а не збій.
+  let overloaded = false;
   for (const { model, timeoutSec, thinking } of models.notes as { model: string; timeoutSec: number; thinking?: string }[]) {
     const body = JSON.stringify({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: { ...config, ...(thinking ? { thinkingConfig: { thinkingLevel: thinking } } : {}) },
     });
+    if (!(await takeModelRequest())) throw new Error("busy");
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
@@ -23,6 +27,7 @@ export async function generate(prompt: string, { schema, temperature = 0.2 }: Op
       });
       if (!res.ok) {
         console.error("gemini", model, res.status);
+        overloaded ||= res.status === 402 || res.status === 429 || res.status >= 500;
         if (res.status === 429) await new Promise((r) => setTimeout(r, 1500));
         continue;
       }
@@ -37,7 +42,8 @@ export async function generate(prompt: string, { schema, temperature = 0.2 }: Op
       return text;
     } catch (e) {
       console.error("gemini", model, e instanceof Error ? e.name : "error");
+      overloaded ||= e instanceof Error && e.name === "TimeoutError";
     }
   }
-  throw new Error("server");
+  throw new Error(overloaded ? "busy" : "server");
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AskSheet, type Message } from "@/components/screens/note/sheets";
 import { resolveSpeaker, speakerName, summaryMarkdown, taskNotes } from "@/lib/notes";
-import { Failure, postJson } from "@/lib/pipeline";
+import { postJson, limitMessage } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
 import { localDate } from "@/lib/tasks";
 import type { Suggestion } from "@/lib/types";
@@ -37,7 +37,7 @@ export function AskAll({ open, onClose }: { open: boolean; onClose: () => void }
       const marks = [...out.answer.matchAll(/\[#[\d\s,#]+\]/g)].flatMap((m) => m[0].match(/\d+/g) ?? []);
       answer = { text: out.answer, sources: [...new Set(marks.map((n) => notes[Number(n) - 1]?.id).filter(Boolean))] };
     } catch (e) {
-      answer = { text: e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.ask.error };
+      answer = { text: limitMessage(e, t.processing.errors) ?? t.ask.error };
     }
     setState((cur) => ({ allChat: [...cur.allChat, { role: "assistant" as const, ...answer }].slice(-30) }));
     setBusy(false);

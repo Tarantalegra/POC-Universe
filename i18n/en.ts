@@ -61,7 +61,7 @@ export const en = {
     title: "Making your notes",
     steps: ["Uploading audio", "Transcribing", "Finding speakers", "Writing notes and tasks", "Done"],
     leave: "Keep this tab open. If it closes, processing continues when you come back.",
-    failed: "Could not make notes", retry: "Try again", download: "Download the recording", discard: "Delete the recording",
+    failed: "Could not make notes", example: "Open the example", retry: "Try again", download: "Download the recording", discard: "Delete the recording",
     errors: {
       offline: "No internet connection. Your recording is safe - try again when you are online.",
       rate: "Too many requests from your network. Try again in an hour.",
@@ -72,6 +72,7 @@ export const en = {
       upload: "Upload failed. Try again.",
       config: "The service is not set up yet.",
       server: "The service did not respond. Try again.",
+      busy: "The service is busy right now. Try again later.",
     },
   },
   note: {

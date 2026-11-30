@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TriangleAlert } from "lucide-react";
 import { cn } from "cn";
@@ -80,6 +81,7 @@ export function Processing() {
             {job.error !== "no_audio" && (
               <button type="button" className={btn.primary} onClick={() => setAttempt((a) => a + 1)}>{t.processing.retry}</button>
             )}
+            {job.error === "busy" && <Link href="/notes/demo" className={btn.ghost}>{t.processing.example}</Link>}
             {!job.lines && job.error !== "no_audio" && (
               <button type="button" className={btn.ghost} onClick={download}>{t.processing.download}</button>
             )}

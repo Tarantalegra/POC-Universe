@@ -3,7 +3,8 @@ import { del, get } from "@vercel/blob";
 import { guard } from "@/config";
 import { startTranscript, uploadAudio } from "@/lib/server/aai";
 import { readTerms } from "@/lib/server/input";
-import { check, fail, text } from "@/lib/server/guard";
+import { check, fail, serviceFail, text } from "@/lib/server/guard";
+import { canTranscribe } from "@/lib/server/usage";
 
 export const maxDuration = 300;
 
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
       maxSec = Number(body.maxSec) || 0;
       terms = readTerms(body.terms);
       try {
+        if (!(await canTranscribe())) throw new Error("busy");
         const file = await get(pathname, { access: "private", useCache: false });
         if (!file?.stream) return fail("bad_request", 400);
         url = await uploadAudio(file.stream);
@@ -41,13 +43,12 @@ export async function POST(request: Request) {
       context = text(form.get("context"), 2000);
       maxSec = Number(form.get("maxSec")) || 0;
       terms = readTerms(form.get("terms"));
+      if (!(await canTranscribe())) return fail("busy", 503);
       url = await uploadAudio(await file.arrayBuffer());
     }
     return Response.json({ id: await startTranscript(url, language, context, maxSec, terms) });
   } catch (e) {
-    const code = e instanceof Error ? e.message : "";
-    if (code === "config") return fail("config", 500);
     console.error("transcribe failed", e instanceof Error ? e.name : "error");
-    return fail("server", 502);
+    return serviceFail(e);
   }
 }

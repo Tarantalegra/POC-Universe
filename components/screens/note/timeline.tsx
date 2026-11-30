@@ -6,7 +6,7 @@ import { btn, card } from "@/components/app/kit";
 import { useT, useToast } from "@/components/app/providers";
 import { fmtTime } from "@/lib/format";
 import { conversation } from "@/lib/notes";
-import { Failure, postJson, type NotesResult } from "@/lib/pipeline";
+import { postJson, type NotesResult, limitMessage } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
 import { keepTasks, localDate } from "@/lib/tasks";
 import type { Note } from "@/lib/types";
@@ -29,7 +29,7 @@ export function Timeline({ note, onSeek }: { note: Note; onSeek?: (sec: number) 
       setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, notes: keepTasks(n, { ...out.notes, custom: n.notes.custom }, cur.doneTasks) } : n)) }));
       toast(t.note.updated);
     } catch (e) {
-      toast(e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.note.timelineFailed);
+      toast(limitMessage(e, t.processing.errors) ?? t.note.timelineFailed);
     } finally {
       setBusy(false);
     }

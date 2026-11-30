@@ -1,6 +1,7 @@
 // Стан розшифровки. Після того як браузер зберіг репліки, він викликає DELETE.
 import { deleteTranscript, getTranscript } from "@/lib/server/aai";
-import { fail } from "@/lib/server/guard";
+import { fail, serviceFail } from "@/lib/server/guard";
+import { countTranscript } from "@/lib/server/usage";
 
 type Context = { params: Promise<{ id: string }> };
 const valid = (id: string) => /^[A-Za-z0-9-]{16,64}$/.test(id);
@@ -30,9 +31,11 @@ export async function GET(_request: Request, { params }: Context) {
       await deleteTranscript(id).catch(() => {});
       return fail("no_speech", 422);
     }
-    return Response.json({ status: "done", lines, durationSec: Math.round(t.audio_duration ?? lines.at(-1)!.end), language: t.language_code ?? "en" });
+    const durationSec = Math.round(t.audio_duration ?? lines.at(-1)!.end);
+    await countTranscript(id, durationSec);
+    return Response.json({ status: "done", lines, durationSec, language: t.language_code ?? "en" });
   } catch (e) {
-    return fail(e instanceof Error && e.message === "config" ? "config" : "server", 502);
+    return serviceFail(e);
   }
 }
 

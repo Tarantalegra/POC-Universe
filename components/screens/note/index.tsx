@@ -13,7 +13,7 @@ import { TaskItem } from "@/components/app/task-item";
 import { deleteAudio } from "@/lib/idb";
 import { fmtDate, fmtLanguage, fmtTime, tpl } from "@/lib/format";
 import { activeSpeakers, conversation, findNote, viewNote } from "@/lib/notes";
-import { Failure, postJson, reprocess } from "@/lib/pipeline";
+import { postJson, reprocess, limitMessage } from "@/lib/pipeline";
 import { setState, useStore } from "@/lib/store";
 import { clearFocus, isOverdue, localDate, noteRows, peekFocus } from "@/lib/tasks";
 import type { Note, Suggestion } from "@/lib/types";
@@ -86,7 +86,7 @@ function NoteView({ note }: { note: Note }) {
       const out = await postJson<{ answer: string }>("/api/chat", { ...conversation(note, s, t), history: messages, question });
       add({ role: "assistant", text: out.answer });
     } catch (e) {
-      add({ role: "assistant", text: e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.ask.error });
+      add({ role: "assistant", text: limitMessage(e, t.processing.errors) ?? t.ask.error });
     } finally {
       setBusy(false);
     }
@@ -100,7 +100,7 @@ function NoteView({ note }: { note: Note }) {
       const out = await postJson<{ answer: string }>("/api/chat", { ...conversation(note, s, t), history: [], question: t.share.followUp, letter: true });
       setState((cur) => ({ notes: cur.notes.map((n) => (n.id === note.id ? { ...n, letter: out.answer } : n)) }));
     } catch (e) {
-      setLetterError(e instanceof Failure && e.code === "rate" ? t.processing.errors.rate : t.letter.failed);
+      setLetterError(limitMessage(e, t.processing.errors) ?? t.letter.failed);
     } finally {
       setWriting(false);
     }

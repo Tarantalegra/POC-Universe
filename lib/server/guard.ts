@@ -2,9 +2,15 @@
 // Лічильники живуть у пам'яті одного екземпляра функції, тому це стримування, а не жорстка межа.
 import { guard } from "@/config";
 
-export type ErrorCode = "forbidden" | "rate" | "bad_request" | "too_big" | "bad_format" | "no_speech" | "server" | "config";
+export type ErrorCode = "forbidden" | "rate" | "bad_request" | "too_big" | "bad_format" | "no_speech" | "server" | "config" | "busy";
 
 export const fail = (code: ErrorCode, status: number) => Response.json({ error: code }, { status });
+
+// Помилка з сервісу: брак налаштувань, перевантаження (квота, баланс, добова межа) або інше.
+export function serviceFail(e: unknown) {
+  const code = e instanceof Error ? e.message : "";
+  return code === "config" ? fail("config", 500) : code === "busy" ? fail("busy", 503) : fail("server", 502);
+}
 
 const hits = new Map<string, number[]>();
 
