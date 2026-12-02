@@ -9,8 +9,8 @@ export const limits = {
   warnBeforeMin: 15, // за скільки хвилин до згоряння попереджаємо в Telegram і на пошту
 };
 
-// Платний план (варіант Б, 02.12): 10 год на 30 днів, 5 + 5; Pro - 100 год.
-export const paid = { cycleDays: 30, firstHalfHours: 5, secondHalfHours: 5, secondHalfDay: 15, proHours: 100 };
+// Платний план (варіант Б, 02.12): 20 год на 30 днів, 10 + 10; Pro - 100 год.
+export const paid = { cycleDays: 30, firstHalfHours: 10, secondHalfHours: 10, secondHalfDay: 15, proHours: 100 };
 
 // Ціни - приклад до юніт-економіки (рядки лише для показу, реального списання нема).
 export const pricing = {
