@@ -37,7 +37,7 @@ export type State = {
   source: string;
   context: string;
   template: Template;
-  recLang: "auto" | "en" | "uk";
+  recLang: "" | "en" | "uk"; // "" - як мова застосунку
   profile: { name: string; avatar: string }; // avatar - маленька картинка data:, лише в цьому браузері
   terms: string[]; // словник для кожного запису
   firstEverAt: number | null;
@@ -45,6 +45,16 @@ export type State = {
   usedSec: number;
   doneTasks: string[];
   ownTasks: OwnTask[]; // завдання, які людина додала сама
+  plan: "" | "weekly" | "monthly" | "yearly" | "pro" | "lifetime"; // "" - безкоштовно
+  paidAt: number | null; // коли оплачено (макет)
+  cancelled: boolean; // скасовано: діє до кінця оплаченого періоду
+  paidCycle: number; // номер 30-денного циклу, у якому рахується paidUsedSec
+  paidUsedSec: number;
+  bankSec: number; // банк безкоштовних хвилин (+5 за вхід)
+  packSec: number; // куплені пакети хвилин
+  visitDay: string; // останній день, коли заходили (YYYY-MM-DD)
+  offerUsed: boolean; // вхід першого дня вже куплено
+  notify: { telegram: boolean; email: boolean }; // попередження про залишок хвилин
   telegram: { chat: number; sig: string; name: string } | null; // підключений чат
   telegramCode: string; // код, з яким людина пішла в Telegram
   allChat: (ChatMessage & { sources?: string[] })[]; // «Спитати» по всіх нотатках; sources - id нотаток
@@ -61,9 +71,9 @@ export type State = {
 
 const KEY = "ltn_state_v1";
 const initial: State = {
-  lang: "en", langPicked: false, sounds: true, sourceAsked: false, consent: false, quizDone: false, source: "", context: "", template: "meeting", recLang: "auto",
+  lang: "en", langPicked: false, sounds: true, sourceAsked: false, consent: false, quizDone: false, source: "", context: "", template: "meeting", recLang: "",
   profile: { name: "", avatar: "" }, terms: [],
-  firstEverAt: null, dayFirstAt: null, usedSec: 0, doneTasks: [], ownTasks: [], telegram: null, telegramCode: "", allChat: [], speakerNames: {}, speakerMerges: {},
+  firstEverAt: null, dayFirstAt: null, usedSec: 0, plan: "", paidAt: null, cancelled: false, paidCycle: 0, paidUsedSec: 0, bankSec: 0, packSec: 0, visitDay: "", offerUsed: false, notify: { telegram: true, email: false }, doneTasks: [], ownTasks: [], telegram: null, telegramCode: "", allChat: [], speakerNames: {}, speakerMerges: {},
   whoSkipped: [], signInDismissed: false, notes: [], trash: [], job: null, exampleStyle: "meeting:en", demo: false,
 };
 
@@ -121,3 +131,7 @@ const subscribe = (l: () => void) => {
 export function useStore(): State {
   return useSyncExternalStore(subscribe, read, () => initial);
 }
+
+// Мова, якою говорять у записі: обрана людиною, а якщо ні - мова застосунку. Автовизначення прибрано:
+// воно плутало українську з російською, і нотатка виходила не тією мовою.
+export const recLangOf = (s: Pick<State, "lang" | "recLang">): "en" | "uk" => (s.recLang === "en" || s.recLang === "uk" ? s.recLang : s.lang);

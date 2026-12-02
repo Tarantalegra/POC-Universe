@@ -2,6 +2,7 @@
 // Браузер стер копію аудіо: людина додає той самий файл, без обробки й запитів.
 import { useState } from "react";
 import { Upload } from "lucide-react";
+import { DriveButton } from "@/components/app/drive-button";
 import { useT, useToast } from "@/components/app/providers";
 import { guard, uploadFormats } from "@/config";
 import { fmtTime, tpl } from "@/lib/format";
@@ -62,6 +63,7 @@ export function AddAudio({ note, onAdded }: { note: Note; onAdded: () => void })
             }}
           />
         </label>
+        <DriveButton onFile={(f) => void pick(f)} className={button} />
       </div>
     </div>
   );

@@ -3,17 +3,36 @@ export const limits = {
   firstDay: { nowMin: 5, laterMin: 10 },
   nextDays: { nowMin: 5, laterMin: 5 },
   refillHours: 5,
+  bankMaxMin: 60, // стеля банку хвилин
+  loginBonusMin: 5, // +5 хв за щоденний вхід
+  missPenaltyMin: 10, // 3-й і 4-й день без входу знімають по 10 хв
+  warnBeforeMin: 15, // за скільки хвилин до згоряння попереджаємо в Telegram і на пошту
 };
 
+// Платний план (варіант Б, 02.12): 10 год на 30 днів, 5 + 5; Pro - 100 год.
+export const paid = { cycleDays: 30, firstHalfHours: 5, secondHalfHours: 5, secondHalfDay: 15, proHours: 100 };
+
+// Ціни - приклад до юніт-економіки (рядки лише для показу, реального списання нема).
 export const pricing = {
-  yearly: { perYear: "$59.99", perWeek: "$1.15" },
-  monthly: { perMonth: "$12.99" },
-  trialDays: 3,
-  proMaxHours: 3,
+  weekly: { price: "$8.99", trialDays: 3 },
+  monthly: { first: "$12.99", then: "$15.99" },
+  yearly: { price: "$79.99" },
+  pro: { price: "$39.99", hours: 100 },
+  lifetime: { price: "$149.99" },
+  packs: [
+    { id: "p30", min: 30, price: "$1.99" },
+    { id: "p60", min: 60, price: "$3.49" },
+  ],
+  firstDay: { min: 60, price: "$1.99" }, // вхід першого дня
 };
+export type PlanId = "weekly" | "monthly" | "yearly" | "pro" | "lifetime";
+export const planIds: PlanId[] = ["weekly", "monthly", "yearly", "pro", "lifetime"];
 
 // Ще не збудовано: кнопки сховані, доки не з'явиться сама функція.
 export const features = { google: false };
+
+// Google Drive: ключі створює Гліб у Google Cloud (див. .env.example). Без них кнопки «З Google Drive» нема.
+export const drive = { clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "", apiKey: process.env.NEXT_PUBLIC_GOOGLE_API_KEY ?? "" };
 
 // Формати, які приймає розшифровка (список AssemblyAI, 30.11; 3GP у ньому нема, але відео там перелічені не всі).
 // Тип потрібен, коли телефон віддає файл без нього або з незвичним (голосові з Telegram, диктофони).

@@ -13,7 +13,7 @@ import { fmtTime } from "@/lib/format";
 import { deleteAudio, keepStorage, saveChunk } from "@/lib/idb";
 import { limitView, startOfRecording } from "@/lib/limits";
 import { drop } from "@/lib/sound";
-import { getState, setState, useStore, type Job } from "@/lib/store";
+import { getState, recLangOf, setState, useStore, type Job } from "@/lib/store";
 
 const waveHeights = Array.from({ length: 30 }, (_, i) => Math.round(16 + Math.abs(Math.sin(i * 1.7)) * 60));
 const mimeTypes = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"];
@@ -199,7 +199,7 @@ export function RecordScreen() {
         ...startOfRecording(cur, Date.now()),
         job: {
           id, source: "record", status: "recording", createdAt: Date.now(), durationSec: 0, mime: recorder.mimeType || mimeType || "audio/webm",
-          context: cur.context.trim(), template: cur.template, language: cur.recLang, capSec: enforced ? available + 2 : undefined,
+          context: cur.context.trim(), template: cur.template, language: recLangOf(cur), capSec: enforced ? available + 2 : undefined,
         },
         context: "",
       }));

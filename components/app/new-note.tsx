@@ -10,9 +10,10 @@ import { tpl } from "@/lib/format";
 import { keepStorage, saveChunk } from "@/lib/idb";
 import { limitView, startOfRecording } from "@/lib/limits";
 import { mediaDuration, mediaType } from "@/lib/media";
-import { getState, setState, useStore } from "@/lib/store";
+import { getState, recLangOf, setState, useStore } from "@/lib/store";
 import { templates } from "@/lib/types";
 import { btn, field, Pills, Sheet } from "./kit";
+import { DriveButton } from "./drive-button";
 import { LimitCard } from "./limit-card";
 import { useT, useToast } from "./providers";
 
@@ -56,7 +57,7 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
       ...(overLimit ? {} : startOfRecording(cur, Date.now())),
       job: {
         id, source: "file", status: "ready", createdAt: Date.now(), durationSec: Math.round(seconds ?? 0),
-        mime: mediaType(picked) ?? "audio/mpeg", fileName: picked.name, context: cur.context.trim(), template: cur.template, language: cur.recLang,
+        mime: mediaType(picked) ?? "audio/mpeg", fileName: picked.name, context: cur.context.trim(), template: cur.template, language: recLangOf(cur),
         capSec: enforced ? (overLimit ? left : left + 2) : undefined, overLimit, fullSec: Math.round(seconds ?? 0),
       },
       context: "",
@@ -83,6 +84,13 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
     else go(kind);
   };
 
+  const accept = (picked: File) => {
+    if (!mediaType(picked)) return toast(tpl(t.newNote.badFormat, { list: uploadFormats.join(", ") }));
+    if (picked.size > guard.maxFileBytes) return toast(tpl(t.newNote.tooBig, { mb: guard.maxFileBytes / 1_000_000 }));
+    file.current = picked;
+    start("upload");
+  };
+
   const chip = (label: string) => setState((cur) => ({ context: `${cur.context.trim() ? `${cur.context.trim()} ` : ""}${label}: ` }));
   const label = "mt-3.5 mb-1.5 block text-[0.8125rem] font-semibold text-mute";
 
@@ -107,15 +115,12 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
                   onChange={(e) => {
                     const picked = e.target.files?.[0];
                     e.target.value = "";
-                    if (!picked) return;
-                    if (!mediaType(picked)) return toast(tpl(t.newNote.badFormat, { list: uploadFormats.join(", ") }));
-                    if (picked.size > guard.maxFileBytes) return toast(tpl(t.newNote.tooBig, { mb: guard.maxFileBytes / 1_000_000 }));
-                    file.current = picked;
-                    start("upload");
+                    if (picked) accept(picked);
                   }}
                 />
               </label>
             </div>
+            <DriveButton onFile={accept} className={cn(btn.ghost, "mt-2")} />
             <p className="mt-2 text-center text-xs text-mute">{uploadFormats.join(", ")} {t.newNote.more}</p>
           </>
         }
@@ -135,10 +140,11 @@ export function NewNoteProvider({ children }: { children: React.ReactNode }) {
         <span className={label}>{t.newNote.language}</span>
         <Pills
           label={t.newNote.language}
-          value={s.recLang}
+          value={recLangOf(s)}
           onChange={(recLang) => setState({ recLang })}
-          options={(["auto", "en", "uk"] as const).map((v) => ({ value: v, label: t.lang[v] }))}
+          options={(["uk", "en"] as const).map((v) => ({ value: v, label: t.lang[v] }))}
         />
+        <p className="mt-1.5 text-xs text-mute">{tpl(t.newNote.languageHint, { app: t.lang[s.lang] })}</p>
       </Sheet>
 
       <Dialog open={pending !== null} onOpenChange={(o) => !o && setPending(null)}>

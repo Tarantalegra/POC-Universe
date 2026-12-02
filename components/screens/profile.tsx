@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Languages, Mic, Trash2, Volume2 } from "lucide-react";
 import { cn } from "cn";
@@ -14,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { features } from "@/config";
 import { clearAudio } from "@/lib/idb";
 import { About, Preferences, Stats } from "./profile-about";
+import { Subscription } from "./subscription";
 import { drop } from "@/lib/sound";
 import { resetState, setState, useStore } from "@/lib/store";
 
@@ -45,7 +45,7 @@ export function Profile() {
       )}
       {/* На комп'ютері картка ліміту вже є в бічній панелі. */}
       <LimitCard className="my-2 md:hidden" />
-      <Link href="/paywall" className={cn(btn.primary, "shrink-0 md:mt-2")}>{p.upgrade}</Link>
+      <Subscription />
       <Preferences />
       <section className={panel}>
       <h2 className={group}>{p.general}</h2>

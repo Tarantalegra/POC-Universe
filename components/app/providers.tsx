@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { en, type Dictionary } from "@/i18n/en";
 import { uk } from "@/i18n/uk";
 import { unlockSound } from "@/lib/sound";
+import { visit } from "@/lib/limits";
 import { setState, useStore } from "@/lib/store";
 import { purgeTrash } from "@/lib/trash";
 import { Motion } from "./motion";
@@ -67,6 +68,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
     const id = setTimeout(() => purgeTrash(Date.now()), Math.max(0, Math.min(...trash.map((x) => x.until)) - Date.now()) + 50);
     return () => clearTimeout(id);
   }, [trash]);
+  // Щоденний вхід: +5 хв у банк безкоштовних хвилин.
+  useEffect(() => {
+    setState((s) => visit(s, Date.now()));
+  }, []);
   useEffect(() => {
     // ?demo=1 вмикає ліміти й кнопки для запису відео, ?demo=0 вимикає.
     const demo = new URLSearchParams(window.location.search).get("demo");

@@ -128,8 +128,10 @@ async function process_(jobId: string): Promise<string> {
 
   patchJob(jobId, { step: 3 });
   const job = current();
-  const language = job.language === "auto" ? job.detected || "en" : job.language;
-  const out = await postJson<NotesResult>("/api/notes", { lines: job.lines, context: job.context, style: job.template, language, recordedOn: localDate(job.createdAt) });
+  // Мова запису - та, що обрав користувач; підсумок завжди мовою застосунку, хоч би що почула розшифровка.
+  const language = job.language === "auto" ? job.detected || getState().lang : job.language;
+  const notesLanguage = getState().lang;
+  const out = await postJson<NotesResult>("/api/notes", { lines: job.lines, context: job.context, style: job.template, language: notesLanguage, recordedOn: localDate(job.createdAt) });
   const speakers = [...new Set(job.lines!.map((l) => l.speaker))].sort().map((id) => ({ id, name: out.speakers?.[id] ?? "" }));
   const note: Note = {
     id: job.id,
@@ -143,7 +145,7 @@ async function process_(jobId: string): Promise<string> {
     audioType: job.mime,
     cutFrom: job.cutFrom,
     style: job.template,
-    notesLanguage: language,
+    notesLanguage,
     speakers,
     transcript: job.lines!,
     notes: out.notes,
@@ -181,7 +183,7 @@ export function reprocess(note: Note) {
   setState({
     job: {
       id: note.id, source: "file", status: "ready", createdAt: Date.parse(note.createdAt), durationSec: note.cutFrom ?? 0, fullSec: note.cutFrom ?? 0,
-      mime: type, fileName: `recording.${extension}`, context: note.context, template: note.template, language: "auto", reprocess: true,
+      mime: type, fileName: `recording.${extension}`, context: note.context, template: note.template, language: note.language === "uk" || note.language === "en" ? note.language : getState().lang, reprocess: true,
     },
   });
   return true;
