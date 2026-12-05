@@ -32,6 +32,8 @@ export function RecordScreen() {
   const [elapsed, setElapsed] = useState(0);
   const [limit, setLimit] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // Телефон може «приглушити» мікрофон (фонова вкладка, згаслий екран): запис тоді пише тишу.
+  const [micAlert, setMicAlert] = useState<null | "muted" | "silent">(null);
   const bars = useRef<(HTMLElement | null)[]>([]);
   const orb = useRef<HTMLDivElement>(null);
   const control = useRef<{ pause: () => void; resume: () => void; finish: (after: After) => void } | null>(null);
@@ -97,15 +99,16 @@ export function RecordScreen() {
       // Рівень звуку для смужок.
       let frame = 0;
       let audioContext: AudioContext | null = null;
+      let analyser: AnalyserNode | null = null;
       try {
         audioContext = new AudioContext();
-        const analyser = audioContext.createAnalyser();
+        analyser = audioContext.createAnalyser();
         analyser.fftSize = 256;
         audioContext.createMediaStreamSource(stream).connect(analyser);
         const data = new Uint8Array(analyser.fftSize);
         let level = 0;
         const draw = () => {
-          analyser.getByteTimeDomainData(data);
+          analyser!.getByteTimeDomainData(data);
           const rms = Math.sqrt(data.reduce((sum, v) => sum + (v - 128) ** 2, 0) / data.length) / 128;
           level = recorder.state === "recording" ? Math.max(Math.min(1, rms * 6), level * 0.85) : level * 0.85;
           if (orb.current) {
@@ -125,6 +128,9 @@ export function RecordScreen() {
       document.addEventListener("visibilitychange", keepAwake);
       keepAwake();
 
+      // Рівно нульовий сигнал 15 с поспіль - це не тиша в кімнаті, а вимкнений системою мікрофон.
+      const floats = new Float32Array(analyser?.fftSize ?? 0);
+      let deadSince: number | null = null;
       let shown = -1;
       const tick = setInterval(() => {
         const now = Math.floor(seconds());
@@ -132,6 +138,13 @@ export function RecordScreen() {
           shown = now;
           setElapsed(now);
           patchJob(id, { durationSec: now });
+        }
+        if (analyser && recorder.state === "recording") {
+          analyser.getFloatTimeDomainData(floats);
+          const dead = floats.every((v) => v === 0);
+          deadSince = dead ? (deadSince ?? Date.now()) : null;
+          const silent = deadSince !== null && Date.now() - deadSince > 15_000;
+          setMicAlert((a) => (silent ? a ?? "silent" : a === "silent" ? null : a));
         }
         if (seconds() >= available) control.current?.finish(enforced ? "paywall" : "process");
       }, 250);
@@ -191,6 +204,22 @@ export function RecordScreen() {
       stream.getAudioTracks()[0]?.addEventListener("ended", () => {
         toast(texts.current.record.interrupted);
         control.current?.finish("process");
+      });
+      // Мікрофон приглушено: ставимо на паузу, щоб не писати тишу, і продовжуємо, коли він повернувся.
+      let pausedByMute = false;
+      stream.getAudioTracks()[0]?.addEventListener("mute", () => {
+        setMicAlert("muted");
+        if (recorder.state === "recording") {
+          pausedByMute = true;
+          control.current?.pause();
+        }
+      });
+      stream.getAudioTracks()[0]?.addEventListener("unmute", () => {
+        setMicAlert(null);
+        if (pausedByMute) {
+          pausedByMute = false;
+          control.current?.resume();
+        }
       });
 
       recorder.start(3000);
@@ -280,8 +309,8 @@ export function RecordScreen() {
         ))}
       </div>
       {phase === "starting" && <p className="mb-2 text-center text-sm">{t.record.starting}</p>}
-      <p className={cn(card, "px-3.5 py-3 text-center text-sm", nearLimit && "border-brand text-brand")} aria-live="polite">
-        {nearLimit ? t.record.nearLimit : t.record.ios}
+      <p className={cn(card, "px-3.5 py-3 text-center text-sm", nearLimit && "border-brand text-brand", micAlert && "border-danger font-semibold text-danger")} aria-live="polite">
+        {micAlert ? t.record[micAlert] : nearLimit ? t.record.nearLimit : t.record.ios}
       </p>
       {s.demo && (
         <button type="button" disabled={phase === "starting"} className="p-2.5 text-sm text-mute underline disabled:opacity-50" onClick={() => control.current?.finish("paywall")}>

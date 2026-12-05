@@ -52,7 +52,7 @@ export const en = {
   },
   record: {
     title: "Recording", paused: "Paused", chunks: "Saved in chunks", context: "Context", left: "Free minutes left",
-    ios: "On iPhone keep the screen on while recording.", skip: "Demo: jump to the free limit",
+    ios: "Keep this tab open and the screen on, or the phone turns the microphone off.", muted: "The phone turned the microphone off. Recording is paused and continues when it is back.", silent: "No sound from the microphone. Keep this tab open and the screen on.", skip: "Demo: jump to the free limit",
     pause: "Pause", resume: "Resume", stop: "Stop and make notes",
     starting: "Allow the microphone to start", denied: "No access to the microphone", deniedHelp: "Allow the microphone for this site in your browser settings, then try again. You can also upload a file.", unsupported: "This browser cannot record audio. Upload a file instead.", retry: "Try again", nearLimit: "The free limit is about to end", tooShort: "Too short to make notes", interrupted: "Recording was interrupted. The saved part is being processed.",
   },
